@@ -55,6 +55,9 @@ label{font-size:14px;color:var(--mut);display:block;margin-bottom:4px}
 #v-login .card p{color:var(--mut)}
 #lerr{color:var(--you);font-size:14px;min-height:20px}
 .byline{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:baseline;border-left:3px solid var(--you);padding:4px 0 4px 14px;margin:6px 0 4px;color:#d9cfe6;font-size:15px}
+.byline{display:grid!important;grid-template-columns:76px minmax(0,1fr);column-gap:16px;border-left:0!important;padding-left:0!important}
+.byline img{grid-row:1/span 3;width:76px;height:76px;border-radius:50%;object-fit:cover;border:3px solid var(--you);align-self:start}
+.byline>*:not(img){grid-column:2}
 .byline b{color:#fff;font-size:17px}.byline span:last-child{flex-basis:100%;font-size:14px;max-width:520px}
 .pinin{letter-spacing:10px;font-size:22px;text-align:center}
 @media(max-width:820px){#v-login .wrap{grid-template-columns:minmax(0,1fr);gap:22px;padding-block:24px}#wave{height:70px;margin:10px 0}#v-login .small.lead{display:none}}
@@ -64,7 +67,7 @@ label{font-size:14px;color:var(--mut);display:block;margin-bottom:4px}
   <h1>Train your ear against the experts.</h1>
   <p>Listen to real voices from the Perceptual Voice Qualities Database, rate them on CAPE-V and GRBAS, then see exactly where your judgment sits among experienced voice clinicians.</p>
   <svg id="wave" viewBox="0 0 600 170" preserveAspectRatio="none" aria-hidden="true"></svg>
-  <div class="byline"><b>Created by Dr. Soud Ebdah, SLP</b><span>Jordan University of Science and Technology</span><span>Built for teaching auditory-perceptual voice evaluation in the Voice Disorders course and lab: students rate real voices, then see how their judgment compares with expert clinicians.</span></div>
+  <div class="byline"><img src="soud-ebdah.jpg" alt="Dr. Soud Ebdah" width="76" height="76"><b>Created by Dr. Soud Ebdah, SLP</b><span>Jordan University of Science and Technology</span><span>Built for teaching auditory-perceptual voice evaluation in the Voice Disorders course and lab: students rate real voices, then see how their judgment compares with expert clinicians.</span></div>
   <p class="small lead">296 recordings · 3–4 expert raters each · every sample rated twice by every rater</p>
  </div>
  <div class="card">
