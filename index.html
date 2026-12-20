@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Voice Listening Lab</title>
+<meta name="claude:search" content="A training web app for auditory-perceptual voice evaluation. Students sign in with a student number, section code and PIN, listen to recordings from the Perceptual Voice Qualities Database, rate them on CAPE-V and GRBAS, and compare their ratings with expert clinicians. Instructors set assignments with deadlines and follow each student's progress on a dashboard.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#101014);--ink:light-dark(#16141a,#efedf2);--mut:light-dark(#625d6b,#a7a2b0);--line:light-dark(#e4e1e8,#2c2a33);--soft:light-dark(#f5f3f7,#1a1920);--deep:#24123a;--you:#e5462a;--exp:light-dark(#4b3fd6,#9b93ff);--ok:light-dark(#127a52,#4fd39c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Familjen Grotesk",Inter,sans-serif;line-height:1.08;margin:0 0 .4em}
+h1{font-size:clamp(32px,5vw,50px)}h2{font-size:clamp(24px,3vw,32px)}h3{font-size:19px}
+button,input,select,textarea{font:inherit;font-size:16px;color:inherit}
+button{cursor:pointer;border:0;border-radius:10px;padding:11px 18px;min-height:44px;font-weight:600;background:var(--soft);color:var(--ink)}
+button.pri{background:var(--you);color:#fff}button.dark{background:var(--deep);color:#fff}
+button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid var(--exp);outline-offset:2px}
+input,select,textarea{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-height:44px;width:100%}
+label{font-size:14px;color:var(--mut);display:block;margin-bottom:4px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+.mut{color:var(--mut)}.small{font-size:13.5px}
+.scroll{overflow-x:auto}
+.hide{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+#top{background:var(--deep);color:#fff}
+#top .wrap{display:flex;align-items:center;gap:14px;min-height:60px;flex-wrap:wrap}
+#top b{font-family:"Familjen Grotesk",Inter,system-ui,sans-serif;font-size:20px;margin-right:auto}
+#top nav{display:flex;gap:4px;flex-wrap:wrap}
+#top nav a{color:#fff;text-decoration:none;padding:9px 12px;border-radius:8px;font-weight:500;font-size:15px}
+#top nav a.on{background:rgba(255,255,255,.16)}
+#who{font-size:13px;opacity:.8}
+#sync{font-size:13px;background:rgba(255,255,255,.14);padding:4px 10px;border-radius:99px;opacity:0;transition:opacity .3s}
+</style>
+<header id="top"><div class="wrap"><b>Voice Listening Lab</b><nav id="nav" class="hide"><a href="#home">Home</a><a href="#practice">Practice</a><a href="#library">Library</a><a href="#profile">My profile</a></nav><span id="sync" aria-live="polite"></span><span id="who"></span></div></header>
+
+<!-- LOGIN -->
+<style>
+#v-login{background:var(--deep);color:#fff;min-height:calc(100vh - 60px);display:grid;align-items:center}
+#v-login .wrap{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:40px;padding-block:40px}
+#v-login p{color:#d9cfe6;max-width:560px}
+#wave{width:100%;height:170px;margin:22px 0}
+.card{background:var(--bg);color:var(--ink);border-radius:18px;padding:26px}
+.card form{display:grid;gap:14px}
+#v-login .card p{color:var(--mut)}
+#lerr{color:var(--you);font-size:14px;min-height:20px}
+.pinin{letter-spacing:10px;font-size:22px;text-align:center}
+@media(max-width:820px){#v-login .wrap{grid-template-columns:minmax(0,1fr);gap:22px;padding-block:24px}#wave{height:70px;margin:10px 0}#v-login .small.lead{display:none}}
+</style>
+<section id="v-login" class="view hide"><div class="wrap">
+ <div>
+  <h1>Train your ear against the experts.</h1>
+  <p>Listen to real voices from the Perceptual Voice Qualities Database, rate them on CAPE-V and GRBAS, then see exactly where your judgment sits among experienced voice clinicians.</p>
+  <svg id="wave" viewBox="0 0 600 170" preserveAspectRatio="none" aria-hidden="true"></svg>
+  <p class="small lead">296 recordings · 3–4 expert raters each · every sample rated twice by every rater</p>
+ </div>
+ <div class="card">
+  <h2 id="ltitle">Sign in</h2>
+  <form id="lform1">
+   <div><label for="lid">Student number</label><input id="lid" inputmode="numeric" autocomplete="username" maxlength="6" placeholder="6 digits" required></div>
+   <div><label for="lcode">Section code</label><input id="lcode" autocomplete="off" autocapitalize="off" spellcheck="false" required></div>
+   <button class="pri" type="submit" id="lbtn1">Continue</button>
+  </form>
+  <form id="lform2" class="hide">
+   <p id="lpinmsg" class="small" style="margin:0"></p>
+   <div><label for="lpin" id="lpinlab">PIN</label><input id="lpin" class="pinin" type="password" inputmode="numeric" autocomplete="current-password" maxlength="4" required></div>
+   <div id="lpin2w" class="hide"><label for="lpin2">Type the same PIN again</label><input id="lpin2" class="pinin" type="password" inputmode="numeric" autocomplete="new-password" maxlength="4"></div>
+   <button class="pri" type="submit" id="lbtn2">Enter the lab</button>
+   <a href="#" id="lback" class="small">← Use a different student number</a>
+  </form>
+  <div id="lerr" role="alert"></div>
+  <p class="small" id="lnote">Your work is saved automatically. Forgot your PIN? Ask your instructor to reset it.</p>
+  <p class="small"><a href="#instructor">Instructor</a></p>
+ </div>
+</div></section>
+
+<!-- HOME -->
+<style>
+.band{padding-block:34px}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin:22px 0}
+.stat{background:var(--soft);border-radius:14px;padding:16px}
+.stat b{display:block;font-family:"Familjen Grotesk",Inter,system-ui,sans-serif;font-size:34px;line-height:1}
+.stat span{font-size:13.5px;color:var(--mut)}
+.acts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.act{border:1px solid var(--line);border-radius:16px;padding:20px;display:flex;flex-direction:column;gap:8px}
+.act p{margin:0;color:var(--mut);font-size:15px;flex:1}
+.asg{display:grid;gap:12px;margin:18px 0 26px}
+.as{border-radius:16px;padding:18px 20px;background:var(--deep);color:#fff;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 20px;align-items:center}
+.as h3{margin:0;color:#fff}.as p{margin:0;color:#d9cfe6;font-size:15px}
+.as .bar{grid-column:1/-1;height:10px;border-radius:99px;background:rgba(255,255,255,.15);overflow:hidden}
+.as .bar i{display:block;height:100%;background:var(--you);border-radius:99px}
+.as.done .bar i{background:#4fd39c}
+.as.closed{background:var(--soft);color:var(--ink)}.as.closed h3{color:var(--ink)}.as.closed p{color:var(--mut)}
+.as.closed .bar{background:var(--line)}
+.as button{background:#fff;color:var(--deep)}
+.as.closed button{background:var(--ink);color:var(--bg)}
+@media(max-width:760px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.acts{grid-template-columns:minmax(0,1fr)}.as{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section id="v-home" class="view hide"><div class="wrap band">
+ <h1 id="hgreet">Welcome back.</h1>
+ <p class="mut" id="hsub"></p>
+ <div id="hasg"></div>
+ <div class="stats" id="hstats"></div>
+ <div class="acts">
+  <div class="act"><h3>Guided practice</h3><p>Starts with voices the experts agreed on and moves to harder, disputed ones as you get closer. Some voices come back later, unannounced, to test your consistency.</p><button class="pri" data-go="practice">Start practising</button></div>
+  <div class="act"><h3>Sample library</h3><p>Pick any of the 296 recordings. Filter by difficulty and by what you have already rated. Clinical details stay hidden until you rate.</p><button data-go="library">Browse samples</button></div>
+  <div class="act"><h3>My profile</h3><p>Your bias on each dimension, how often you land within 10 points of the experts, and how consistent you are when you re-rate.</p><button data-go="profile">See my profile</button></div>
+ </div>
+</div></section>
+
+<!-- RATE -->
+<style>
+#v-rate .wrap{padding-block:26px}
+.rhead{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:16px}
+.rhead h2{margin:0;margin-right:auto}
+.tag{display:inline-block;font-size:13px;padding:4px 10px;border-radius:99px;background:var(--soft);color:var(--mut);font-weight:500}
+.player{background:var(--deep);color:#fff;border-radius:18px;padding:18px;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:16px;align-items:center}
+.pbtn{width:60px;height:60px;border-radius:50%;background:var(--you);color:#fff;font-size:22px;padding:0}
+#pcan{width:100%;height:70px;display:block;cursor:pointer}
+#ptime{font-variant-numeric:tabular-nums;font-size:14px;opacity:.85}
+.scaletabs{display:flex;gap:6px;margin:20px 0 8px;flex-wrap:wrap}
+.scaletabs button{padding:8px 14px;min-height:40px;font-size:14px}
+.scaletabs button.on{background:var(--ink);color:var(--bg)}
+.forms{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:22px}
+.box{border:1px solid var(--line);border-radius:16px;padding:18px}
+.vas{margin:14px 0 18px}
+.vas .lab{display:flex;justify-content:space-between;font-weight:600;font-size:15px}
+.vas .lab span{font-variant-numeric:tabular-nums;color:var(--you)}
+.vas .lab span.unset{color:var(--mut);font-weight:400}
+input[type=range]{padding:0;border:0;min-height:36px;accent-color:var(--you);background:none}
+.vticks{display:flex;justify-content:space-between;font-size:12px;color:var(--mut);margin-top:-4px}
+.gr{display:grid;grid-template-columns:7.5em minmax(0,1fr);align-items:center;gap:8px;margin:10px 0}
+.gr b{font-size:15px}
+.seg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.seg button{padding:0;min-height:44px;font-variant-numeric:tabular-nums}
+.seg button.on{background:var(--you);color:#fff}
+.submit{display:flex;gap:12px;justify-content:flex-end;margin-top:18px;align-items:center;flex-wrap:wrap}
+@media(max-width:860px){.forms{grid-template-columns:minmax(0,1fr)}.player{grid-template-columns:auto minmax(0,1fr)}#ptime{grid-column:1/-1}}
+</style>
+<section id="v-rate" class="view hide"><div class="wrap">
+ <div class="rhead"><h2 id="rtitle">Sample</h2><span class="tag" id="rmode"></span><span class="tag" id="rplays">Plays: 0</span></div>
+ <div class="player"><button class="pbtn" id="pbtn" aria-label="Play">▶</button><canvas id="pcan" aria-label="Recording progress"></canvas><span id="ptime">0:00 / 0:00</span></div>
+ <audio id="aud" preload="auto"></audio>
+ <div class="scaletabs" id="scales" role="group" aria-label="Scales to rate"><button data-s="both" class="on">CAPE-V + GRBAS</button><button data-s="cv">CAPE-V only</button><button data-s="gr">GRBAS only</button></div>
+ <div class="forms">
+  <div class="box" id="cvbox"><h3>CAPE-V</h3><p class="small mut" style="margin:0">Drag each line from 0 (normal) to 100 (extremely deviant). Leave a dimension untouched only if you cannot judge it.</p><div id="cvf"></div></div>
+  <div class="box" id="grbox"><h3>GRBAS</h3><p class="small mut" style="margin:0">0 normal · 1 slight · 2 moderate · 3 severe</p><div id="grf"></div></div>
+ </div>
+ <div class="submit"><span class="small mut" id="rhint">Listen at least once, then rate.</span><button class="pri" id="rsub" disabled>Submit and compare</button></div>
+</div></section>
+
+<!-- REVEAL -->
+<style>
+#v-reveal .wrap{padding-block:26px}
+.verdict{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:22px;align-items:start}
+.big{background:var(--deep);color:#fff;border-radius:18px;padding:22px}
+.big .n{font-family:"Familjen Grotesk",Inter,system-ui,sans-serif;font-size:52px;line-height:1}
+.big p{color:#d9cfe6;margin:.4em 0 0}
+.pt{border:1px solid var(--line);border-radius:18px;padding:20px}
+.pt dl{display:grid;grid-template-columns:8em minmax(0,1fr);gap:6px 10px;margin:10px 0 0}
+.pt dt{color:var(--mut);font-size:14px}.pt dd{margin:0;font-weight:500}
+.strip{margin:20px 0}
+.srow{display:grid;grid-template-columns:9em minmax(0,1fr) 7.5em;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.srow .nm{font-weight:600;font-size:15px}
+.srow .df{font-size:14px;text-align:right;font-variant-numeric:tabular-nums}
+.track{position:relative;height:40px}
+.track .ax{position:absolute;left:0;right:0;top:20px;height:2px;background:var(--line)}
+.track .band{position:absolute;top:10px;height:22px;background:color-mix(in srgb,var(--exp) 14%,transparent);border-radius:4px;padding:0}
+.track .dot{position:absolute;top:15px;width:12px;height:12px;margin-left:-6px;border-radius:50%;background:var(--exp)}
+.track .dot.t2{background:var(--bg);border:2px solid var(--exp)}
+.track .mean{position:absolute;top:6px;width:3px;height:30px;margin-left:-1.5px;background:var(--exp)}
+.track .me{position:absolute;top:3px;width:0;height:0;margin-left:-9px;border-left:9px solid transparent;border-right:9px solid transparent;border-top:14px solid var(--you)}
+.track .meL{position:absolute;top:20px;width:3px;height:18px;margin-left:-1.5px;background:var(--you)}
+.track .tk{position:absolute;top:28px;font-size:11px;color:var(--mut);transform:translateX(-50%)}
+.legend{display:flex;gap:18px;flex-wrap:wrap;font-size:13.5px;color:var(--mut);margin-top:8px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:50%;background:var(--exp);vertical-align:-1px;margin-right:5px}
+.legend i.h{background:transparent;border:2px solid var(--exp)}.legend i.y{background:var(--you);border-radius:2px}
+.gtab{width:100%;border-collapse:collapse;font-size:15px}
+.gtab th,.gtab td{padding:9px 6px;border-bottom:1px solid var(--line);text-align:center}
+.gtab th:first-child,.gtab td:first-child{text-align:left}
+.gtab td.you{color:var(--you);font-weight:700}
+.cnt{display:inline-block;min-width:26px;padding:2px 6px;border-radius:6px;background:color-mix(in srgb,var(--exp) calc(var(--a)*1%),transparent);font-variant-numeric:tabular-nums}
+#spec{width:100%;height:220px;display:block;border-radius:12px;background:#0b0a10}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px;margin-top:22px}
+.note{background:var(--soft);border-radius:14px;padding:16px;font-size:15px}
+@media(max-width:860px){.verdict,.two{grid-template-columns:minmax(0,1fr)}.srow{grid-template-columns:minmax(0,1fr) 6em}.srow .track{grid-column:1/-1;grid-row:2}}
+</style>
+<section id="v-reveal" class="view hide"><div class="wrap">
+ <div class="rhead"><h2 id="vtitle">How you compare</h2><button id="vreplay">▶ Replay</button><button class="pri" id="vnext">Next sample</button></div>
+ <div class="verdict">
+  <div class="big" id="vbig"></div>
+  <div class="pt"><h3>The speaker</h3><dl id="vpt"></dl></div>
+ </div>
+ <div class="strip" id="vcv"><h3 style="margin-top:22px">CAPE-V: you against every expert rating</h3><div id="vcvrows"></div>
+  <div class="legend"><span><i></i>Expert, first rating</span><span><i class="h"></i>Same expert, second rating</span><span><i class="y"></i>You</span><span>Shaded band: expert mean ± 10 points</span></div></div>
+ <div class="two">
+  <div id="vgr"><h3>GRBAS: how many expert ratings fell on each score</h3><div class="scroll"><table class="gtab" id="vgrt"></table></div></div>
+  <div><h3>What it looks like</h3><canvas id="spec" aria-label="Spectrogram of the recording, 0 to 8 kHz"></canvas><p class="small mut">Spectrogram, 0–8 kHz. Noise filling the gaps between harmonics often goes with breathiness; irregular, smeared harmonics with roughness.</p></div>
+ </div>
+ <div class="note" id="vnote" style="margin-top:22px"></div>
+</div></section>
+
+<!-- LIBRARY -->
+<style>
+#v-library .wrap{padding-block:26px}
+.filters{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:14px 0 20px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px}
+.smp{text-align:left;background:var(--soft);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:4px;font-weight:500}
+.smp b{font-family:"Familjen Grotesk",Inter,system-ui,sans-serif;font-size:18px}
+.smp span{font-size:13px;color:var(--mut);font-weight:400}
+.smp.done{background:color-mix(in srgb,var(--ok) 13%,var(--soft))}
+.dots{letter-spacing:2px;color:var(--you)}
+@media(max-width:760px){.filters{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+<section id="v-library" class="view hide"><div class="wrap">
+ <h2>Sample library</h2>
+ <p class="mut" style="margin:0">Difficulty comes from how much the experts disagreed on overall severity: ● agreed closely, ●●● disputed.</p>
+ <div class="filters">
+  <div><label for="fq">Search ID</label><input id="fq" placeholder="e.g. PT045"></div>
+  <div><label for="fd">Difficulty</label><select id="fd"><option value="">Any</option><option value="1">● Easy</option><option value="2">●● Medium</option><option value="3">●●● Hard</option></select></div>
+  <div><label for="fs">Status</label><select id="fs"><option value="">All</option><option value="new">Not rated yet</option><option value="done">Rated</option></select></div>
+  <div><label for="fc">Show clinical info before rating</label><select id="fc"><option value="0">No (blind)</option><option value="1">Yes</option></select></div>
+ </div>
+ <p class="small mut" id="lcount"></p>
+ <div class="grid" id="lgrid"></div>
+</div></section>
+
+
+<!-- PROFILE -->
+<style>
+#v-profile .wrap{padding-block:26px}
+.bias{margin:16px 0}
+.brow{display:grid;grid-template-columns:9em minmax(0,1fr) 9em;gap:12px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line);font-size:15px}
+.bt{position:relative;height:26px;background:var(--soft);border-radius:6px}
+.bt .z{position:absolute;left:50%;top:0;bottom:0;width:2px;background:var(--mut)}
+.bt .b{position:absolute;top:4px;height:18px;border-radius:4px;background:var(--you)}
+.bt .b.neg{background:var(--exp)}
+.brow .v{text-align:right;font-variant-numeric:tabular-nums}
+.pgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px}
+#trend{width:100%;height:180px;display:block}
+.hist{width:100%;border-collapse:collapse;font-size:14px}
+.hist th,.hist td{padding:7px 6px;border-bottom:1px solid var(--line);text-align:left}
+@media(max-width:860px){.pgrid{grid-template-columns:minmax(0,1fr)}.brow{grid-template-columns:7em minmax(0,1fr) 6.5em}}
+</style>
+<section id="v-profile" class="view hide"><div class="wrap">
+ <div class="rhead"><h2 style="margin-right:auto">My listening profile</h2></div>
+ <p id="pmsg" class="small" style="color:var(--ok)"></p>
+ <div class="stats" id="pstats"></div>
+ <div class="pgrid">
+  <div><h3>Bias on each CAPE-V dimension</h3><p class="small mut" style="margin:0">Average of your rating minus the expert mean. Right of centre: you rate it as more deviant than the experts do.</p><div class="bias" id="pbias"></div></div>
+  <div><h3>Getting closer?</h3><p class="small mut" style="margin:0">Distance from the expert mean on overall severity, averaged over your last 5 samples.</p><canvas id="trend" aria-label="Trend of distance from expert mean"></canvas><div id="pretest" class="note" style="margin-top:12px"></div></div>
+ </div>
+ <h3 style="margin-top:26px">History</h3>
+ <div class="scroll"><table class="hist stack" id="phist"></table></div>
+</div></section>
+
+
+<!-- INSTRUCTOR -->
+<style>
+#v-instructor .wrap{padding-block:26px}
+.ipanel{border:1px solid var(--line);border-radius:16px;padding:20px;margin:16px 0}
+.irow{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:10px 0}
+.irow3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:10px 0}
+.ibar{display:flex;gap:10px;flex-wrap:wrap;align-items:end;margin:6px 0 4px}
+.ibar>div{min-width:220px;flex:1}
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin-top:16px;flex-wrap:wrap}
+.tabs button{background:none;border-radius:10px 10px 0 0;padding:10px 16px}
+.tabs button.on{background:var(--deep);color:#fff}
+.ctab{width:100%;border-collapse:collapse;font-size:14px}
+.ctab th,.ctab td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
+.ctab th{font-size:13px;color:var(--mut);font-weight:600}
+.ctab button{min-height:34px;padding:6px 10px;font-size:13px}
+.chip{display:inline-block;padding:3px 9px;border-radius:99px;font-size:12.5px;font-weight:600;white-space:nowrap}
+.c-ok{background:color-mix(in srgb,var(--ok) 18%,transparent);color:var(--ok)}
+.c-late{background:color-mix(in srgb,#d98a00 20%,transparent);color:light-dark(#8a5700,#ffc65c)}
+.c-prog{background:color-mix(in srgb,var(--exp) 15%,transparent);color:var(--exp)}
+.c-none{background:color-mix(in srgb,var(--you) 14%,transparent);color:var(--you)}
+.imsg{font-size:14px;min-height:20px;margin:6px 0}
+.imsg.err{color:var(--you)}.imsg.ok{color:var(--ok)}
+.sumrow{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0}
+.check{display:flex;gap:8px;align-items:center;font-size:15px;color:var(--ink)}
+.check input{width:20px;min-height:20px}
+@media(max-width:700px){.irow,.irow3{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section id="v-instructor" class="view hide"><div class="wrap">
+ <div class="rhead"><h2 style="margin-right:auto">Instructor dashboard</h2><span id="iwho" class="small mut"></span><button id="iout" class="hide">Sign out</button></div>
+ <div id="inocfg" class="ipanel hide"><p>The instructor tools need the database connection. Fill in <code>config.js</code> as described in the setup guide.</p><p class="small"><a href="#login">Back to sign in</a></p></div>
+ <div id="ilock" class="ipanel hide"><form id="iform" style="display:grid;gap:12px;max-width:420px"><div><label for="iemail">E-mail</label><input id="iemail" type="email" autocomplete="username"></div><div><label for="ipass">Password</label><input id="ipass" type="password" autocomplete="current-password"></div><div id="ierr" class="imsg err"></div><button class="dark" type="submit">Sign in</button></form><p class="small"><a href="#login">Back to student sign in</a></p></div>
+ <div id="ibody" class="hide">
+  <div class="ibar">
+   <div><label for="isec">Section</label><select id="isec"></select></div>
+   <button id="inewsec">New section</button><button id="irefresh">Refresh</button>
+  </div>
+  <div id="inewform" class="ipanel hide"><h3>New section</h3><div class="irow"><div><label for="nsname">Name</label><input id="nsname" placeholder="Voice Disorders · Section 2 · FS26"></div><div><label for="nscode">Code students will type (not case-sensitive)</label><input id="nscode" placeholder="FS26-2"></div></div><button class="dark" id="nssave">Create section</button> <button id="nscancel">Cancel</button><div id="nsmsg" class="imsg"></div></div>
+  <div class="tabs" role="tablist"><button data-t="prog" class="on">Progress</button><button data-t="asg">Assignments</button><button data-t="ros">Students &amp; PINs</button><button data-t="set">Section settings</button></div>
+
+  <div id="t-prog" class="tpanel">
+   <div class="ibar" style="margin-top:14px"><div><label for="pasg">Show progress for</label><select id="pasg"></select></div><button class="dark" id="pcsv">Download for Excel</button></div>
+   <div class="sumrow" id="psum"></div>
+   <div class="scroll"><table class="ctab stack" id="ptab"></table></div>
+   <h3 style="margin-top:24px">Voices this section misjudged most</h3>
+   <p class="small mut">Average of students' severity minus the expert mean, for samples rated by at least two students. Good candidates for lab discussion.</p>
+   <div class="scroll"><table class="ctab" id="phard"></table></div>
+  </div>
+
+  <div id="t-asg" class="tpanel hide">
+   <div class="ipanel">
+    <h3 id="aftitle">New assignment</h3>
+    <div class="irow"><div><label for="atitle">Title students will see</label><input id="atitle" placeholder="Week 3 · Guided listening"></div><div><label for="akind">What counts</label><select id="akind"><option value="guided">Guided practice samples</option><option value="any">Any samples (guided or library)</option><option value="list">Specific samples I choose</option></select></div></div>
+    <div class="irow3"><div id="anw"><label for="an">Number of samples required</label><input id="an" type="number" min="1" max="296" value="15"></div><div><label for="aopen">Opens</label><input id="aopen" type="datetime-local"></div><div><label for="adue">Deadline</label><input id="adue" type="datetime-local"></div></div>
+    <div id="alistw" class="hide"><label for="alist">Sample IDs, separated by commas (e.g. PT045, SJ2010)</label><textarea id="alist" rows="3"></textarea>
+     <div class="ibar"><div style="min-width:120px;flex:0"><label for="arn">Random</label><input id="arn" type="number" min="1" max="50" value="10"></div><div style="min-width:160px;flex:0"><label for="ard">Difficulty</label><select id="ard"><option value="">Any</option><option value="1">● Easy</option><option value="2">●● Medium</option><option value="3">●●● Hard</option></select></div><button id="arand">Fill with random samples</button></div></div>
+    <div><label for="anotes">Note to students (optional)</label><textarea id="anotes" rows="2"></textarea></div>
+    <div class="ibar" style="margin-top:12px"><button class="dark" id="asave">Save assignment</button><button id="acancel" class="hide">Cancel editing</button></div>
+    <div id="amsg" class="imsg"></div>
+   </div>
+   <div class="scroll"><table class="ctab stack" id="atab"></table></div>
+  </div>
+
+  <div id="t-ros" class="tpanel hide">
+   <div class="ipanel">
+    <h3>Add students</h3>
+    <p class="small mut">Upload the course list from the university system (.xlsx or .csv): the student number and name columns are found automatically. Or paste 6-digit student numbers.</p>
+    <div class="irow"><div><label for="rfile">Course list file</label><input id="rfile" type="file" accept=".xlsx,.xls,.csv"></div><div><label for="rpaste">Or paste student numbers</label><textarea id="rpaste" rows="2"></textarea></div></div>
+    <label class="check"><input type="checkbox" id="rremove"> Remove students who are not in this list (their work is deleted too)</label>
+    <div class="ibar" style="margin-top:10px"><button class="dark" id="rsave" disabled>Save students</button></div>
+    <div id="rmsg" class="imsg"></div>
+   </div>
+   <div class="sumrow" id="rsum"></div>
+   <div class="scroll"><table class="ctab stack" id="rtab"></table></div>
+  </div>
+
+  <div id="t-set" class="tpanel hide">
+   <div class="ipanel">
+    <div class="irow"><div><label for="sname">Section name</label><input id="sname"></div><div><label for="scode">Section code</label><input id="scode"></div></div>
+    <label class="check"><input type="checkbox" id="sact"> Students can sign in to this section</label>
+    <div class="ibar" style="margin-top:10px"><button class="dark" id="ssave">Save</button></div><div id="smsg" class="imsg"></div>
+   </div>
+   <div class="ipanel"><h3>Delete section</h3><p class="small mut">Deletes the section with all its students, PINs, assignments and ratings. This cannot be undone. Type the section code to confirm.</p><div class="ibar"><div><label for="sdelc">Section code</label><input id="sdelc"></div><button id="sdel" style="background:var(--you);color:#fff">Delete section</button></div><div id="sdmsg" class="imsg"></div></div>
+  </div>
+ </div>
+</div></section>
+
+<style>
+footer{border-top:1px solid var(--line);padding:22px 0;margin-top:30px;font-size:13px;color:var(--mut)}
+</style>
+<footer><div class="wrap">Recordings and expert ratings: Walden PR, <i>Perceptual Voice Qualities Database (PVQD)</i>, 2020–2022, created with funding from The Voice Foundation. Recordings converted to 96 kbps mono MP3 for streaming; levels are unchanged. Adequate agreement on CAPE-V is taken as within 10 points of the expert mean (Nagle, 2016). For training only, not for clinical decisions.</div></footer>
+
+<script src="config.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
