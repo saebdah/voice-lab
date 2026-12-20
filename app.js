@@ -3,6 +3,20 @@ const $=i=>document.getElementById(i);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const CV=[['sev','Overall severity'],['rou','Roughness'],['bre','Breathiness'],['str','Strain'],['pit','Pitch'],['lou','Loudness']];
 const GR=[['G','Grade'],['R','Roughness'],['B','Breathiness'],['A','Asthenia'],['S','Strain']];
+const gdef=k=>{const t=DEF[k].replace(/^[A-Za-z]+: /,'');return t[0].toUpperCase()+t.slice(1)};
+const DEF={
+ sev:'Your overall impression of how far the voice is from normal, taking everything you hear into account. It is a global judgment, not the average of the other dimensions.',
+ rou:'Perceived irregularity in the voice source: an uneven, bumpy or grating quality caused by aperiodic vocal fold vibration.',
+ bre:'Audible air escaping through the voice: a breathy, whispery noise that comes from incomplete closure of the vocal folds.',
+ str:'Perceived excessive vocal effort: a pressed, tight, effortful voice that sounds as if it is being pushed out.',
+ pit:'How far the perceived pitch departs from what you expect for the speaker\'s age and sex (too high or too low), including pitch breaks or a lack of normal pitch variation.',
+ lou:'How far the perceived loudness departs from what you expect for the speaker\'s age and sex (too soft or too loud), including loudness that fades or fluctuates.',
+ G:'Grade: the overall degree of voice abnormality, the GRBAS counterpart of CAPE-V overall severity.',
+ R:'Roughness: an irregular, uneven quality caused by irregular vocal fold vibration.',
+ B:'Breathiness: audible air leakage and turbulent noise in the voice.',
+ A:'Asthenia: weakness or lack of power; a thin, feeble voice with little energy.',
+ S:'Strain: a hyperfunctional voice that sounds tense, pressed and effortful.'
+};
 const mean=a=>a.reduce((x,y)=>x+y,0)/a.length;
 const r1=x=>Math.round(x*10)/10;
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
@@ -105,7 +119,7 @@ function prep(s){s.m={};s.lo={};s.hi={};for(const k in s.r){const v=s.r[k].map(x
 function expertRetest(){const d=[];for(const s of S){const r=s.r.sev;for(const a of r)if(a[1]===1){const b=r.find(x=>x[0]===a[0]&&x[1]===2);if(b)d.push(Math.abs(a[2]-b[2]))}}EXPRT=mean(d)}
 
 /* ================= routing ================= */
-const VIEWS=['login','home','rate','reveal','library','profile','instructor'];
+const VIEWS=['login','home','rate','reveal','library','profile','instructor','guide'];
 function show(v){for(const x of VIEWS)$('v-'+x).classList.toggle('hide',x!==v);document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.hash==='#'+v||(v==='rate'||v==='reveal')&&a.hash==='#practice'));window.scrollTo(0,0)}
 function header(){
  const w=$('who');w.textContent='';
@@ -119,6 +133,7 @@ function header(){
 function route(){
  const h=location.hash.slice(1)||'home';
  if(h==='instructor'){header();show('instructor');Admin.enter();return}
+ if(h==='guide'){header();renderGuide();show('guide');return}
  header();
  if(!SESSION){show('login');return}
  if(!S.length){show('home');return}
@@ -217,10 +232,11 @@ function nextGuided(){
 
 /* ================= rating ================= */
 function buildForms(){
- $('cvf').innerHTML=CV.map(([k,n])=>`<div class="vas"><div class="lab"><label for="cv-${k}" style="color:var(--ink);font-size:15px;margin:0">${n}</label><span id="cvv-${k}" class="unset">not rated</span></div><input type="range" id="cv-${k}" min="0" max="100" step="1" value="0" data-k="${k}"><div class="vticks"><span>0 normal</span><span>100 extreme</span></div></div>`).join('');
- $('grf').innerHTML=GR.map(([k,n])=>`<div class="gr"><b>${k} · ${n}</b><div class="seg" role="radiogroup" aria-label="${n}">${[0,1,2,3].map(v=>`<button type="button" data-g="${k}" data-v="${v}" role="radio" aria-checked="false">${v}</button>`).join('')}</div></div>`).join('');
+ $('cvf').innerHTML=CV.map(([k,n])=>`<div class="vas"><div class="lab"><label for="cv-${k}" style="color:var(--ink);font-size:15px;margin:0">${n}</label><span id="cvv-${k}" class="unset">not rated</span></div><p class="def">${DEF[k]}</p><input type="range" id="cv-${k}" min="0" max="100" step="1" value="0" data-k="${k}"><div class="vticks"><span>0 normal</span><span>100 extreme</span></div></div>`).join('');
+ $('grf').innerHTML=GR.map(([k,n])=>`<div class="gr"><b>${k} · ${n}</b><div class="seg" role="radiogroup" aria-label="${n}">${[0,1,2,3].map(v=>`<button type="button" data-g="${k}" data-v="${v}" role="radio" aria-checked="false">${v}</button>`).join('')}</div><p class="def">${gdef(k)}</p></div>`).join('');
 }
 buildForms();
+{const on=LS.get('vlab:defs',true);$('defs').checked=on;document.querySelector('.forms').classList.toggle('nodefs',!on);$('defs').addEventListener('change',e=>{LS.set('vlab:defs',e.target.checked);document.querySelector('.forms').classList.toggle('nodefs',!e.target.checked)})}
 $('cvf').addEventListener('input',e=>{const k=e.target.dataset.k;if(!k||!cur)return;cur.cv[k]=+e.target.value;const sp=$('cvv-'+k);sp.textContent=e.target.value;sp.classList.remove('unset');checkReady()});
 $('grf').addEventListener('click',e=>{const b=e.target.closest('[data-g]');if(!b||!cur)return;cur.gr[b.dataset.g]=+b.dataset.v;b.parentNode.querySelectorAll('button').forEach(x=>{x.classList.toggle('on',x===b);x.setAttribute('aria-checked',x===b)});checkReady()});
 $('scales').addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(!b)return;scale=b.dataset.s;LS.set('vlab:scale',scale);applyScale();checkReady()});
@@ -321,6 +337,11 @@ async function drawSpec(s){
  g.putImageData(img,0,0);g.fillStyle='rgba(255,255,255,.7)';g.font='12px Inter';for(const f of[2000,4000,6000])g.fillText(f/1000+' kHz',6,h-f/8000*h+4);
 }
 
+/* ================= rating guide ================= */
+function renderGuide(){
+ $('gcv').innerHTML=CV.map(([k,n])=>`<div class="gd"><h3>${n}</h3><p>${DEF[k]}</p></div>`).join('');
+ $('ggr').innerHTML=GR.map(([k,n])=>`<div class="gd"><h3><span class="gl">${k}</span>${n}</h3><p>${gdef(k)}</p></div>`).join('');
+}
 /* ================= library ================= */
 ['fq','fd','fs','fc'].forEach(i=>$(i).addEventListener('input',renderLib));
 function renderLib(){
