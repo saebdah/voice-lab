@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Voice Listening Lab · Dr. Soud Ebdah, SLP</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg viewBox='0 0 32 32' xmlns='http://www.w3.org/2000/svg'%3E%3Ccircle cx='16' cy='16' r='16' fill='%23e5462a'/%3E%3Cg fill='%23fff'%3E%3Crect x='7' y='13' width='2.4' height='6' rx='1.2'/%3E%3Crect x='11' y='9' width='2.4' height='14' rx='1.2'/%3E%3Crect x='15' y='6' width='2.4' height='20' rx='1.2'/%3E%3Crect x='19' y='10' width='2.4' height='12' rx='1.2'/%3E%3Crect x='23' y='14' width='2.4' height='4' rx='1.2'/%3E%3C/g%3E%3C/svg%3E">
 <meta name="author" content="Dr. Soud Ebdah, SLP, Jordan University of Science and Technology">
 <meta name="claude:search" content="A training web app by Dr. Soud Ebdah, SLP (Jordan University of Science and Technology) for auditory-perceptual voice evaluation. Students sign in with a student number, section code and PIN, listen to recordings from the Perceptual Voice Qualities Database, rate them on CAPE-V and GRBAS, and compare their ratings with expert clinicians. Instructors set assignments with deadlines and follow each student's progress on a dashboard.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -34,7 +35,9 @@ label{font-size:14px;color:var(--mut);display:block;margin-bottom:4px}
 <style>
 #top{background:var(--deep);color:#fff}
 #top .wrap{display:flex;align-items:center;gap:14px;min-height:60px;flex-wrap:wrap}
-#top b{font-family:"Familjen Grotesk",Inter,system-ui,sans-serif;font-size:20px;margin-right:auto;line-height:1.1;padding-block:8px}
+#brand{display:flex;align-items:center;gap:10px;color:#fff;text-decoration:none;margin-right:auto;border-radius:10px}
+#brand:hover svg{transform:scale(1.06)}#brand svg{flex:none;transition:transform .15s}
+#top b{font-family:"Familjen Grotesk",Inter,system-ui,sans-serif;font-size:20px;line-height:1.1;padding-block:8px}
 #top b small{display:block;font:500 12.5px/1.3 Inter,system-ui,sans-serif;opacity:.75;margin-top:2px}
 #top nav{display:flex;gap:4px;flex-wrap:wrap}
 #top nav a{color:#fff;text-decoration:none;padding:9px 12px;border-radius:8px;font-weight:500;font-size:15px}
@@ -42,7 +45,7 @@ label{font-size:14px;color:var(--mut);display:block;margin-bottom:4px}
 #who{font-size:13px;opacity:.8}
 #sync{font-size:13px;background:rgba(255,255,255,.14);padding:4px 10px;border-radius:99px;opacity:0;transition:opacity .3s}
 </style>
-<header id="top"><div class="wrap"><b>Voice Listening Lab<small>by Dr. Soud Ebdah, SLP · JUST</small></b><nav id="nav" class="hide"><a href="#home">Home</a><a href="#practice">Practice</a><a href="#library">Library</a><a href="#profile">My profile</a></nav><span id="sync" aria-live="polite"></span><span id="who"></span></div></header>
+<header id="top"><div class="wrap"><a id="brand" href="#home" aria-label="Voice Listening Lab, go to home"><svg viewBox="0 0 32 32" width="34" height="34" aria-hidden="true"><circle cx="16" cy="16" r="16" fill="#e5462a"/><g fill="#fff"><rect x="7" y="13" width="2.4" height="6" rx="1.2"/><rect x="11" y="9" width="2.4" height="14" rx="1.2"/><rect x="15" y="6" width="2.4" height="20" rx="1.2"/><rect x="19" y="10" width="2.4" height="12" rx="1.2"/><rect x="23" y="14" width="2.4" height="4" rx="1.2"/></g></svg><b>Voice Listening Lab<small>by Dr. Soud Ebdah, SLP · JUST</small></b></a><nav id="nav" class="hide"><a href="#home">Home</a><a href="#practice">Practice</a><a href="#library">Library</a><a href="#profile">My profile</a></nav><span id="sync" aria-live="polite"></span><span id="who"></span></div></header>
 
 <!-- LOGIN -->
 <style>
