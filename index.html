@@ -3,8 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Voice Listening Lab</title>
-<meta name="claude:search" content="A training web app for auditory-perceptual voice evaluation. Students sign in with a student number, section code and PIN, listen to recordings from the Perceptual Voice Qualities Database, rate them on CAPE-V and GRBAS, and compare their ratings with expert clinicians. Instructors set assignments with deadlines and follow each student's progress on a dashboard.">
+<title>Voice Listening Lab · Dr. Soud Ibdah</title>
+<meta name="author" content="Dr. Soud Ibdah, Jordan University of Science and Technology">
+<meta name="claude:search" content="A training web app by Dr. Soud Ibdah (Jordan University of Science and Technology) for auditory-perceptual voice evaluation. Students sign in with a student number, section code and PIN, listen to recordings from the Perceptual Voice Qualities Database, rate them on CAPE-V and GRBAS, and compare their ratings with expert clinicians. Instructors set assignments with deadlines and follow each student's progress on a dashboard.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -33,14 +34,15 @@ label{font-size:14px;color:var(--mut);display:block;margin-bottom:4px}
 <style>
 #top{background:var(--deep);color:#fff}
 #top .wrap{display:flex;align-items:center;gap:14px;min-height:60px;flex-wrap:wrap}
-#top b{font-family:"Familjen Grotesk",Inter,system-ui,sans-serif;font-size:20px;margin-right:auto}
+#top b{font-family:"Familjen Grotesk",Inter,system-ui,sans-serif;font-size:20px;margin-right:auto;line-height:1.1;padding-block:8px}
+#top b small{display:block;font:500 12.5px/1.3 Inter,system-ui,sans-serif;opacity:.75;margin-top:2px}
 #top nav{display:flex;gap:4px;flex-wrap:wrap}
 #top nav a{color:#fff;text-decoration:none;padding:9px 12px;border-radius:8px;font-weight:500;font-size:15px}
 #top nav a.on{background:rgba(255,255,255,.16)}
 #who{font-size:13px;opacity:.8}
 #sync{font-size:13px;background:rgba(255,255,255,.14);padding:4px 10px;border-radius:99px;opacity:0;transition:opacity .3s}
 </style>
-<header id="top"><div class="wrap"><b>Voice Listening Lab</b><nav id="nav" class="hide"><a href="#home">Home</a><a href="#practice">Practice</a><a href="#library">Library</a><a href="#profile">My profile</a></nav><span id="sync" aria-live="polite"></span><span id="who"></span></div></header>
+<header id="top"><div class="wrap"><b>Voice Listening Lab<small>by Dr. Soud Ibdah · JUST</small></b><nav id="nav" class="hide"><a href="#home">Home</a><a href="#practice">Practice</a><a href="#library">Library</a><a href="#profile">My profile</a></nav><span id="sync" aria-live="polite"></span><span id="who"></span></div></header>
 
 <!-- LOGIN -->
 <style>
@@ -52,6 +54,8 @@ label{font-size:14px;color:var(--mut);display:block;margin-bottom:4px}
 .card form{display:grid;gap:14px}
 #v-login .card p{color:var(--mut)}
 #lerr{color:var(--you);font-size:14px;min-height:20px}
+.byline{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:baseline;border-left:3px solid var(--you);padding:4px 0 4px 14px;margin:6px 0 4px;color:#d9cfe6;font-size:15px}
+.byline b{color:#fff;font-size:17px}.byline span:last-child{flex-basis:100%;font-size:14px;max-width:520px}
 .pinin{letter-spacing:10px;font-size:22px;text-align:center}
 @media(max-width:820px){#v-login .wrap{grid-template-columns:minmax(0,1fr);gap:22px;padding-block:24px}#wave{height:70px;margin:10px 0}#v-login .small.lead{display:none}}
 </style>
@@ -60,6 +64,7 @@ label{font-size:14px;color:var(--mut);display:block;margin-bottom:4px}
   <h1>Train your ear against the experts.</h1>
   <p>Listen to real voices from the Perceptual Voice Qualities Database, rate them on CAPE-V and GRBAS, then see exactly where your judgment sits among experienced voice clinicians.</p>
   <svg id="wave" viewBox="0 0 600 170" preserveAspectRatio="none" aria-hidden="true"></svg>
+  <div class="byline"><b>Created by Dr. Soud Ibdah</b><span>Jordan University of Science and Technology</span><span>Built for teaching auditory-perceptual voice evaluation in the Voice Disorders course and lab: students rate real voices, then see how their judgment compares with expert clinicians.</span></div>
   <p class="small lead">296 recordings · 3–4 expert raters each · every sample rated twice by every rater</p>
  </div>
  <div class="card">
@@ -352,7 +357,7 @@ input[type=range]{padding:0;border:0;min-height:36px;accent-color:var(--you);bac
 <style>
 footer{border-top:1px solid var(--line);padding:22px 0;margin-top:30px;font-size:13px;color:var(--mut)}
 </style>
-<footer><div class="wrap">Recordings and expert ratings: Walden PR, <i>Perceptual Voice Qualities Database (PVQD)</i>, 2020–2022, created with funding from The Voice Foundation. Recordings converted to 96 kbps mono MP3 for streaming; levels are unchanged. Adequate agreement on CAPE-V is taken as within 10 points of the expert mean (Nagle, 2016). For training only, not for clinical decisions.</div></footer>
+<footer><div class="wrap"><p style="margin:0 0 8px;color:var(--ink)"><b>Voice Listening Lab</b> was designed and developed by <b>Dr. Soud Ibdah</b>, Jordan University of Science and Technology, for teaching auditory-perceptual voice evaluation. © 2026 Soud Ibdah. Contact: <a href="mailto:soud.ibdah@gmail.com">soud.ibdah@gmail.com</a></p>Recordings and expert ratings: Walden PR, <i>Perceptual Voice Qualities Database (PVQD)</i>, 2020–2022, created with funding from The Voice Foundation. Recordings converted to 96 kbps mono MP3 for streaming; levels are unchanged. Adequate agreement on CAPE-V is taken as within 10 points of the expert mean (Nagle, 2016). For training only, not for clinical decisions.</div></footer>
 
 <script src="config.js"></script>
 <script src="app.js"></script>
