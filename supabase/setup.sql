@@ -346,6 +346,17 @@ begin
   delete from public.assignments where id = p_id;
 end $$;
 
+-- Deletes one student's ratings but keeps the student and their PIN.
+create or replace function public.admin_clear_work(p_section uuid, p_no text)
+returns int language plpgsql volatile security definer set search_path = public as $$
+declare n int;
+begin
+  perform public._need_instructor();
+  delete from public.trials where section_id = p_section and student_no = p_no;
+  get diagnostics n = row_count;
+  return n;
+end $$;
+
 -- ---------- who may call what ------------------------------------------
 grant usage on schema public to anon, authenticated;
 revoke execute on all functions in schema public from public, anon, authenticated;
@@ -360,6 +371,7 @@ grant execute on function public.admin_delete_section(uuid)       to authenticat
 grant execute on function public.admin_set_roster(uuid, jsonb, boolean) to authenticated;
 grant execute on function public.admin_remove_student(uuid, text) to authenticated;
 grant execute on function public.admin_reset_pin(uuid, text)      to authenticated;
+grant execute on function public.admin_clear_work(uuid, text)     to authenticated;
 grant execute on function public.admin_section_data(uuid)         to authenticated;
 grant execute on function public.admin_save_assignment(jsonb)     to authenticated;
 grant execute on function public.admin_delete_assignment(uuid)    to authenticated;

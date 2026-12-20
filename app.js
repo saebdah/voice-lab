@@ -473,12 +473,13 @@ const Admin=(()=>{
  function renderRoster(){
   const n=D.students.length,pin=D.students.filter(s=>s.pin).length;
   $('rsum').innerHTML=`<span class="chip c-prog">${n} students</span><span class="chip c-ok">${pin} have signed in and set a PIN</span>${n-pin?`<span class="chip c-none">${n-pin} not yet</span>`:''}`;
-  $('rtab').innerHTML=n?'<thead><tr><th>#</th><th>Student no.</th><th>Name</th><th>PIN</th><th>Last seen</th><th></th></tr></thead><tbody>'+D.students.map((s,i)=>`<tr><td>${i+1}</td><td>${esc(s.no)}</td><td dir="auto">${esc(s.name||'')}</td><td>${s.locked?'<span class="chip c-none">locked</span>':s.pin?'<span class="chip c-ok">set '+esc(fmtShort(s.pin_set_at))+'</span>':'<span class="chip c-prog">not set</span>'}</td><td>${esc(fmtShort(s.last_seen))}</td><td style="white-space:nowrap">${s.pin||s.locked?`<button data-rp="${esc(s.no)}">Reset PIN</button> `:''}<button data-rr="${esc(s.no)}">Remove</button></td></tr>`).join('')+'</tbody>':'<tbody><tr><td class="mut">No students yet. Upload the course list above.</td></tr></tbody>';
+  $('rtab').innerHTML=n?'<thead><tr><th>#</th><th>Student no.</th><th>Name</th><th>PIN</th><th>Last seen</th><th></th></tr></thead><tbody>'+D.students.map((s,i)=>`<tr><td>${i+1}</td><td>${esc(s.no)}</td><td dir="auto">${esc(s.name||'')}</td><td>${s.locked?'<span class="chip c-none">locked</span>':s.pin?'<span class="chip c-ok">set '+esc(fmtShort(s.pin_set_at))+'</span>':'<span class="chip c-prog">not set</span>'}</td><td>${esc(fmtShort(s.last_seen))}</td><td style="white-space:nowrap">${s.pin||s.locked?`<button data-rp="${esc(s.no)}">Reset PIN</button> `:''}${D.tr.some(t=>t.no===s.no)?`<button data-rc="${esc(s.no)}">Clear work</button> `:''}<button data-rr="${esc(s.no)}">Remove</button></td></tr>`).join('')+'</tbody>':'<tbody><tr><td class="mut">No students yet. Upload the course list above.</td></tr></tbody>';
  }
  $('rtab').addEventListener('click',async e=>{
-  const rp=e.target.closest('[data-rp]'),rr=e.target.closest('[data-rr]'),b=rp||rr;if(!b)return;
-  if(b.dataset.sure!=='1'){b.dataset.sure='1';b.dataset.t0=b.textContent;b.textContent=rp?'Confirm reset':'Confirm: deletes their work';setTimeout(()=>{b.dataset.sure='';b.textContent=b.dataset.t0},4000);return}
-  try{if(rp){await arpc('admin_reset_pin',{p_section:SEC,p_no:rp.dataset.rp});msg('rmsg',`PIN for ${rp.dataset.rp} cleared. The student chooses a new one at the next sign-in.`,true)}
+  const rp=e.target.closest('[data-rp]'),rr=e.target.closest('[data-rr]'),rc=e.target.closest('[data-rc]'),b=rp||rr||rc;if(!b)return;
+  if(b.dataset.sure!=='1'){b.dataset.sure='1';b.dataset.t0=b.textContent;b.textContent=rp?'Confirm reset':rc?'Confirm: clear all ratings':'Confirm: deletes their work';setTimeout(()=>{b.dataset.sure='';b.textContent=b.dataset.t0},4000);return}
+  try{if(rc){const n=await arpc('admin_clear_work',{p_section:SEC,p_no:rc.dataset.rc});msg('rmsg',`Cleared ${n} rating${n===1?'':'s'} for ${rc.dataset.rc}. The student and PIN are kept; assignments start again from 0.`,true)}
+   else if(rp){await arpc('admin_reset_pin',{p_section:SEC,p_no:rp.dataset.rp});msg('rmsg',`PIN for ${rp.dataset.rp} cleared. The student chooses a new one at the next sign-in.`,true)}
    else{await arpc('admin_remove_student',{p_section:SEC,p_no:rr.dataset.rr});msg('rmsg',`${rr.dataset.rr} removed.`,true)}
    await loadSection()}catch(err){msg('rmsg',err.message)}
  });
