@@ -37,13 +37,13 @@ alter table public.spot_availability enable row level security;
 alter table public.spot_join         enable row level security;
 revoke all on public.spot_polls, public.spot_availability, public.spot_join from anon, authenticated;
 
--- First meeting poll: 28–30 December 2026, hourly start times 10:00–19:00 (Amman time)
+-- First meeting poll: 28–30 December 2026, half-hour start times 09:00–16:30 (Amman time)
 insert into public.spot_polls(id, title, slots) values (
   'first-meeting-2026-12', 'SPOT first meeting',
-  (select jsonb_agg(to_char(d + make_interval(hours => h), 'YYYY-MM-DD"T"HH24:MI') order by d, h)
+  (select jsonb_agg(to_char(d + make_interval(mins => m), 'YYYY-MM-DD"T"HH24:MI') order by d, m)
      from generate_series('2026-12-28'::date, '2026-12-30'::date, '1 day') d,
-          generate_series(10, 19) h))
-on conflict (id) do nothing;
+          generate_series(540, 990, 30) m))
+on conflict (id) do update set slots = excluded.slots;
 
 create or replace function public.spot_get_poll(p_id text)
 returns jsonb language sql stable security definer set search_path = public as $$
