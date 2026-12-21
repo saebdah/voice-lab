@@ -206,6 +206,9 @@ input[type=range]{padding:0;border:0;min-height:36px;accent-color:var(--you);bac
 .gtab th:first-child,.gtab td:first-child{text-align:left}
 .gtab td.you{color:var(--you);font-weight:700}
 .cnt{display:inline-block;min-width:26px;padding:2px 6px;border-radius:6px;background:color-mix(in srgb,var(--exp) calc(var(--a)*1%),transparent);font-variant-numeric:tabular-nums}
+.shd{margin-top:8px;font-size:14.5px}.shd summary{cursor:pointer;font-weight:600;color:var(--exp);min-height:32px;display:flex;align-items:center}
+.sh{padding-left:20px;margin:6px 0}.sh li{margin:5px 0}.sh-note{margin:6px 0 0}
+.gspec{margin-top:26px;max-width:860px}
 #spec{width:100%;height:220px;display:block;border-radius:12px;background:#0b0a10}
 .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px;margin-top:22px}
 .note{background:var(--soft);border-radius:14px;padding:16px;font-size:15px}
@@ -221,7 +224,17 @@ input[type=range]{padding:0;border:0;min-height:36px;accent-color:var(--you);bac
   <div class="legend"><span><i></i>Expert, first rating</span><span><i class="h"></i>Same expert, second rating</span><span><i class="y"></i>You</span><span>Shaded band: expert mean ± 10 points</span></div></div>
  <div class="two">
   <div id="vgr"><h3>GRBAS: how many expert ratings fell on each score</h3><div class="scroll"><table class="gtab" id="vgrt"></table></div></div>
-  <div><h3>What it looks like</h3><canvas id="spec" aria-label="Spectrogram of the recording, 0 to 8 kHz"></canvas><p class="small mut">Spectrogram, 0–8 kHz. Noise filling the gaps between harmonics often goes with breathiness; irregular, smeared harmonics with roughness.</p></div>
+  <div><h3>What it looks like</h3><canvas id="spec" aria-label="Spectrogram of the recording, 0 to 8 kHz"></canvas><details class="shd"><summary>How to read this</summary><ul class="sh">
+ <li><b>Left to right</b> is time, across the whole recording. <b>Bottom to top</b> is frequency, from 0 to 8&nbsp;kHz. <b>Colour</b> is energy: black is little or none, orange and yellow the most.</li>
+ <li><b>Evenly spaced horizontal stripes</b> during voicing are the <b>harmonics</b>. The lowest one is the fundamental frequency (the pitch you hear); the others are its multiples. Wider spacing means a higher pitch.</li>
+ <li><b>Clear, continuous, evenly spaced harmonics</b> go with a periodic, clean voice.</li>
+ <li><b>Breathiness:</b> haze or noise fills the gaps between harmonics, and the upper harmonics fade into noise.</li>
+ <li><b>Roughness:</b> harmonics look irregular, smeared or broken, sometimes with extra energy between them.</li>
+ <li><b>Pitch breaks</b> show as a sudden jump in harmonic spacing; <b>voice breaks</b> as harmonics that suddenly disappear.</li>
+ <li><b>Sustained vowels</b> look like steady blocks. In <b>sentences</b> the pattern keeps changing, and consonants such as /s/ and /sh/ add bursts of high-frequency noise; that is normal.</li>
+ <li>Strain and asthenia are hard to see in a spectrogram: trust your ear for those.</li>
+</ul>
+<p class="small mut sh-note">The picture is calculated in your browser from the recording (short-time Fourier transform, about 23&nbsp;ms windows). Colours are scaled to each recording's loudest moment, so brightness cannot be compared between recordings. It illustrates what you heard; it is not an acoustic measurement.</p></details></div>
  </div>
  <div class="note" id="vnote" style="margin-top:22px"></div>
 </div></section>
@@ -251,6 +264,17 @@ input[type=range]{padding:0;border:0;min-height:36px;accent-color:var(--you);bac
   <div class="gcol"><h3 style="font-size:22px">CAPE-V</h3><p>Consensus Auditory-Perceptual Evaluation of Voice (ASHA). Each dimension is marked on a 100&nbsp;mm line, from normal to extremely deviant; the app records the position as 0–100. On paper, clinicians also mark whether a feature is consistent (C) or intermittent (I).</p><div class="vasbar"></div><div class="vaslab"><span>0 · normal</span><span>100 · extremely deviant</span></div><div id="gcv"></div></div>
   <div class="gcol"><h3 style="font-size:22px">GRBAS</h3><p>Hirano's scale. Each of the five features gets a whole-number score.</p><div class="gscale"><span><b>0</b>normal</span><span><b>1</b>slight</span><span><b>2</b>moderate</span><span><b>3</b>severe</span></div><div id="ggr"></div></div>
  </div>
+ <div class="gspec"><h3 style="font-size:22px">Reading the spectrogram</h3><p class="mut">After each rating, the comparison screen shows a spectrogram of the recording. Use it to connect what you heard with what you see.</p><ul class="sh">
+ <li><b>Left to right</b> is time, across the whole recording. <b>Bottom to top</b> is frequency, from 0 to 8&nbsp;kHz. <b>Colour</b> is energy: black is little or none, orange and yellow the most.</li>
+ <li><b>Evenly spaced horizontal stripes</b> during voicing are the <b>harmonics</b>. The lowest one is the fundamental frequency (the pitch you hear); the others are its multiples. Wider spacing means a higher pitch.</li>
+ <li><b>Clear, continuous, evenly spaced harmonics</b> go with a periodic, clean voice.</li>
+ <li><b>Breathiness:</b> haze or noise fills the gaps between harmonics, and the upper harmonics fade into noise.</li>
+ <li><b>Roughness:</b> harmonics look irregular, smeared or broken, sometimes with extra energy between them.</li>
+ <li><b>Pitch breaks</b> show as a sudden jump in harmonic spacing; <b>voice breaks</b> as harmonics that suddenly disappear.</li>
+ <li><b>Sustained vowels</b> look like steady blocks. In <b>sentences</b> the pattern keeps changing, and consonants such as /s/ and /sh/ add bursts of high-frequency noise; that is normal.</li>
+ <li>Strain and asthenia are hard to see in a spectrogram: trust your ear for those.</li>
+</ul>
+<p class="small mut sh-note">The picture is calculated in your browser from the recording (short-time Fourier transform, about 23&nbsp;ms windows). Colours are scaled to each recording's loudest moment, so brightness cannot be compared between recordings. It illustrates what you heard; it is not an acoustic measurement.</p></div>
  <div class="gtips"><h3>Good listening habits</h3><ul>
   <li>Listen to the whole sample, vowels and sentences, before you rate anything.</li>
   <li>Use headphones in a quiet room, and keep the volume the same from sample to sample so loudness judgments stay fair.</li>

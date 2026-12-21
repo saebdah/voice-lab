@@ -334,7 +334,7 @@ async function drawSpec(s){
  const mags=[];let mx=-1e9;
  for(let x=0;x<cols;x++){const re=new Float32Array(N),im=new Float32Array(N),o=x*hop;for(let i=0;i<N;i++)re[i]=(d[o+i]||0)*win[i];fft(re,im);const col=new Float32Array(bins);for(let k=0;k<bins;k++){col[k]=10*Math.log10(re[k]*re[k]+im[k]*im[k]+1e-12);if(col[k]>mx)mx=col[k]}mags.push(col)}
  for(let x=0;x<cols;x++)for(let y=0;y<h;y++){const k=Math.floor((h-1-y)/h*bins),v=Math.max(0,Math.min(1,(mags[x][k]-mx+70)/70)),p=(y*cols+x)*4;img.data[p]=Math.round(255*Math.min(1,v*1.5));img.data[p+1]=Math.round(255*Math.max(0,v*1.6-.6));img.data[p+2]=Math.round(255*(v<.35?v*1.4:Math.max(0,.49-(v-.35)*1.2)));img.data[p+3]=255}
- g.putImageData(img,0,0);g.fillStyle='rgba(255,255,255,.7)';g.font='12px Inter';for(const f of[2000,4000,6000])g.fillText(f/1000+' kHz',6,h-f/8000*h+4);
+ g.putImageData(img,0,0);g.fillStyle='rgba(255,255,255,.75)';g.font='12px Inter';for(const f of[2000,4000,6000])g.fillText(f/1000+' kHz',6,h-f/8000*h+4);const dur=b.duration,stp=dur>30?10:dur>12?5:2;g.fillStyle='rgba(0,0,0,.6)';g.fillRect(0,0,w,18);g.fillStyle='rgba(255,255,255,.85)';g.textAlign='center';for(let t=stp;t<dur-stp/3;t+=stp){const x=t/dur*w;g.fillRect(x,0,1,4);g.fillText(t+' s',x,13)}g.textAlign='start';
 }
 
 /* ================= rating guide ================= */
