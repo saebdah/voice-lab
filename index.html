@@ -45,7 +45,7 @@ label{font-size:14px;color:var(--mut);display:block;margin-bottom:4px}
 #who{font-size:13px;opacity:.8}
 #sync{font-size:13px;background:rgba(255,255,255,.14);padding:4px 10px;border-radius:99px;opacity:0;transition:opacity .3s}
 </style>
-<header id="top"><div class="wrap"><a id="brand" href="#home" aria-label="Voice Listening Lab, go to home"><svg viewBox="0 0 32 32" width="34" height="34" aria-hidden="true"><circle cx="16" cy="16" r="16" fill="#e5462a"/><g fill="#fff"><rect x="7" y="13" width="2.4" height="6" rx="1.2"/><rect x="11" y="9" width="2.4" height="14" rx="1.2"/><rect x="15" y="6" width="2.4" height="20" rx="1.2"/><rect x="19" y="10" width="2.4" height="12" rx="1.2"/><rect x="23" y="14" width="2.4" height="4" rx="1.2"/></g></svg><b>Voice Listening Lab<small>by Dr. Soud Ebdah, SLP · JUST</small></b></a><nav id="nav" class="hide"><a href="#home">Home</a><a href="#practice">Practice</a><a href="#library">Library</a><a href="#profile">My profile</a><a href="#guide">Rating guide</a></nav><span id="sync" aria-live="polite"></span><span id="who"></span></div></header>
+<header id="top"><div class="wrap"><a id="brand" href="#home" aria-label="Voice Listening Lab, go to home"><svg viewBox="0 0 32 32" width="34" height="34" aria-hidden="true"><circle cx="16" cy="16" r="16" fill="#e5462a"/><g fill="#fff"><rect x="7" y="13" width="2.4" height="6" rx="1.2"/><rect x="11" y="9" width="2.4" height="14" rx="1.2"/><rect x="15" y="6" width="2.4" height="20" rx="1.2"/><rect x="19" y="10" width="2.4" height="12" rx="1.2"/><rect x="23" y="14" width="2.4" height="4" rx="1.2"/></g></svg><b>Voice Listening Lab<small>by Dr. Soud Ebdah, SLP · JUST</small></b></a><nav id="nav" class="hide"><a href="#home">Home</a><a href="#practice">Practice</a><a href="#library">Library</a><a href="#profile">My profile</a><a href="#voice">My voice</a><a href="#guide">Rating guide</a></nav><span id="sync" aria-live="polite"></span><span id="who"></span></div></header>
 
 <!-- LOGIN -->
 <style>
@@ -100,7 +100,7 @@ label{font-size:14px;color:var(--mut);display:block;margin-bottom:4px}
 .stat{background:var(--soft);border-radius:14px;padding:16px}
 .stat b{display:block;font-family:"Familjen Grotesk",Inter,system-ui,sans-serif;font-size:34px;line-height:1}
 .stat span{font-size:13.5px;color:var(--mut)}
-.acts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.acts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
 .act{border:1px solid var(--line);border-radius:16px;padding:20px;display:flex;flex-direction:column;gap:8px}
 .act p{margin:0;color:var(--mut);font-size:15px;flex:1}
 .asg{display:grid;gap:12px;margin:18px 0 26px}
@@ -124,6 +124,7 @@ label{font-size:14px;color:var(--mut);display:block;margin-bottom:4px}
  <div class="acts">
   <div class="act"><h3>Guided practice</h3><p>Starts with voices the experts agreed on and moves to harder, disputed ones as you get closer. Some voices come back later, unannounced, to test your consistency.</p><button class="pri" data-go="practice">Start practising</button></div>
   <div class="act"><h3>Sample library</h3><p>Pick any of the 296 recordings. Filter by difficulty and by what you have already rated. Clinical details stay hidden until you rate.</p><button data-go="library">Browse samples</button></div>
+  <div class="act"><h3>My voice</h3><p>Record your own voice, listen back, see its spectrogram and pitch measures, and rate it yourself. The audio stays on your device.</p><button data-go="voice">Record my voice</button></div>
   <div class="act"><h3>My profile</h3><p>Your bias on each dimension, how often you land within 10 points of the experts, and how consistent you are when you re-rate.</p><button data-go="profile">See my profile</button></div>
  </div>
 </div></section>
@@ -237,6 +238,62 @@ input[type=range]{padding:0;border:0;min-height:36px;accent-color:var(--you);bac
 <p class="small mut sh-note">The picture is calculated in your browser from the recording (short-time Fourier transform, about 23&nbsp;ms windows). Colours are scaled to each recording's loudest moment, so brightness cannot be compared between recordings. It illustrates what you heard; it is not an acoustic measurement.</p></details></div>
  </div>
  <div class="note" id="vnote" style="margin-top:22px"></div>
+</div></section>
+
+<!-- MY VOICE -->
+<style>
+#v-voice .wrap{padding-block:26px}
+.vintro{max-width:760px}
+.vpriv{display:flex;gap:10px;align-items:flex-start;background:var(--soft);border-radius:14px;padding:12px 16px;font-size:15px;margin:12px 0 18px;max-width:860px}
+.vstep{border:1px solid var(--line);border-radius:18px;padding:18px 20px;margin:16px 0}
+.vstep h3{margin:0 0 4px}
+.vstep>p{margin:0 0 12px;color:var(--mut)}
+.vctl{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.vrec{background:var(--you);color:#fff;min-width:150px}
+.vrec.on{background:var(--deep)}
+.vtime{font-variant-numeric:tabular-nums;font-weight:600;min-width:56px}
+.vlev{flex:1;min-width:120px;max-width:320px;height:10px;border-radius:99px;background:var(--soft);overflow:hidden}
+.vlev i{display:block;height:100%;width:0;background:var(--ok);transition:width .08s}
+.vres{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:18px;margin-top:14px}
+.vres canvas{width:100%;height:200px;display:block;border-radius:12px;background:#0b0a10}
+.vres audio{width:100%;margin-top:8px}
+.vres dl{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;margin:0}
+.vres dt{font-size:13.5px;color:var(--mut)}.vres dd{margin:0 0 4px}.vres dd b{font-size:20px;display:block}.vres dd span{font-size:13.5px;color:var(--mut)}
+.vwarn{background:color-mix(in srgb,var(--you) 14%,transparent);border-radius:10px;padding:8px 12px;margin:0 0 10px;font-size:14px}
+#vmsg{min-height:22px;color:var(--you);font-size:15px;margin:8px 0}#vmsg.okmsg{color:var(--ok)}
+@media(max-width:860px){.vres{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section id="v-voice" class="view hide"><div class="wrap">
+ <div class="rhead"><h2 style="margin-right:auto">My voice</h2><span class="tag" id="vcount"></span></div>
+ <p class="mut vintro">Record your own voice, listen back, and look at it the way you look at the expert samples. Then rate it yourself on CAPE-V and GRBAS.</p>
+ <div class="vpriv"><span><b>Your recording stays on this device.</b> It is never uploaded. When you press Save, only the measurements and your self-rating are sent, so your instructor can see that you completed the task. Record in a quiet room and keep the microphone about 20&nbsp;cm from your mouth.</span></div>
+ <div id="vmsg" role="status"></div>
+ <div class="vstep">
+  <h3>1 · Sustained vowel</h3>
+  <p>Take a comfortable breath and say “ah” /a/ for as long as you comfortably can, at your usual pitch and loudness. Recording stops by itself after 30 seconds.</p>
+  <div class="vctl"><button class="vrec" id="vr-A">● Record</button><span class="vtime" id="vt-A">0.0 s</span><div class="vlev" aria-hidden="true"><i id="vl-A"></i></div></div>
+  <div class="vres hide" id="vres-A"><div><canvas id="vs-A" aria-label="Spectrogram of your vowel"></canvas><audio id="vp-A" controls></audio><a id="vd-A" class="small">Download a copy (.wav)</a></div><div id="vm-A"></div></div>
+ </div>
+ <div class="vstep">
+  <h3>2 · Connected speech <span class="small mut" style="font-weight:400">(optional)</span></h3>
+  <p>Read the CAPE-V sentences from your course materials, or count from 1 to 20 in your normal voice. Up to 60 seconds.</p>
+  <div class="vctl"><button class="vrec" id="vr-B">● Record</button><span class="vtime" id="vt-B">0.0 s</span><div class="vlev" aria-hidden="true"><i id="vl-B"></i></div></div>
+  <div class="vres hide" id="vres-B"><div><canvas id="vs-B" aria-label="Spectrogram of your speech"></canvas><audio id="vp-B" controls></audio><a id="vd-B" class="small">Download a copy (.wav)</a></div><div id="vm-B"></div></div>
+ </div>
+ <div class="vstep">
+  <h3>3 · Rate your own voice</h3>
+  <p>Listen back to your recordings, then rate yourself as you would rate a sample.</p>
+  <div class="forms"><div class="box"><h3>CAPE-V</h3><div id="mycv"></div></div><div class="box"><h3>GRBAS</h3><p class="small mut" style="margin:0">0 normal · 1 slight · 2 moderate · 3 severe</p><div id="mygr"></div></div></div>
+  <div class="submit"><span class="small mut" id="vsavehint"></span><button class="pri" id="vsave" disabled>Save to my record</button></div>
+ </div>
+ <details class="shd"><summary>About these measurements</summary><ul class="sh">
+  <li><b>Mean F0</b> is the average fundamental frequency of the voiced parts, estimated every 10&nbsp;ms by autocorrelation (60–600&nbsp;Hz).</li>
+  <li><b>Longest continuous voicing</b> is the longest stretch of steady voicing in the vowel recording; after a full breath, this is your maximum phonation time.</li>
+  <li><b>F0 SD in semitones</b> shows how much the pitch moves: small in a sustained vowel, larger in normal speech.</li>
+  <li>Phone and laptop microphones and room noise affect every measure. These numbers are for learning and for comparing your own recordings, not for diagnosis.</li>
+ </ul></details>
+ <h3 style="margin-top:24px">Saved</h3>
+ <div class="scroll" id="vlist"></div>
 </div></section>
 
 <!-- GUIDE -->
@@ -419,6 +476,7 @@ input[type=range]{padding:0;border:0;min-height:36px;accent-color:var(--you);bac
    <div class="ipanel">
     <div class="irow"><div><label for="sname">Section name</label><input id="sname"></div><div><label for="scode">Section code</label><input id="scode"></div></div>
     <label class="check"><input type="checkbox" id="sact"> Students can sign in to this section</label>
+    <div style="max-width:320px;margin-top:12px"><label for="smax">“My voice” saves allowed per student</label><input id="smax" type="number" min="0" max="20" value="2"></div>
     <div class="ibar" style="margin-top:10px"><button class="dark" id="ssave">Save</button></div><div id="smsg" class="imsg"></div>
    </div>
    <div class="ipanel"><h3>Delete section</h3><p class="small mut">Deletes the section with all its students, PINs, assignments and ratings. This cannot be undone. Type the section code to confirm.</p><div class="ibar"><div><label for="sdelc">Section code</label><input id="sdelc"></div><button id="sdel" style="background:var(--you);color:#fff">Delete section</button></div><div id="sdmsg" class="imsg"></div></div>

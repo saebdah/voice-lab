@@ -25,7 +25,7 @@ const fmtDue=iso=>new Date(iso).toLocaleString('en-GB',{weekday:'short',day:'num
 const fmtShort=iso=>iso?new Date(iso).toLocaleString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'–';
 function rel(ms){const a=Math.abs(ms),m=60e3,h=60*m,d=24*h;const v=a<h?Math.round(a/m)+' min':a<2*d?Math.round(a/h)+' h':Math.round(a/d)+' days';return ms>0?'in '+v:v+' ago'}
 
-let S=[],BY={},ME={trials:[],assign:[]},cur=null,scale='both',plays=0,ACTIVE=null,EXPRT=0;
+let S=[],BY={},ME={trials:[],assign:[],recs:[]},cur=null,scale='both',plays=0,ACTIVE=null,EXPRT=0;
 
 /* ================= backend ================= */
 const CFG=window.VLAB_CONFIG||{};
@@ -52,7 +52,8 @@ const LOCAL={
   if(!pins[no]){pins[no]=pin;LS.set('vlab:demo:pins',pins)}else if(pins[no]!==pin)return{error:'wrong_pin',left:7};
   return{token:'local-'+no,section:'Demo (preview, saved in this browser only)',student_no:no};
  },
- async state(tok){const no=tok.slice(6);const now=Date.now();return{trials:LS.get('vlab:demo:t:'+no,[]),assignments:[{id:'demo',title:'Demo assignment · 5 guided samples',notes:'Preview only. Real assignments come from the instructor dashboard.',kind:'guided',n_required:5,sample_ids:[],opens_at:new Date(now-864e5).toISOString(),due_at:new Date(now+6*864e5).toISOString()}]}},
+ async state(tok){const no=tok.slice(6);const now=Date.now();return{recordings:LS.get('vlab:demo:r:'+no,[]),max_recordings:2,trials:LS.get('vlab:demo:t:'+no,[]),assignments:[{id:'demo',title:'Demo assignment · 5 guided samples',notes:'Preview only. Real assignments come from the instructor dashboard.',kind:'guided',n_required:5,sample_ids:[],opens_at:new Date(now-864e5).toISOString(),due_at:new Date(now+6*864e5).toISOString()}]}},
+ async saveRec(tok,p){const no=tok.slice(6),k='vlab:demo:r:'+no,a=LS.get(k,[]);if(a.length>=2)return{error:'limit',max:2};const row={...p,created_at:new Date().toISOString()};a.push(row);LS.set(k,a);return{created_at:row.created_at}},
  async submit(tok,p){const no=tok.slice(6),k='vlab:demo:t:'+no,a=LS.get(k,[]);const row={...p,created_at:new Date().toISOString()};a.push(row);LS.set(k,a);return{created_at:row.created_at}},
  async logout(){}
 };
@@ -60,6 +61,7 @@ const API=REMOTE?{
  login:(c,n,p)=>rpc('student_login',{p_code:c,p_no:n,p_pin:p??null}),
  state:t=>rpc('student_state',{p_token:t}),
  submit:(t,p)=>rpc('submit_trial',{p_token:t,p}),
+ saveRec:(t,p)=>rpc('submit_recording',{p_token:t,p}),
  logout:t=>rpc('student_logout',{p_token:t}).catch(()=>{})
 }:LOCAL;
 
@@ -89,6 +91,7 @@ async function loadState(){
  ME.trials=(st.trials||[]).map(fromRow).filter(t=>BY[t.sid]||!S.length);
  for(const p of LS.get(obKey(),[]))ME.trials.push({...p,pending:true});
  ME.assign=st.assignments||[];
+ ME.recs=st.recordings||[];MAXREC=st.max_recordings??2;
  if(st.name)SESSION.name=st.name;
 }
 
@@ -119,7 +122,7 @@ function prep(s){s.m={};s.lo={};s.hi={};for(const k in s.r){const v=s.r[k].map(x
 function expertRetest(){const d=[];for(const s of S){const r=s.r.sev;for(const a of r)if(a[1]===1){const b=r.find(x=>x[0]===a[0]&&x[1]===2);if(b)d.push(Math.abs(a[2]-b[2]))}}EXPRT=mean(d)}
 
 /* ================= routing ================= */
-const VIEWS=['login','home','rate','reveal','library','profile','instructor','guide'];
+const VIEWS=['login','home','rate','reveal','library','profile','instructor','guide','voice'];
 function show(v){for(const x of VIEWS)$('v-'+x).classList.toggle('hide',x!==v);document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.hash==='#'+v||(v==='rate'||v==='reveal')&&a.hash==='#practice'));window.scrollTo(0,0)}
 function header(){
  const w=$('who');w.textContent='';
@@ -127,7 +130,7 @@ function header(){
  $('nav').classList.remove('hide');
  w.append(SESSION.student_no+' · '+SESSION.section+' · ');
  const a=document.createElement('a');a.href='#';a.textContent='Sign out';a.style.color='#fff';
- a.onclick=async e=>{e.preventDefault();if(LS.get(obKey(),[]).length){setSync('Saving before sign-out…');await flush();if(LS.get(obKey(),[]).length){setSync('Some ratings could not be saved yet. Connect to the internet, then sign out.');return}}API.logout(SESSION.token);ME={trials:[],assign:[]};cur=null;ACTIVE=null;expire()};
+ a.onclick=async e=>{e.preventDefault();if(LS.get(obKey(),[]).length){setSync('Saving before sign-out…');await flush();if(LS.get(obKey(),[]).length){setSync('Some ratings could not be saved yet. Connect to the internet, then sign out.');return}}API.logout(SESSION.token);ME={trials:[],assign:[],recs:[]};cur=null;ACTIVE=null;expire()};
  w.append(a);
 }
 function route(){
@@ -139,10 +142,11 @@ function route(){
  if(!S.length){show('home');return}
  if(h==='practice'){if(cur&&!cur.done){show('rate');drawPlayer()}else if(cur&&cur.done){show('reveal');renderReveal()}else nextSample();return}
  if(h==='library'){renderLib();show('library');return}
+ if(h==='voice'){show('voice');Voice.enter();return}
  if(h==='profile'){show('profile');renderProfile();return}
  renderHome();show('home');
 }
-addEventListener('hashchange',route);
+addEventListener('hashchange',()=>{if(location.hash!=='#voice')Voice.stopIfRecording();route()});
 document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g){if(g.dataset.go==='practice'){cur=null;ACTIVE=null}location.hash=g.dataset.go;if(location.hash==='#'+g.dataset.go)route()}});
 
 /* ================= student sign in ================= */
@@ -326,16 +330,113 @@ $('vreplay').addEventListener('click',()=>{aud.currentTime=0;aud.play().catch(()
 $('vnext').addEventListener('click',()=>{aud.pause();const m=cur&&cur.mode;cur=null;if(m==='library')location.hash='library';else nextSample()});
 function fft(re,im){const n=re.length;for(let i=1,j=0;i<n;i++){let b=n>>1;for(;j&b;b>>=1)j^=b;j^=b;if(i<j){[re[i],re[j]]=[re[j],re[i]];[im[i],im[j]]=[im[j],im[i]]}}for(let len=2;len<=n;len<<=1){const a=-2*Math.PI/len,wr=Math.cos(a),wi=Math.sin(a);for(let i=0;i<n;i+=len){let cr=1,ci=0;for(let j=0;j<len/2;j++){const ur=re[i+j],ui=im[i+j],vr=re[i+j+len/2]*cr-im[i+j+len/2]*ci,vi=re[i+j+len/2]*ci+im[i+j+len/2]*cr;re[i+j]=ur+vr;im[i+j]=ui+vi;re[i+j+len/2]=ur-vr;im[i+j+len/2]=ui-vi;const t=cr*wr-ci*wi;ci=cr*wi+ci*wr;cr=t}}}}
 async function drawSpec(s){
- const c=$('spec'),w=c.clientWidth,h=c.clientHeight;if(!w)return;c.width=w;c.height=h;const g=c.getContext('2d');g.fillStyle='#0b0a10';g.fillRect(0,0,w,h);g.fillStyle='#bbb';g.font='13px Inter';g.fillText('Loading…',12,22);
- let b;try{b=await decode(s)}catch(e){g.fillRect(0,0,w,h);return}
+ const c=$('spec');if(!c.clientWidth)return;specLoading(c);
+ let b;try{b=await decode(s)}catch(e){return}
  if(!cur||cur.sid!==s.id)return;
- const d=b.getChannelData(0),sr=b.sampleRate,N=1024,bins=Math.floor(8000/sr*N),cols=w,hop=Math.max(1,Math.floor((d.length-N)/cols));
+ paintSpec(c,b.getChannelData(0),b.sampleRate);
+}
+function specLoading(c){const w=c.clientWidth,h=c.clientHeight;c.width=w;c.height=h;const g=c.getContext('2d');g.fillStyle='#0b0a10';g.fillRect(0,0,w,h);g.fillStyle='#bbb';g.font='13px Inter';g.fillText('Loading…',12,22)}
+function paintSpec(c,d,sr){
+ const w=c.clientWidth,h=c.clientHeight;if(!w)return;c.width=w;c.height=h;const g=c.getContext('2d');
+ const N=1024,bins=Math.floor(8000/sr*N),cols=w,hop=Math.max(1,Math.floor((d.length-N)/cols)),dur=d.length/sr;
  const img=g.createImageData(cols,h),win=new Float32Array(N).map((_,i)=>.5-.5*Math.cos(2*Math.PI*i/(N-1)));
  const mags=[];let mx=-1e9;
  for(let x=0;x<cols;x++){const re=new Float32Array(N),im=new Float32Array(N),o=x*hop;for(let i=0;i<N;i++)re[i]=(d[o+i]||0)*win[i];fft(re,im);const col=new Float32Array(bins);for(let k=0;k<bins;k++){col[k]=10*Math.log10(re[k]*re[k]+im[k]*im[k]+1e-12);if(col[k]>mx)mx=col[k]}mags.push(col)}
  for(let x=0;x<cols;x++)for(let y=0;y<h;y++){const k=Math.floor((h-1-y)/h*bins),v=Math.max(0,Math.min(1,(mags[x][k]-mx+70)/70)),p=(y*cols+x)*4;img.data[p]=Math.round(255*Math.min(1,v*1.5));img.data[p+1]=Math.round(255*Math.max(0,v*1.6-.6));img.data[p+2]=Math.round(255*(v<.35?v*1.4:Math.max(0,.49-(v-.35)*1.2)));img.data[p+3]=255}
- g.putImageData(img,0,0);g.fillStyle='rgba(255,255,255,.75)';g.font='12px Inter';for(const f of[2000,4000,6000])g.fillText(f/1000+' kHz',6,h-f/8000*h+4);const dur=b.duration,stp=dur>30?10:dur>12?5:2;g.fillStyle='rgba(0,0,0,.6)';g.fillRect(0,0,w,18);g.fillStyle='rgba(255,255,255,.85)';g.textAlign='center';for(let t=stp;t<dur-stp/3;t+=stp){const x=t/dur*w;g.fillRect(x,0,1,4);g.fillText(t+' s',x,13)}g.textAlign='start';
+ g.putImageData(img,0,0);g.fillStyle='rgba(255,255,255,.75)';g.font='12px Inter';for(const f of[2000,4000,6000])g.fillText(f/1000+' kHz',6,h-f/8000*h+4);const stp=dur>30?10:dur>12?5:dur>4?1:.5;g.fillStyle='rgba(0,0,0,.6)';g.fillRect(0,0,w,18);g.fillStyle='rgba(255,255,255,.85)';g.textAlign='center';for(let t=stp;t<dur-stp/3;t+=stp){const x=t/dur*w;g.fillRect(x,0,1,4);g.fillText((Math.round(t*10)/10)+' s',x,13)}g.textAlign='start';
 }
+
+/* ================= my voice: record on this device, analyse, save measurements ================= */
+const Voice=(()=>{
+ const st={A:null,B:null};let rec=null;
+ const fmtS=x=>x==null?'–':(Math.round(x*10)/10)+' s';
+ const NOTES=['C','C♯','D','D♯','E','F','F♯','G','G♯','A','A♯','B'];
+ const note=f=>{const m=Math.round(69+12*Math.log2(f/440));return NOTES[(m%12+12)%12]+(Math.floor(m/12)-1)};
+ /* F0 track: FFT autocorrelation, 40 ms frames, 10 ms hop, 60–600 Hz */
+ function analyse(d,sr){
+  const N=2048,L=Math.round(.04*sr),hop=Math.round(.01*sr),minLag=Math.floor(sr/600),maxLag=Math.min(Math.ceil(sr/60),L-1);
+  let peak=0;for(let i=0;i<d.length;i++){const a=Math.abs(d[i]);if(a>peak)peak=a}
+  const rmsAll=[];for(let o=0;o+L<=d.length;o+=hop){let e=0;for(let i=0;i<L;i++)e+=d[o+i]*d[o+i];rmsAll.push(Math.sqrt(e/L))}
+  const loud=rmsAll.slice().sort((a,b)=>b-a)[Math.floor(rmsAll.length*.1)]||0,thr=loud*.08;
+  const win=new Float32Array(L).map((_,i)=>.5-.5*Math.cos(2*Math.PI*i/(L-1)));
+  const wre=new Float32Array(N),wim=new Float32Array(N);for(let i=0;i<L;i++)wre[i]=win[i];fft(wre,wim);for(let k=0;k<N;k++){wre[k]=wre[k]*wre[k]+wim[k]*wim[k];wim[k]=0}
+  fft(wre,wim);const wac=Array.from(wre,(v,i)=>v/wre[0]);
+  const f0=[];let j=0;
+  for(let o=0;o+L<=d.length;o+=hop,j++){
+   if(rmsAll[j]<thr){f0.push(0);continue}
+   const re=new Float32Array(N),im=new Float32Array(N);let m=0;for(let i=0;i<L;i++)m+=d[o+i];m/=L;for(let i=0;i<L;i++)re[i]=(d[o+i]-m)*win[i];
+   fft(re,im);for(let k=0;k<N;k++){re[k]=re[k]*re[k]+im[k]*im[k];im[k]=0}fft(re,im);
+   const r0=re[0]||1,pk=[];let best=0,bl=0;for(let l=minLag;l<=maxLag;l++){if(re[l]>=re[l-1]&&re[l]>=re[l+1]){const v=re[l]/r0/(wac[l]||1);pk.push([l,v]);if(v>best)best=v}}
+   for(const[l,v]of pk)if(v>=best*.85){bl=l;break}
+   if(best<.3||!bl){f0.push(0);continue}
+   const a=re[bl-1],b=re[bl],c=re[bl+1],sh=(a-c)/(2*(a-2*b+c))||0;f0.push(sr/(bl+sh));
+  }
+  /* clean octave jumps against the median */
+  const v=f0.filter(x=>x>0).sort((a,b)=>a-b);if(!v.length)return{dur:d.length/sr,voiced:0,peak};
+  const med=v[Math.floor(v.length/2)];const ok=f0.map(x=>x>0&&x>med/1.8&&x<med*1.8?x:0);const vv=ok.filter(x=>x>0);
+  /* longest continuous voiced stretch (gaps under 100 ms allowed) */
+  let run=0,best=0,gap=0,rs=0,bs=0,be=0;ok.forEach((x,i)=>{if(x>0){if(run===0)rs=i;run+=1+gap;gap=0;if(run>best){best=run;bs=rs;be=i}}else if(run>0&&gap<10)gap++;else{run=0;gap=0}});
+  const cut=Math.floor((be-bs)*.1),core=ok.slice(bs+cut,be-cut+1).filter(x=>x>0),use=core.length>=20?core:vv;
+  const st12=use.map(x=>12*Math.log2(x/med)),mu=st12.reduce((a,b)=>a+b,0)/st12.length,sd=Math.sqrt(st12.reduce((a,b)=>a+(b-mu)**2,0)/st12.length);
+  const q=p=>vv.slice().sort((a,b)=>a-b)[Math.floor(p*(vv.length-1))];
+  return{dur:d.length/sr,voiced:vv.length*.01,longest:best*.01,f0:vv.reduce((a,b)=>a+b,0)/vv.length,f0lo:q(.05),f0hi:q(.95),sdST:sd,peak};
+ }
+ function encodeWav(d,sr){const b=new ArrayBuffer(44+d.length*2),v=new DataView(b);const w=(o,s)=>{for(let i=0;i<s.length;i++)v.setUint8(o+i,s.charCodeAt(i))};w(0,'RIFF');v.setUint32(4,36+d.length*2,true);w(8,'WAVE');w(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,sr,true);v.setUint32(28,sr*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,'data');v.setUint32(40,d.length*2,true);for(let i=0;i<d.length;i++)v.setInt16(44+i*2,Math.max(-1,Math.min(1,d[i]))*32767,true);return new Blob([b],{type:'audio/wav'})}
+ async function start(k){
+  const btn=$('vr-'+k);if(rec){if(rec.k===k)stop();return}
+  let stream;try{stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false,channelCount:1}})}
+  catch(e){$('vmsg').textContent=e&&e.name==='NotAllowedError'?'The browser blocked the microphone. Allow microphone access for this site (the icon in the address bar), then try again.':'No microphone was found. Connect one, or use a phone or laptop with a built-in microphone.';return}
+  AC=AC||new(window.AudioContext||window.webkitAudioContext)();await AC.resume();
+  const src=AC.createMediaStreamSource(stream),proc=AC.createScriptProcessor(4096,1,1),mute=AC.createGain();mute.gain.value=0;
+  const chunks=[];proc.onaudioprocess=e=>{chunks.push(new Float32Array(e.inputBuffer.getChannelData(0)));const t=chunks.length*4096/AC.sampleRate;$('vt-'+k).textContent=t.toFixed(1)+' s';let m=0;const x=e.inputBuffer.getChannelData(0);for(let i=0;i<x.length;i+=16)m=Math.max(m,Math.abs(x[i]));$('vl-'+k).style.width=Math.min(100,m*140)+'%';if(t>=(k==='A'?30:60))stop()};
+  src.connect(proc);proc.connect(mute);mute.connect(AC.destination);
+  rec={k,stream,src,proc,mute,chunks,sr:AC.sampleRate};btn.textContent='■ Stop';btn.classList.add('on');$('vmsg').textContent='';
+  document.querySelectorAll('.vrec').forEach(b=>{if(b!==btn)b.disabled=true});
+ }
+ function stop(){
+  if(!rec)return;const{k,stream,src,proc,mute,chunks,sr}=rec;rec=null;
+  try{proc.disconnect();src.disconnect();mute.disconnect()}catch(e){}stream.getTracks().forEach(t=>t.stop());
+  document.querySelectorAll('.vrec').forEach(b=>{b.disabled=false});const btn=$('vr-'+k);btn.textContent='● Record again';btn.classList.remove('on');$('vl-'+k).style.width='0';
+  const n=chunks.reduce((a,c)=>a+c.length,0),d=new Float32Array(n);let o=0;for(const c of chunks){d.set(c,o);o+=c.length}
+  if(n<sr*.5){$('vmsg').textContent='That was too short. Press Record, speak, then press Stop.';return}
+  const m=analyse(d,sr),url=URL.createObjectURL(encodeWav(d,sr));
+  if(st[k]&&st[k].url)URL.revokeObjectURL(st[k].url);st[k]={d,sr,m,url};
+  show(k);check();
+ }
+ function show(k){
+  const x=st[k],box=$('vres-'+k);box.classList.remove('hide');
+  $('vp-'+k).src=x.url;$('vd-'+k).href=x.url;$('vd-'+k).download='my-voice-'+(k==='A'?'vowel':'speech')+'.wav';
+  paintSpec($('vs-'+k),x.d,x.sr);
+  const m=x.m,warn=m.peak>.98?'Your recording clipped (too loud). Move a little further from the microphone and record again.':m.peak<.03?'Your recording is very quiet. Move closer to the microphone and record again.':!m.f0?'No clear voicing was found. Record again in a quiet room.':'';
+  const rows=k==='A'?[['Recording length',fmtS(m.dur)],['Longest continuous voicing',fmtS(m.longest),'For a full breath this is the maximum phonation time.'],['Average pitch (mean F0)',m.f0?Math.round(m.f0)+' Hz · '+note(m.f0):'–'],['Pitch steadiness (F0 SD)',m.f0?m.sdST.toFixed(2)+' semitones':'–','Lower means a steadier vowel.']]
+   :[['Recording length',fmtS(m.dur)],['Time with voicing',fmtS(m.voiced)],['Average pitch (mean F0)',m.f0?Math.round(m.f0)+' Hz · '+note(m.f0):'–'],['Pitch range (5th–95th percentile)',m.f0?Math.round(m.f0lo)+'–'+Math.round(m.f0hi)+' Hz':'–'],['Pitch variability (F0 SD)',m.f0?m.sdST.toFixed(1)+' semitones':'–','In speech, some variation is normal: very low values sound monotone.']];
+  $('vm-'+k).innerHTML=(warn?`<p class="vwarn">${warn}</p>`:'')+'<dl>'+rows.map(([a,b,c])=>`<dt>${a}</dt><dd><b>${b}</b>${c?`<span>${c}</span>`:''}</dd>`).join('')+'</dl>';
+ }
+ function forms(){
+  $('mycv').innerHTML=CV.map(([k,n])=>`<div class="vas"><div class="lab"><label for="vcv-${k}" style="color:var(--ink);font-size:15px;margin:0">${n}</label><span id="vcvv-${k}" class="unset">not rated</span></div><input type="range" id="vcv-${k}" min="0" max="100" value="0" data-vk="${k}"><div class="vticks"><span>0 normal</span><span>100 extreme</span></div></div>`).join('');
+  $('mygr').innerHTML=GR.map(([k,n])=>`<div class="gr"><b>${k} · ${n}</b><div class="seg">${[0,1,2,3].map(v=>`<button type="button" data-vg="${k}" data-v="${v}">${v}</button>`).join('')}</div></div>`).join('');
+ }
+ const self={cv:{},gr:{}};
+ function check(){const ok=st.A&&st.A.m.f0&&self.cv.sev!=null&&self.gr.G!=null,left=MAXREC-ME.recs.length;$('vsave').disabled=!ok||left<=0;$('vsavehint').textContent=left<=0?'You have used all your saves. You can still record and listen as often as you like.':!st.A?'Record the vowel first.':!st.A.m.f0?'Record the vowel again: no clear voicing was found.':self.cv.sev==null||self.gr.G==null?'Rate at least overall severity and Grade.':`This uses ${left===1?'your last save':'1 of your '+left+' remaining saves'}.`}
+ function renderList(){
+  $('vcount').textContent=`${ME.recs.length} of ${MAXREC} saved`;
+  $('vlist').innerHTML=ME.recs.length?'<table class="hist"><thead><tr><th>Saved</th><th>Vowel: mean F0</th><th>Longest voicing</th><th>Your severity</th><th>Your G</th></tr></thead><tbody>'+ME.recs.slice().reverse().map(r=>{const m=(r.m||{}).A||{};return `<tr><td>${esc(new Date(r.created_at).toLocaleString('en-GB'))}</td><td>${m.f0?Math.round(m.f0)+' Hz':'–'}</td><td>${fmtS(m.longest)}</td><td>${r.self_cv&&r.self_cv.sev!=null?esc(r.self_cv.sev):'–'}</td><td>${r.self_gr&&r.self_gr.G!=null?esc(r.self_gr.G):'–'}</td></tr>`}).join('')+'</tbody></table>':'<p class="small mut">Nothing saved yet.</p>';
+ }
+ function enter(){forms();self.cv={};self.gr={};renderList();check();if(st.A)show('A');if(st.B)show('B')}
+ $('vr-A').addEventListener('click',()=>start('A'));$('vr-B').addEventListener('click',()=>start('B'));
+ $('mycv').addEventListener('input',e=>{const k=e.target.dataset.vk;if(!k)return;self.cv[k]=+e.target.value;$('vcvv-'+k).textContent=e.target.value;$('vcvv-'+k).classList.remove('unset');check()});
+ $('mygr').addEventListener('click',e=>{const b=e.target.closest('[data-vg]');if(!b)return;self.gr[b.dataset.vg]=+b.dataset.v;b.parentNode.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));check()});
+ $('vsave').addEventListener('click',async()=>{
+  const r2=x=>x==null?null:Math.round(x*100)/100,pick=m=>m?{dur:r2(m.dur),voiced:r2(m.voiced),longest:r2(m.longest),f0:r2(m.f0),f0lo:r2(m.f0lo),f0hi:r2(m.f0hi),sdST:r2(m.sdST)}:null;
+  const p={m:{A:pick(st.A&&st.A.m),B:pick(st.B&&st.B.m),sr:st.A.sr},self_cv:self.cv,self_gr:self.gr};
+  $('vsave').disabled=true;
+  try{const r=await API.saveRec(SESSION.token,p);if(r.error==='limit'){$('vmsg').textContent='You have already used all '+r.max+' saves.';return}
+   ME.recs.push({...p,created_at:r.created_at});renderList();check();$('vmsg').textContent='Saved. Your instructor can see that you recorded, your measurements and your self-rating; the audio stays on this device.';$('vmsg').classList.add('okmsg')}
+  catch(e){$('vmsg').textContent=e.status===0?MSG.network:'Could not save: '+e.message;check()}
+ });
+ return{enter,stopIfRecording:()=>{if(rec)stop()}};
+})();
+let MAXREC=2;
 
 /* ================= rating guide ================= */
 function renderGuide(){
@@ -428,7 +529,8 @@ const Admin=(()=>{
    const T=D.tr.filter(t=>t.no===st.no);const F=T.filter(t=>!t.retest&&t.cv&&t.cv.sev!=null&&BY[t.sid]);
    const dist=F.map(t=>Math.abs(t.cv.sev-BY[t.sid].m.sev));
    const last=T.length?Math.max(...T.map(t=>t.t)):null;
-   const base={no:st.no,name:st.name||'',pin:st.pin,n:new Set(T.map(t=>t.sid)).size,w10:dist.length?Math.round(100*dist.filter(x=>x<=10).length/dist.length):null,dist:dist.length?r1(mean(dist)):null,plays:T.length?r1(mean(T.map(t=>t.plays||0))):null,mins:Math.round(T.reduce((x,t)=>x+(t.sec||0),0)/60),last};
+   const RC=(D.recordings||[]).filter(r=>r.no===st.no);
+   const base={recs:RC.length,recLast:RC.length?Math.max(...RC.map(r=>Date.parse(r.created_at))):null,no:st.no,name:st.name||'',pin:st.pin,n:new Set(T.map(t=>t.sid)).size,w10:dist.length?Math.round(100*dist.filter(x=>x<=10).length/dist.length):null,dist:dist.length?r1(mean(dist)):null,plays:T.length?r1(mean(T.map(t=>t.plays||0))):null,mins:Math.round(T.reduce((x,t)=>x+(t.sec||0),0)/60),last:Math.max(last||0,RC.length?Math.max(...RC.map(r=>Date.parse(r.created_at))):0)||null};
    if(!a)return{...base,status:T.length?'Active':'Not started',cls:T.length?'c-prog':'c-none'};
    const p=progress(a,T);
    const st2=p.done?['Complete','c-ok']:p.doneLate?['Complete (late)','c-late']:p.on+p.late>0?['In progress','c-prog']:['Not started','c-none'];
@@ -446,17 +548,17 @@ const Admin=(()=>{
   const aid=$('pasg').value,R=rowsFor(aid),a=D.assignments.find(x=>x.id===aid);
   const cnt={};for(const r of R)cnt[r.status]=(cnt[r.status]||0)+1;
   $('psum').innerHTML=Object.entries(cnt).map(([k,v])=>`<span class="chip ${R.find(r=>r.status===k).cls}">${v} · ${esc(k)}</span>`).join('')+(a?`<span class="small mut">Deadline ${esc(fmtDue(a.due_at))} · ${a.kind==='list'?a.sample_ids.length+' assigned samples':a.n_required+' samples'+(a.kind==='guided'?' in guided practice':'')}</span>`:'');
-  $('ptab').innerHTML=`<thead><tr><th>#</th><th>Student no.</th><th>Name</th>${a?'<th>Done</th>':''}<th>Status</th><th>Samples rated (all)</th><th>Severity within 10</th><th>Mean distance</th><th>Avg plays</th><th>Minutes</th><th>Last activity</th></tr></thead><tbody>`+
-   R.map((r,i)=>`<tr><td>${i+1}</td><td>${esc(r.no)}</td><td dir="auto">${esc(r.name)}</td>${a?`<td><b>${r.on}/${r.need}</b>${r.late?` <span class="small mut">+${r.late} late</span>`:''}</td>`:''}<td><span class="chip ${r.cls}">${esc(r.status)}</span>${r.pin?'':'<br><span class="small mut">no PIN yet</span>'}</td><td>${r.n}</td><td>${r.w10==null?'–':r.w10+'%'}</td><td>${r.dist??'–'}</td><td>${r.plays??'–'}</td><td>${r.mins}</td><td>${r.last?esc(fmtShort(new Date(r.last).toISOString())):'–'}</td></tr>`).join('')+'</tbody>';
+  $('ptab').innerHTML=`<thead><tr><th>#</th><th>Student no.</th><th>Name</th>${a?'<th>Done</th>':''}<th>Status</th><th>Samples rated (all)</th><th>Severity within 10</th><th>Mean distance</th><th>Avg plays</th><th>Minutes</th><th>My voice saves</th><th>Last activity</th></tr></thead><tbody>`+
+   R.map((r,i)=>`<tr><td>${i+1}</td><td>${esc(r.no)}</td><td dir="auto">${esc(r.name)}</td>${a?`<td><b>${r.on}/${r.need}</b>${r.late?` <span class="small mut">+${r.late} late</span>`:''}</td>`:''}<td><span class="chip ${r.cls}">${esc(r.status)}</span>${r.pin?'':'<br><span class="small mut">no PIN yet</span>'}</td><td>${r.n}</td><td>${r.w10==null?'–':r.w10+'%'}</td><td>${r.dist??'–'}</td><td>${r.plays??'–'}</td><td>${r.mins}</td><td>${r.recs?r.recs+' / '+(D.max_recordings??2):'–'}</td><td>${r.last?esc(fmtShort(new Date(r.last).toISOString())):'–'}</td></tr>`).join('')+'</tbody>';
   const per={};for(const t of D.tr)if(!t.retest&&t.cv&&t.cv.sev!=null&&BY[t.sid])(per[t.sid]=per[t.sid]||[]).push(t.cv.sev-BY[t.sid].m.sev);
   const hard=Object.entries(per).filter(([,v])=>v.length>=2).map(([k,v])=>[k,mean(v),v.length]).sort((x,y)=>Math.abs(y[1])-Math.abs(x[1])).slice(0,10);
   $('phard').innerHTML=hard.length?`<thead><tr><th>Sample</th><th>Section bias</th><th>Students</th><th>Expert mean</th><th>Expert SD</th></tr></thead><tbody>${hard.map(([k,b,n])=>`<tr><td>${esc(k)}</td><td>${b>0?'+':''}${r1(b)}</td><td>${n}</td><td>${Math.round(BY[k].m.sev)}</td><td>${BY[k].sd}</td></tr>`).join('')}</tbody>`:'<tbody><tr><td class="mut">Not enough ratings yet.</td></tr></tbody>';
  }
  $('pcsv').addEventListener('click',()=>{
   const aid=$('pasg').value,R=rowsFor(aid),a=D.assignments.find(x=>x.id===aid);
-  const head=['Student no','Name',...(a?['Done (on time)','Required','Late samples']:[]),'Status','Samples rated (all)','Severity within 10 (%)','Mean distance','Avg plays','Minutes','Last activity'];
+  const head=['Student no','Name',...(a?['Done (on time)','Required','Late samples']:[]),'Status','Samples rated (all)','Severity within 10 (%)','Mean distance','Avg plays','Minutes','My voice saves','Last activity'];
   const q=v=>{v=v==null?'':String(v);return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
-  const lines=[head,...R.map(r=>[r.no,r.name,...(a?[r.on,r.need,r.late]:[]),r.status,r.n,r.w10,r.dist,r.plays,r.mins,r.last?new Date(r.last).toLocaleString('en-GB'):''])].map(l=>l.map(q).join(','));
+  const lines=[head,...R.map(r=>[r.no,r.name,...(a?[r.on,r.need,r.late]:[]),r.status,r.n,r.w10,r.dist,r.plays,r.mins,r.recs,r.last?new Date(r.last).toLocaleString('en-GB'):''])].map(l=>l.map(q).join(','));
   const sec=OV.sections.find(s=>s.id===SEC);const fn=((sec?sec.name:'section')+(a?' - '+a.title:'')).replace(/[^\p{L}\p{N} _-]+/gu,' ').replace(/\s+/g,' ').trim()+'.csv';
   const u=URL.createObjectURL(new Blob(['\ufeff'+lines.join('\r\n')],{type:'text/csv;charset=utf-8'}));const el=document.createElement('a');el.href=u;el.download=fn;document.body.append(el);el.click();el.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);
  });
@@ -528,8 +630,8 @@ const Admin=(()=>{
   catch(e){msg('rmsg',e.message)}
  });
  /* settings */
- function renderSettings(){const s=OV&&OV.sections.find(x=>x.id===SEC);if(!s)return;$('sname').value=s.name;$('scode').value=s.code;$('sact').checked=s.active}
- $('ssave').addEventListener('click',async()=>{try{await arpc('admin_save_section',{p_id:SEC,p_name:$('sname').value,p_code:$('scode').value,p_active:$('sact').checked});msg('smsg','Saved.',true);await loadOverview()}catch(e){msg('smsg',/duplicate|unique/i.test(e.message)?'Another section already uses that code.':e.message)}});
+ function renderSettings(){const s=OV&&OV.sections.find(x=>x.id===SEC);if(!s)return;$('sname').value=s.name;$('scode').value=s.code;$('sact').checked=s.active;$('smax').value=D.max_recordings??2}
+ $('ssave').addEventListener('click',async()=>{try{await arpc('admin_save_section',{p_id:SEC,p_name:$('sname').value,p_code:$('scode').value,p_active:$('sact').checked});await arpc('admin_set_max_recordings',{p_section:SEC,p_max:+$('smax').value||0});msg('smsg','Saved.',true);await loadOverview()}catch(e){msg('smsg',/duplicate|unique/i.test(e.message)?'Another section already uses that code.':e.message)}});
  $('sdel').addEventListener('click',async()=>{const s=OV.sections.find(x=>x.id===SEC);if(!s)return;if($('sdelc').value.trim().toLowerCase()!==s.code){msg('sdmsg','Type the section code exactly to confirm.');return}
   try{await arpc('admin_delete_section',{p_id:SEC});$('sdelc').value='';SEC=null;LS.del('vlab:admin:sec');msg('sdmsg','Section deleted.',true);await loadOverview();tab('prog')}catch(e){msg('sdmsg',e.message)}});
  return{enter};
