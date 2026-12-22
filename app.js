@@ -728,13 +728,20 @@ const Measure=(()=>{
    const actN=F.act.filter(Boolean).length;
    return{F,track:tr,f0:avg(v),med,sdST:sd,lo:pct(v,.05),hi:pct(v,.95),voiced:v.length*HOP,vpct:actN?100*v.length/actN:null}},
   ddk(d,sr){
-   /* energy envelope (5 ms step, 20 ms window), syllable = rise above a high threshold after a dip below a low one */
-   const hop=Math.round(.005*sr),L=Math.round(.02*sr),env=[];
-   for(let o=0;o+L<=d.length;o+=hop){let e=0;for(let i=0;i<L;i++)e+=d[o+i]*d[o+i];env.push(Math.sqrt(e/L))}
-   const sm=env.map((_,i)=>(env[i-1]??env[i])*.25+env[i]*.5+(env[i+1]??env[i])*.25);
-   const noise=Math.max(1e-5,pct(sm,.05)),top=pct(sm,.95),hi=noise+.32*(top-noise),lo=noise+.16*(top-noise);
-   const on=[];let below=true,last=-1e9;
-   for(let i=0;i<sm.length;i++){if(below&&sm[i]>hi&&(i-last)*.005>=.06){on.push(i*.005);last=i;below=false}else if(!below&&sm[i]<lo)below=true}
+   /* syllable nuclei = peaks of the energy envelope in dB that stand out from the dips on both sides.
+      Working in dB with a prominence test (not a fixed loudness threshold) keeps soft syllables,
+      a voice that fades, and rooms with echo where the closures never go fully silent. */
+   const hop=Math.round(.005*sr),L=Math.round(.02*sr),db=[];
+   for(let o=0;o+L<=d.length;o+=hop){let e=0;for(let i=0;i<L;i++)e+=d[o+i]*d[o+i];db.push(10*Math.log10(e/L+1e-12))}
+   const sm=db.map((_,i)=>{let s=0,n=0;for(let j=Math.max(0,i-2);j<=Math.min(db.length-1,i+2);j++){s+=db[j];n++}return s/n});
+   const noise=pct(sm,.05),top=pct(sm,.98),floor=Math.max(noise+8,top-32),PROM=3.5,MIN=.065/.005;
+   let pk=[];for(let i=1;i<sm.length-1;i++)if(sm[i]>floor&&sm[i]>=sm[i-1]&&sm[i]>sm[i+1])pk.push(i);
+   /* merge neighbours that are too close or not separated by a clear dip */
+   let changed=true;while(changed&&pk.length>1){changed=false;const out=[pk[0]];
+    for(let k=1;k<pk.length;k++){const a=out[out.length-1],b=pk[k];let v=Infinity;for(let j=a;j<=b;j++)v=Math.min(v,sm[j]);
+     if(b-a<MIN||Math.min(sm[a],sm[b])-v<PROM){if(sm[b]>sm[a])out[out.length-1]=b;changed=true}else out.push(b)}pk=out}
+   /* time each syllable at its onset (rise to within 6 dB of its peak), which is steadier than the peak itself */
+   const on=pk.map((p,k)=>{const lim=k?pk[k-1]:0;let j=p;while(j>lim&&sm[j-1]>sm[p]-6)j--;return j*.005+.01});
    if(!on.length)return{n:0,rate:null,on,dur:d.length/sr};
    const t0=on[0],end=Math.min(d.length/sr,t0+5),span=end-t0,inWin=on.filter(t=>t<t0+5);
    const iv=inWin.slice(1).map((t,i)=>t-inWin[i]),cv=iv.length>2?Math.sqrt(avg(iv.map(x=>(x-avg(iv))**2)))/avg(iv)*100:null;
