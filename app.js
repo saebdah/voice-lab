@@ -339,14 +339,14 @@ async function drawSpec(s){
  paintSpec(c,b.getChannelData(0),b.sampleRate);
 }
 function specLoading(c){const w=c.clientWidth,h=c.clientHeight;c.width=w;c.height=h;const g=c.getContext('2d');g.fillStyle='#0b0a10';g.fillRect(0,0,w,h);g.fillStyle='#bbb';g.font='13px Inter';g.fillText('Loading…',12,22)}
-function paintSpec(c,d,sr){
+function paintSpec(c,d,sr,off=0){
  const w=c.clientWidth,h=c.clientHeight;if(!w)return;c.width=w;c.height=h;const g=c.getContext('2d');
  const N=1024,bins=Math.floor(8000/sr*N),cols=w,hop=Math.max(1,Math.floor((d.length-N)/cols)),dur=d.length/sr;
  const img=g.createImageData(cols,h),win=new Float32Array(N).map((_,i)=>.5-.5*Math.cos(2*Math.PI*i/(N-1)));
  const mags=[];let mx=-1e9;
  for(let x=0;x<cols;x++){const re=new Float32Array(N),im=new Float32Array(N),o=x*hop;for(let i=0;i<N;i++)re[i]=(d[o+i]||0)*win[i];fft(re,im);const col=new Float32Array(bins);for(let k=0;k<bins;k++){col[k]=10*Math.log10(re[k]*re[k]+im[k]*im[k]+1e-12);if(col[k]>mx)mx=col[k]}mags.push(col)}
  for(let x=0;x<cols;x++)for(let y=0;y<h;y++){const k=Math.floor((h-1-y)/h*bins),v=Math.max(0,Math.min(1,(mags[x][k]-mx+70)/70)),p=(y*cols+x)*4;img.data[p]=Math.round(255*Math.min(1,v*1.5));img.data[p+1]=Math.round(255*Math.max(0,v*1.6-.6));img.data[p+2]=Math.round(255*(v<.35?v*1.4:Math.max(0,.49-(v-.35)*1.2)));img.data[p+3]=255}
- g.putImageData(img,0,0);g.fillStyle='rgba(255,255,255,.75)';g.font='12px Inter';for(const f of[2000,4000,6000])g.fillText(f/1000+' kHz',6,h-f/8000*h+4);const stp=dur>30?10:dur>12?5:dur>4?1:.5;g.fillStyle='rgba(0,0,0,.6)';g.fillRect(0,0,w,18);g.fillStyle='rgba(255,255,255,.85)';g.textAlign='center';for(let t=stp;t<dur-stp/3;t+=stp){const x=t/dur*w;g.fillRect(x,0,1,4);g.fillText((Math.round(t*10)/10)+' s',x,13)}g.textAlign='start';
+ g.putImageData(img,0,0);g.fillStyle='rgba(255,255,255,.75)';g.font='12px Inter';for(const f of[2000,4000,6000])g.fillText(f/1000+' kHz',6,h-f/8000*h+4);const stp=dur>30?10:dur>12?5:dur>4?1:dur>2?.5:dur>.8?.2:.1;g.fillStyle='rgba(0,0,0,.6)';g.fillRect(0,0,w,18);g.fillStyle='rgba(255,255,255,.85)';g.textAlign='center';for(let T=Math.ceil((off+1e-6)/stp)*stp;T<off+dur-stp/3;T+=stp){const x=(T-off)/dur*w;if(x<14)continue;g.fillRect(x,0,1,4);g.fillText((Math.round(T*100)/100)+' s',x,13)}g.textAlign='start';
 }
 
 /* ================= my voice: record on this device, analyse, save measurements ================= */
@@ -872,7 +872,7 @@ const Measure=(()=>{
  function trialsHtml(task,sub){
   const L=st[task][sub]||[];if(!L.length)return'';
   const b=best(task,sub);
-  return'<div class="mtr">'+L.map((x,i)=>{const v=trialVal(task,x.res),q=quality(x,task);return `<span class="mtrial${x.on?'':' off'}${x===b?' best':''}" title="${esc(q||'')}"><button type="button" class="mplay" data-play="${task}|${sub}|${i}" aria-label="Show trial ${i+1}">${i+1}</button><b>${fmtVal(task,v)}</b>${q?' ⚠':''}<button type="button" class="mx" data-tog="${task}|${sub}|${i}" aria-label="${x.on?'Leave out':'Use'} trial ${i+1}">${x.on?'×':'↺'}</button></span>`}).join('')+'</div>';
+  return'<div class="mtr">'+L.map((x,i)=>{const v=trialVal(task,x.res),q=quality(x,task);return `<span class="mtrial${x.on?'':' off'}${x===b?' best':''}${x===st[task].view?' view':''}" title="${esc((x===st[task].view?'On screen. ':'')+(x===b?'Best trial. ':'')+(q||''))}"><button type="button" class="mplay" data-play="${task}|${sub}|${i}" aria-label="Show trial ${i+1}">${i+1}</button><b>${fmtVal(task,v)}</b>${x===b?'<span class="mbest">best</span>':''}${q?' ⚠':''}<button type="button" class="mx" data-tog="${task}|${sub}|${i}" aria-label="${x.on?'Leave out':'Use'} trial ${i+1}">${x.on?'×':'↺'}</button></span>`}).join('')+'</div>';
  }
  function renderTask(task){
   const t=T[task];
@@ -889,20 +889,46 @@ const Measure=(()=>{
   const x=st[task].view,box=$('mview-'+task);if(!x){box.classList.add('hide');return}
   box.classList.remove('hide');
   const q=quality(x,task);$('mq-'+task).textContent=q;$('mq-'+task).classList.toggle('hide',!q);
-  $('mp-'+task).src=x.url;
-  paintSpec($('ms-'+task),x.d,x.sr);overlay($('ms-'+task),task,x);
+  const au=$('mp-'+task);if(au.dataset.u!==x.url){au.src=x.url;au.dataset.u=x.url;st[task].zoom=null}
+  const dur=x.d.length/x.sr,z=st[task].zoom,a=z?z.a:0,b=z?z.b:dur;
+  const c=$('ms-'+task);paintSpec(c,z?x.d.subarray(Math.floor(a*x.sr),Math.ceil(b*x.sr)):x.d,x.sr,a);overlay(c,task,x,a,b);
+  $('mz-'+task).innerHTML=z?`<span>Showing ${a.toFixed(2)}–${b.toFixed(2)} s · play stays inside this part</span><button type="button" data-zoom="${task}|out">Zoom out</button><button type="button" data-zoom="${task}|all">Show all</button>`:'<span>Drag across the spectrogram to zoom in · click to jump there</span>';
+  head(task);
  }
+ /* playhead: a vertical line that follows the audio; inside a zoom, playback stays in the zoomed part */
+ function head(task){
+  const au=$('mp-'+task),x=st[task].view,ln=$('mh-'+task);if(!x||!ln)return;
+  const dur=x.d.length/x.sr,z=st[task].zoom,a=z?z.a:0,b=z?z.b:dur,t=au.currentTime||0;
+  if(z&&!au.paused&&t>=b-.01){au.pause();au.currentTime=a}
+  const p=(t-a)/(b-a);ln.style.left=(p*100)+'%';ln.classList.toggle('hide',!(t>0&&p>=0&&p<=1));
+  if(!au.paused)requestAnimationFrame(()=>head(task));
+ }
+ function spanAt(task,clientX){const c=$('ms-'+task),r=c.getBoundingClientRect(),x=st[task].view,dur=x.d.length/x.sr,z=st[task].zoom,a=z?z.a:0,b=z?z.b:dur;
+  return Math.max(a,Math.min(b,a+(clientX-r.left)/r.width*(b-a)))}
+ let drag=null;
+ document.addEventListener('pointerdown',e=>{const c=e.target.closest('.mcanv');if(!c||e.button>0)return;const task=c.dataset.task;if(!st[task].view)return;
+  drag={task,x0:e.clientX,t0:spanAt(task,e.clientX),moved:false};c.setPointerCapture(e.pointerId)});
+ document.addEventListener('pointermove',e=>{if(!drag)return;const sel=$('msel-'+drag.task),c=$('ms-'+drag.task).getBoundingClientRect();
+  if(Math.abs(e.clientX-drag.x0)>6)drag.moved=true;if(!drag.moved)return;
+  const l=Math.max(c.left,Math.min(drag.x0,e.clientX)),r=Math.min(c.right,Math.max(drag.x0,e.clientX));sel.style.left=(l-c.left)+'px';sel.style.width=(r-l)+'px';sel.classList.remove('hide')});
+ document.addEventListener('pointerup',e=>{if(!drag)return;const{task,t0,moved}=drag;drag=null;$('msel-'+task).classList.add('hide');
+  const t1=spanAt(task,e.clientX),au=$('mp-'+task);
+  if(moved&&Math.abs(t1-t0)>=.12){st[task].zoom={a:Math.min(t0,t1),b:Math.max(t0,t1)};au.currentTime=Math.min(t0,t1);drawView(task)}
+  else{au.currentTime=t1;head(task)}});
+ document.addEventListener('pointercancel',()=>{if(drag){$('msel-'+drag.task).classList.add('hide');drag=null}});
+ document.addEventListener('play',e=>{const au=e.target;if(!au.id||!au.id.startsWith('mp-'))return;const task=au.id.slice(3),z=st[task].zoom;if(z&&(au.currentTime<z.a||au.currentTime>=z.b-.02))au.currentTime=z.a;head(task)},true);
+ document.addEventListener('seeked',e=>{const au=e.target;if(au.id&&au.id.startsWith('mp-'))head(au.id.slice(3))},true);
  /* mark what was measured on top of the spectrogram */
  function overlay(c,task,x){
-  const g=c.getContext('2d'),w=c.width,h=c.height,dur=x.d.length/x.sr,r=x.res;
+  const g=c.getContext('2d'),w=c.width,h=c.height,r=x.res,A=arguments[3]||0,B=arguments[4]||x.d.length/x.sr,dur=B-A,X=t=>(t-A)/dur*w;
   g.save();
-  if(r.seg&&r.seg.e>=r.seg.s){const a=r.seg.s*HOP/dur*w,b=(r.seg.e+1)*HOP/dur*w;g.fillStyle='rgba(79,211,156,.22)';g.fillRect(a,18,b-a,h-18);g.fillStyle='#4fd39c';g.fillRect(a,h-5,b-a,5);g.font='600 12px Inter';g.fillText(fmtS(r.val),Math.min(w-50,a+6),34)}
+  if(r.seg&&r.seg.e>=r.seg.s){const a=Math.max(0,X(r.seg.s*HOP)),b=Math.min(w,X((r.seg.e+1)*HOP));if(b>a){g.fillStyle='rgba(79,211,156,.22)';g.fillRect(a,18,b-a,h-18);g.fillStyle='#4fd39c';g.fillRect(a,h-5,b-a,5);g.font='600 12px Inter';g.fillText(fmtS(r.val),Math.min(w-50,a+6),34)}}
   if(r.track){g.strokeStyle='#ffd166';g.lineWidth=2;g.beginPath();let pen=false;const top=task==='glide'?1300:task==='mpt'?700:500,bot=50,ly=f=>h-(Math.log(f/bot)/Math.log(top/bot))*(h-24)-4;
-   r.track.forEach((f,i)=>{const X=(i*HOP+.02)/dur*w;if(f){const Y=ly(f);pen?g.lineTo(X,Y):g.moveTo(X,Y);pen=true}else pen=false});g.stroke();
+   r.track.forEach((f,i)=>{const px=X(i*HOP+.02);if(f&&px>=-2&&px<=w+2){const Y=ly(f);pen?g.lineTo(px,Y):g.moveTo(px,Y);pen=true}else pen=false});g.stroke();
    g.fillStyle='#ffd166';g.font='11px Inter';g.fillText('pitch (yellow)',w-92,32)}
-  if(r.base){const a=r.t0/dur*w,b=Math.min(dur,r.t1)/dur*w,U=new Set(r.used);g.fillStyle='rgba(0,0,0,.45)';g.fillRect(0,18,a,h-18);g.fillRect(b,18,w-b,h-18);
-   for(const t of r.base.on){const X=t/dur*w;g.fillStyle=U.has(t)?'#4fd39c':'rgba(255,255,255,.35)';g.fillRect(X-1,18,2,h-18)}
-   g.font='600 12px Inter';const lb=r.mode==='time20'?(r.few?'only '+r.base.on.length+' of '+r.target+' syllables':r.target+' syllables in '+(Math.round(r.time*100)/100).toFixed(2)+' s'):r.n+' syllables in the middle 5 s',tw=g.measureText(lb).width;g.fillStyle='rgba(0,0,0,.75)';g.fillRect(a+3,22,tw+10,18);g.fillStyle='#4fd39c';g.fillText(lb,a+8,35)}
+  if(r.base){const a=Math.max(0,Math.min(w,X(r.t0))),b=Math.max(0,Math.min(w,X(r.t1))),U=new Set(r.used);g.fillStyle='rgba(0,0,0,.45)';g.fillRect(0,18,a,h-18);g.fillRect(b,18,w-b,h-18);
+   for(const t of r.base.on){const px=X(t);if(px<0||px>w)continue;g.fillStyle=U.has(t)?'#4fd39c':'rgba(255,255,255,.35)';g.fillRect(px-1,18,2,h-18)}
+   g.font='600 12px Inter';const lb=r.mode==='time20'?(r.few?'only '+r.base.on.length+' of '+r.target+' syllables':r.target+' syllables in '+(Math.round(r.time*100)/100).toFixed(2)+' s'):r.n+' syllables in the middle 5 s',tw=g.measureText(lb).width;const lx=Math.min(Math.max(a,0),w-tw-14);g.fillStyle='rgba(0,0,0,.75)';g.fillRect(lx+3,22,tw+10,18);g.fillStyle='#4fd39c';g.fillText(lb,lx+8,35)}
   g.restore();
  }
  function renderSaved(task){
@@ -927,7 +953,7 @@ const Measure=(()=>{
   ${k==='ddk'?'<div class="mmode" role="group" aria-label="DDK method"><span>Method</span><button type="button" data-ddkmode="count5">Count in 5 s (7-s recording)</button><button type="button" data-ddkmode="time20">Time 20 syllables (stops by itself)</button></div>':''}
   <details class="mhow"${i===0?' open':''}><summary>Instructions</summary><ol id="mhow-${k}">${(typeof t.steps==='function'?t.steps():t.steps).map(s=>`<li>${s}</li>`).join('')}</ol></details>
   <div class="mbody"><div>${t.sub.map(([s,n])=>`<div class="msub"><div class="msubh">${t.sub.length>1?`<b>${n}</b>`:''}</div><div class="vctl"><button class="vrec mrec" id="mr-${k}-${s}" data-rec="${k}|${s}">● Record trial</button><span class="vtime" id="mt-${k}-${s}">${k==='ddk'&&DDKMODE==='count5'?'7.0':'0.0'} s</span><div class="vlev" aria-hidden="true"><i id="ml-${k}-${s}"></i></div></div><div id="mtl-${k}-${s}"></div></div>`).join('')}
-   <div class="mview hide" id="mview-${k}"><p class="vwarn hide" id="mq-${k}"></p><canvas id="ms-${k}" aria-label="Spectrogram of the selected trial"></canvas><audio id="mp-${k}" controls></audio></div></div>
+   <div class="mview hide" id="mview-${k}"><p class="vwarn hide" id="mq-${k}"></p><div class="mcanv" data-task="${k}"><canvas id="ms-${k}" aria-label="Spectrogram of the selected trial. Drag to zoom, click to jump."></canvas><i class="mph hide" id="mh-${k}"></i><i class="msel hide" id="msel-${k}"></i></div><div class="mzoom small mut" id="mz-${k}"></div><audio id="mp-${k}" controls></audio></div></div>
    <div class="mresult"><div id="mres-${k}"></div><button class="pri" id="msave-${k}" data-save="${k}" disabled>Save result</button><div class="msaved small mut" id="msaved-${k}"></div></div></div></article>`}).join('');
  }
  function enter(){
@@ -944,7 +970,9 @@ const Measure=(()=>{
   ddkModeUI();renderTask('ddk')}
  document.addEventListener('click',e=>{
   const r=e.target.closest('[data-rec]');if(r){const[t,s]=r.dataset.rec.split('|');start(t,s);return}
-  const p=e.target.closest('[data-play]');if(p){const[t,s,i]=p.dataset.play.split('|');st[t].view=st[t][s][+i];drawView(t);return}
+  const p=e.target.closest('[data-play]');if(p){const[t,s,i]=p.dataset.play.split('|');st[t].view=st[t][s][+i];for(const[sb]of T[t].sub)$('mtl-'+t+'-'+sb).innerHTML=trialsHtml(t,sb);drawView(t);return}
+  const zb=e.target.closest('[data-zoom]');if(zb){const[t,how]=zb.dataset.zoom.split('|'),x=st[t].view,z=st[t].zoom;if(!x)return;const dur=x.d.length/x.sr;
+   if(how==='all'||!z)st[t].zoom=null;else{const m=(z.a+z.b)/2,hw=Math.min(dur/2,(z.b-z.a));const a=Math.max(0,m-hw),b=Math.min(dur,m+hw);st[t].zoom=b-a>=dur-.01?null:{a,b}}drawView(t);return}
   const x=e.target.closest('[data-tog]');if(x){const[t,s,i]=x.dataset.tog.split('|');const tr=st[t][s][+i];tr.on=!tr.on;renderTask(t);return}
   const sv=e.target.closest('[data-save]');if(sv){save(sv.dataset.save);return}
   const dm=e.target.closest('[data-ddkmode]');if(dm){setDdkMode(dm.dataset.ddkmode);return}
