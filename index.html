@@ -61,6 +61,9 @@ label{font-size:14px;color:var(--mut);display:block;margin-bottom:4px}
 .card form{display:grid;gap:14px}
 #v-login .card p{color:var(--mut)}
 #lerr{color:var(--you);font-size:14px;min-height:20px}
+.a2hs{margin:10px 0 4px;border:1px solid var(--line);border-radius:12px;padding:10px 14px;font-size:14px}
+.a2hs summary{cursor:pointer;font-weight:600}
+.a2hs ul{margin:8px 0 0;padding-left:18px;color:var(--mut)}.a2hs li{margin:6px 0}.a2hs li.mine{color:var(--ink)}
 .byline{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:baseline;border-left:3px solid var(--you);padding:4px 0 4px 14px;margin:6px 0 4px;color:#d9cfe6;font-size:15px}
 .byline{display:grid!important;grid-template-columns:76px minmax(0,1fr);column-gap:16px;border-left:0!important;padding-left:0!important}
 .byline img{grid-row:1/span 3;width:76px;height:76px;border-radius:50%;object-fit:cover;border:3px solid var(--you);align-self:start}
@@ -93,9 +96,25 @@ label{font-size:14px;color:var(--mut);display:block;margin-bottom:4px}
   </form>
   <div id="lerr" role="alert"></div>
   <p class="small" id="lnote">Your work is saved automatically. Forgot your PIN? Ask your instructor to reset it.</p>
+  <details class="a2hs" id="a2hs"><summary>📱 Add Voice Lab to your home screen, like an app</summary>
+   <ul>
+    <li data-os="android"><b>Android</b> (Chrome): tap <b>⋮</b> at the top right, then <b>Add to Home screen</b> or <b>Install app</b>. In Samsung Internet: tap <b>☰</b>, then <b>Add page to</b> → <b>Home screen</b>.</li>
+    <li data-os="ios"><b>iPhone or iPad</b> (Safari): tap the <b>Share</b> button (the square with an arrow), then <b>Add to Home Screen</b> → <b>Add</b>.</li>
+    <li data-os="desk"><b>Computer</b> (Chrome or Edge): click the install icon at the right end of the address bar, or open the browser menu and choose <b>Install</b>.</li>
+   </ul>
+   <p class="small mut" style="margin:6px 0 0">It opens full screen like an app. Your sign-in and work stay the same.</p>
+  </details>
   <p class="small"><a href="#instructor">Instructor</a></p>
  </div>
 </div></section>
+<script>
+/* home-screen tip: show the matching device first; hide it when already opened as an app */
+(()=>{const d=document.getElementById('a2hs');if(!d)return;
+ if(matchMedia('(display-mode: standalone)').matches||navigator.standalone){d.remove();return}
+ const ua=navigator.userAgent,os=/iPhone|iPad|iPod/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1)?'ios':/Android/.test(ua)?'android':'desk';
+ const ul=d.querySelector('ul'),li=ul.querySelector('[data-os="'+os+'"]');if(li){ul.prepend(li);li.classList.add('mine')}
+ if(os!=='desk')d.open=false})();
+</script>
 
 <!-- HOME -->
 <style>
@@ -552,7 +571,7 @@ footer{border-top:1px solid var(--line);padding:22px 0;margin-top:30px;font-size
 </style>
 <footer><div class="wrap"><p style="margin:0 0 8px;color:var(--ink)"><b>Voice Listening Lab</b> was designed and developed by <b>Dr. Soud Ebdah, SLP</b>, Jordan University of Science and Technology, for teaching auditory-perceptual voice evaluation. © 2026 Soud Ebdah. Contact: <a href="mailto:saebdah@just.edu.jo">saebdah@just.edu.jo</a> · <a href="https://saebdah.github.io/">More about Dr. Ebdah ↗</a></p>Recordings and expert ratings: Walden PR, <i>Perceptual Voice Qualities Database (PVQD)</i>, 2020–2022, created with funding from The Voice Foundation. Recordings converted to 96 kbps mono MP3 for streaming; levels are unchanged. Adequate agreement on CAPE-V is taken as within 10 points of the expert mean (Nagle, 2016). For training only, not for clinical decisions.</div></footer>
 
-<script src="config.js?v=202612230217"></script>
-<script src="app.js?v=202612230217"></script>
+<script src="config.js?v=202612230230"></script>
+<script src="app.js?v=202612230230"></script>
 </body>
 </html>
