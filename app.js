@@ -52,8 +52,9 @@ const LOCAL={
   if(!pins[no]){pins[no]=pin;LS.set('vlab:demo:pins',pins)}else if(pins[no]!==pin)return{error:'wrong_pin',left:7};
   return{token:'local-'+no,section:'Demo (preview, saved in this browser only)',student_no:no};
  },
- async state(tok){const no=tok.slice(6);const now=Date.now();return{recordings:LS.get('vlab:demo:r:'+no,[]),max_recordings:2,trials:LS.get('vlab:demo:t:'+no,[]),assignments:[{id:'demo',title:'Demo assignment · 5 guided samples',notes:'Preview only. Real assignments come from the instructor dashboard.',kind:'guided',n_required:5,sample_ids:[],opens_at:new Date(now-864e5).toISOString(),due_at:new Date(now+6*864e5).toISOString()}]}},
+ async state(tok){const no=tok.slice(6);const now=Date.now();return{measures:LS.get('vlab:demo:m:'+no,[]),recordings:LS.get('vlab:demo:r:'+no,[]),max_recordings:2,trials:LS.get('vlab:demo:t:'+no,[]),assignments:[{id:'demo',title:'Demo assignment · 5 guided samples',notes:'Preview only. Real assignments come from the instructor dashboard.',kind:'guided',n_required:5,sample_ids:[],opens_at:new Date(now-864e5).toISOString(),due_at:new Date(now+6*864e5).toISOString()}]}},
  async saveRec(tok,p){const no=tok.slice(6),k='vlab:demo:r:'+no,a=LS.get(k,[]);if(a.length>=2)return{error:'limit',max:2};const row={...p,created_at:new Date().toISOString()};a.push(row);LS.set(k,a);return{created_at:row.created_at}},
+ async saveMeas(tok,task,p){const no=tok.slice(6),k='vlab:demo:m:'+no,a=LS.get(k,[]);const row={task,m:p,created_at:new Date().toISOString()};a.push(row);LS.set(k,a);return{created_at:row.created_at}},
  async submit(tok,p){const no=tok.slice(6),k='vlab:demo:t:'+no,a=LS.get(k,[]);const row={...p,created_at:new Date().toISOString()};a.push(row);LS.set(k,a);return{created_at:row.created_at}},
  async logout(){}
 };
@@ -62,6 +63,7 @@ const API=REMOTE?{
  state:t=>rpc('student_state',{p_token:t}),
  submit:(t,p)=>rpc('submit_trial',{p_token:t,p}),
  saveRec:(t,p)=>rpc('submit_recording',{p_token:t,p}),
+ saveMeas:(t,task,p)=>rpc('submit_measure',{p_token:t,p_task:task,p}),
  logout:t=>rpc('student_logout',{p_token:t}).catch(()=>{})
 }:LOCAL;
 
@@ -91,7 +93,7 @@ async function loadState(){
  ME.trials=(st.trials||[]).map(fromRow).filter(t=>BY[t.sid]||!S.length);
  for(const p of LS.get(obKey(),[]))ME.trials.push({...p,pending:true});
  ME.assign=st.assignments||[];
- ME.recs=st.recordings||[];MAXREC=st.max_recordings??2;
+ ME.recs=st.recordings||[];ME.meas=st.measures||[];MAXREC=st.max_recordings??2;
  if(st.name)SESSION.name=st.name;
 }
 
@@ -122,7 +124,7 @@ function prep(s){s.m={};s.lo={};s.hi={};for(const k in s.r){const v=s.r[k].map(x
 function expertRetest(){const d=[];for(const s of S){const r=s.r.sev;for(const a of r)if(a[1]===1){const b=r.find(x=>x[0]===a[0]&&x[1]===2);if(b)d.push(Math.abs(a[2]-b[2]))}}EXPRT=mean(d)}
 
 /* ================= routing ================= */
-const VIEWS=['login','home','rate','reveal','library','profile','instructor','guide','voice'];
+const VIEWS=['login','home','rate','reveal','library','profile','instructor','guide','voice','measure'];
 function show(v){for(const x of VIEWS)$('v-'+x).classList.toggle('hide',x!==v);document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.hash==='#'+v||(v==='rate'||v==='reveal')&&a.hash==='#practice'));window.scrollTo(0,0)}
 function header(){
  const w=$('who');w.textContent='';
@@ -130,7 +132,7 @@ function header(){
  $('nav').classList.remove('hide');
  w.append(SESSION.student_no+' · '+SESSION.section+' · ');
  const a=document.createElement('a');a.href='#';a.textContent='Sign out';a.style.color='#fff';
- a.onclick=async e=>{e.preventDefault();if(LS.get(obKey(),[]).length){setSync('Saving before sign-out…');await flush();if(LS.get(obKey(),[]).length){setSync('Some ratings could not be saved yet. Connect to the internet, then sign out.');return}}API.logout(SESSION.token);ME={trials:[],assign:[],recs:[]};cur=null;ACTIVE=null;expire()};
+ a.onclick=async e=>{e.preventDefault();if(LS.get(obKey(),[]).length){setSync('Saving before sign-out…');await flush();if(LS.get(obKey(),[]).length){setSync('Some ratings could not be saved yet. Connect to the internet, then sign out.');return}}API.logout(SESSION.token);ME={trials:[],assign:[],recs:[],meas:[]};cur=null;ACTIVE=null;expire()};
  w.append(a);
 }
 function route(){
@@ -139,6 +141,7 @@ function route(){
  if(h==='guide'){header();renderGuide();show('guide');return}
  header();
  if(!SESSION){show('login');return}
+ if(h==='measure'){show('measure');if(typeof Measure!=='undefined')Measure.enter();return}
  if(!S.length){show('home');return}
  if(h==='practice'){if(cur&&!cur.done){show('rate');drawPlayer()}else if(cur&&cur.done){show('reveal');renderReveal()}else nextSample();return}
  if(h==='library'){renderLib();show('library');return}
@@ -146,7 +149,7 @@ function route(){
  if(h==='profile'){show('profile');renderProfile();return}
  renderHome();show('home');
 }
-addEventListener('hashchange',()=>{if(location.hash!=='#voice')Voice.stopIfRecording();route()});
+addEventListener('hashchange',()=>{if(location.hash!=='#voice')Voice.stopIfRecording();if(location.hash!=='#measure'&&typeof Measure!=='undefined')Measure.stopIfRecording();route()});
 document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g){if(g.dataset.go==='practice'){cur=null;ACTIVE=null}location.hash=g.dataset.go;if(location.hash==='#'+g.dataset.go)route()}});
 
 /* ================= student sign in ================= */
@@ -518,9 +521,10 @@ const Admin=(()=>{
   D=SEC?await arpc('admin_section_data',{p_section:SEC}):{students:[],trials:[],assignments:[]};
   D.tr=D.trials.map(r=>({...fromRow(r),no:r.no}));
   renderProg();renderAsgList();renderRoster();renderSettings();
+  if(typeof MeasureAdmin!=='undefined'){const sc=OV&&OV.sections.find(x=>x.id===SEC);MeasureAdmin.render(D,sc&&sc.name)}
  }
  /* tabs */
- function tab(t){document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));for(const x of['prog','asg','ros','set'])$('t-'+x).classList.toggle('hide',x!==t)}
+ function tab(t){document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));for(const x of['prog','meas','asg','ros','set'])$('t-'+x).classList.toggle('hide',x!==t)}
  document.querySelector('.tabs').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(b)tab(b.dataset.t)});
  /* progress */
  function rowsFor(aid){
@@ -641,6 +645,293 @@ const Admin=(()=>{
 {const H=170;let p='';for(let i=0;i<120;i++){const x=i*5+2,a=Math.abs(Math.sin(i*.21)*Math.sin(i*.053+1))*70+Math.abs(Math.sin(i*1.7))*12+4;p+=`<rect x="${x}" y="${H/2-a/2}" width="2.6" height="${a}" rx="1.3" fill="${i>40&&i<78?'#e5462a':'rgba(255,255,255,.35)'}"/>`}const dots=[[260,.3],[300,.45],[330,.38],[355,.6]].map(([x,o])=>`<circle cx="${x}" cy="18" r="6" fill="#9b93ff" opacity="${o+.4}"/>`).join('');$('wave').innerHTML=p+dots+'<path d="M315 30 l-9 -14 h18z" fill="#e5462a"/>'}
 if(!REMOTE)$('lnote').textContent='Preview mode: use section code demo2026. Ratings stay in this browser.';
 scale=LS.get('vlab:scale','both');
+/* =====================================================================
+   Voice Listening Lab · Measure
+   Equipment-free voice measures recorded in the browser:
+   maximum phonation time, s/z ratio, pitch range, speaking F0, DDK rates.
+   Audio stays on the device; only the numbers are saved.
+   Uses globals from app.js: $, esc, AC, fft, paintSpec, SESSION, API, ME, MSG, LS, rpc, REMOTE
+   ===================================================================== */
+const Measure=(()=>{
+ const HOP=.01;                      /* analysis frame step: 10 ms */
+ const r1=x=>x==null||!isFinite(x)?null:Math.round(x*10)/10;
+ const r2=x=>x==null||!isFinite(x)?null:Math.round(x*100)/100;
+ const fmtS=x=>x==null?'–':r1(x).toFixed(1)+' s';
+ const NOTES=['C','C♯','D','D♯','E','F','F♯','G','G♯','A','A♯','B'];
+ const note=f=>{if(!f)return'';const m=Math.round(69+12*Math.log2(f/440));return NOTES[(m%12+12)%12]+(Math.floor(m/12)-1)};
+ const pct=(a,p)=>{if(!a.length)return null;const s=a.slice().sort((x,y)=>x-y);return s[Math.min(s.length-1,Math.max(0,Math.round(p*(s.length-1))))]};
+ const avg=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:null;
+
+ /* ---------- frame analysis: energy, zero crossings, F0 by normalised autocorrelation ---------- */
+ function frames(d,sr,o={}){
+  const fmin=o.fmin||60,fmax=o.fmax||600,vthr=o.vthr||.3;
+  const L=Math.round(.04*sr),hop=Math.round(HOP*sr),N=1<<Math.ceil(Math.log2(2*L));
+  const minLag=Math.max(2,Math.floor(sr/fmax)),maxLag=Math.min(Math.ceil(sr/fmin),L-2);
+  const win=new Float32Array(L).map((_,i)=>.5-.5*Math.cos(2*Math.PI*i/(L-1)));
+  const wre=new Float32Array(N),wim=new Float32Array(N);for(let i=0;i<L;i++)wre[i]=win[i];fft(wre,wim);for(let k=0;k<N;k++){wre[k]=wre[k]*wre[k]+wim[k]*wim[k];wim[k]=0}fft(wre,wim);
+  const wac=Float32Array.from(wre,v=>v/wre[0]);
+  const rms=[],zcr=[],f0=[],vs=[];let peak=0;
+  for(let i=0;i<d.length;i++){const a=Math.abs(d[i]);if(a>peak)peak=a}
+  const re=new Float32Array(N),im=new Float32Array(N);
+  for(let o2=0;o2+L<=d.length;o2+=hop){
+   let m=0;for(let i=0;i<L;i++)m+=d[o2+i];m/=L;
+   let e=0,z=0,prev=d[o2]-m;for(let i=0;i<L;i++){const x=d[o2+i]-m;e+=x*x;if((x>=0)!==(prev>=0))z++;prev=x}
+   rms.push(Math.sqrt(e/L));zcr.push(z/L);
+   re.fill(0);im.fill(0);for(let i=0;i<L;i++)re[i]=(d[o2+i]-m)*win[i];
+   fft(re,im);for(let k=0;k<N;k++){re[k]=re[k]*re[k]+im[k]*im[k];im[k]=0}fft(re,im);
+   const r0=re[0]||1;let best=0,bl=0;const pk=[];
+   for(let l=minLag;l<=maxLag;l++)if(re[l]>=re[l-1]&&re[l]>=re[l+1]){const v=re[l]/r0/(wac[l]||1);pk.push([l,v]);if(v>best)best=v}
+   for(const[l,v]of pk)if(v>=best*.85){bl=l;break}
+   vs.push(best);
+   if(best<vthr||!bl){f0.push(0);continue}
+   const a=re[bl-1],b=re[bl],c=re[bl+1],den=a-2*b+c,sh=den?(a-c)/(2*den):0;f0.push(sr/(bl+sh));
+  }
+  /* noise floor: quietest 200 ms; activity threshold well above it */
+  const sm=rms.map((_,i)=>{let s=0,n=0;for(let j=Math.max(0,i-10);j<=Math.min(rms.length-1,i+10);j++){s+=rms[j];n++}return s/n});
+  const noise=Math.max(1e-5,pct(sm,.02)||0),loud=pct(rms,.95)||0;
+  const thr=Math.max(noise*3.2,loud*.03);
+  const act=rms.map(x=>x>thr);
+  return{rms,zcr,f0,vs,act,noise,loud,peak,sr,dur:d.length/sr,snr:loud>0?20*Math.log10(loud/noise):0};
+ }
+ /* longest run of frames meeting test, bridging gaps up to maxGap frames */
+ function longestRun(ok,maxGap=10){
+  let best=[0,-1],s=-1,last=-1;
+  for(let i=0;i<ok.length;i++){if(!ok[i])continue;if(s<0||i-last-1>maxGap)s=i;last=i;if(last-s>best[1]-best[0])best=[s,last]}
+  return best[1]<best[0]?{len:0,s:0,e:-1}:{len:(best[1]-best[0]+1)*HOP,s:best[0],e:best[1]};
+ }
+ /* remove octave errors: keep frames within ±k semitones of a running median */
+ function cleanTrack(f0,k=5,w=7){
+  const out=f0.slice();
+  for(let i=0;i<f0.length;i++){if(!f0[i])continue;const nb=[];for(let j=Math.max(0,i-w);j<=Math.min(f0.length-1,i+w);j++)if(f0[j])nb.push(f0[j]);const md=pct(nb,.5);if(Math.abs(12*Math.log2(f0[i]/md))>k)out[i]=0}
+  /* drop voiced islands shorter than 50 ms */
+  let s=-1;for(let i=0;i<=out.length;i++){if(i<out.length&&out[i]){if(s<0)s=i}else if(s>=0){if(i-s<5)for(let j=s;j<i;j++)out[j]=0;s=-1}}
+  return out;
+ }
+
+ /* ---------- task analysers ---------- */
+ const AN={
+  vowel(d,sr){const F=frames(d,sr,{fmin:60,fmax:700});const tr=cleanTrack(F.f0,6);const ok=tr.map((x,i)=>x>0&&F.act[i]);const r=longestRun(ok,10);
+   const core=tr.slice(r.s,r.e+1).filter(x=>x);const f0=core.length?pct(core,.5):null;
+   return{F,track:tr,val:r.len,f0,seg:r}},
+  s(d,sr){const F=frames(d,sr,{fmin:70,fmax:600});const ok=F.act.map((a,i)=>a&&!F.f0[i]&&F.zcr[i]>.16);const r=longestRun(ok,10);return{F,val:r.len,seg:r}},
+  z(d,sr){const F=frames(d,sr,{fmin:70,fmax:600,vthr:.25});const tr=cleanTrack(F.f0,6);const ok=tr.map((x,i)=>x>0&&F.act[i]);const r=longestRun(ok,10);return{F,track:tr,val:r.len,seg:r}},
+  glide(d,sr){const F=frames(d,sr,{fmin:50,fmax:1300});const tr=cleanTrack(F.f0,4,5).map((x,i)=>F.act[i]?x:0);const v=tr.filter(x=>x);
+   if(v.length<30)return{F,track:tr,lo:null,hi:null};const lo=pct(v,.01),hi=pct(v,.99);return{F,track:tr,lo,hi,st:12*Math.log2(hi/lo)}},
+  speech(d,sr){const F=frames(d,sr,{fmin:60,fmax:500});let tr=F.f0.map((x,i)=>F.act[i]?x:0);const v0=tr.filter(x=>x);if(v0.length<30)return{F,track:tr,f0:null};
+   const md=pct(v0,.5);tr=cleanTrack(tr.map(x=>x&&x>md/1.9&&x<md*1.9?x:0),5);const v=tr.filter(x=>x);
+   const med=pct(v,.5),st=v.map(x=>12*Math.log2(x/med)),mu=avg(st),sd=Math.sqrt(avg(st.map(x=>(x-mu)**2)));
+   const actN=F.act.filter(Boolean).length;
+   return{F,track:tr,f0:avg(v),med,sdST:sd,lo:pct(v,.05),hi:pct(v,.95),voiced:v.length*HOP,vpct:actN?100*v.length/actN:null}},
+  ddk(d,sr){
+   /* energy envelope (5 ms step, 20 ms window), syllable = rise above a high threshold after a dip below a low one */
+   const hop=Math.round(.005*sr),L=Math.round(.02*sr),env=[];
+   for(let o=0;o+L<=d.length;o+=hop){let e=0;for(let i=0;i<L;i++)e+=d[o+i]*d[o+i];env.push(Math.sqrt(e/L))}
+   const sm=env.map((_,i)=>(env[i-1]??env[i])*.25+env[i]*.5+(env[i+1]??env[i])*.25);
+   const noise=Math.max(1e-5,pct(sm,.05)),top=pct(sm,.95),hi=noise+.32*(top-noise),lo=noise+.16*(top-noise);
+   const on=[];let below=true,last=-1e9;
+   for(let i=0;i<sm.length;i++){if(below&&sm[i]>hi&&(i-last)*.005>=.06){on.push(i*.005);last=i;below=false}else if(!below&&sm[i]<lo)below=true}
+   if(!on.length)return{n:0,rate:null,on,dur:d.length/sr};
+   const t0=on[0],end=Math.min(d.length/sr,t0+5),span=end-t0,inWin=on.filter(t=>t<t0+5);
+   const iv=inWin.slice(1).map((t,i)=>t-inWin[i]),cv=iv.length>2?Math.sqrt(avg(iv.map(x=>(x-avg(iv))**2)))/avg(iv)*100:null;
+   return{n:inWin.length,span,rate:inWin.length>=6&&span>=3?(inWin.length-1)/(inWin[inWin.length-1]-inWin[0]):null,cv,on:inWin,t0,dur:d.length/sr,short:span<4.5}}
+ };
+
+ /* ---------- tasks ---------- */
+ const DDK=[['pa','“puh puh puh”','AMR'],['ta','“tuh tuh tuh”','AMR'],['ka','“kuh kuh kuh”','AMR'],['ptk','“puh-tuh-kuh”','SMR']];
+ const T={
+  mpt:{title:'Maximum phonation time (MPT)',max:60,sub:[['a','Sustained “ah”']],why:'How long you can sustain voicing on one breath. It reflects how efficiently the larynx turns breath into voice.',
+   steps:['Sit or stand upright. Take the deepest breath you can.','Press <b>Record</b>, wait about one second, then say “ah” /a/ at a comfortable pitch and loudness for as long as you can.','Keep going until you run out of air, then press <b>Stop</b>. Do not push past the point where your voice changes.','Do <b>3 trials</b> with a short rest between them. The longest one counts.'],timed:false},
+  sz:{title:'s/z ratio',max:40,sub:[['s','Longest /s/'],['z','Longest /z/']],why:'Compares a voiceless sound (/s/) with its voiced partner (/z/). Both use the same airflow, so if /z/ is much shorter, the vocal folds may not be closing efficiently.',
+   steps:['Take a deep breath and sustain “sss” as long as you can at a steady, comfortable level. Press <b>Stop</b> when you run out.','Then do the same with “zzz”, keeping it voiced the whole time.','Do <b>3 trials of each</b>. The ratio uses your longest /s/ divided by your longest /z/.'],timed:false},
+  glide:{title:'Pitch range',max:20,sub:[['g','Pitch glide']],why:'The distance between the lowest and highest pitch you can produce, in semitones.',
+   steps:['On “ah”, start at your lowest comfortable note and slide smoothly up to your highest note (falsetto counts), then slide back down.','Keep the loudness moderate. Do not strain.','Do <b>2–3 glides</b>. The widest range counts.'],timed:false},
+  speech:{title:'Speaking fundamental frequency',max:60,sub:[['sp','Connected speech']],why:'Your habitual speaking pitch and how much it varies in connected speech.',
+   steps:['Read the six CAPE-V sentences from your course materials, or count from 1 to 20, in your normal speaking voice.','Speak at your usual pitch and loudness, as if talking to a classmate.','One good recording is enough. Record again if you stumble.'],timed:false},
+  ddk:{title:'Diadochokinetic rate (DDK)',max:7,sub:DDK.map(([k,n])=>[k,n]),why:'How quickly and evenly you can repeat syllables: alternating motion rates (AMR) for single syllables, and the sequential motion rate (SMR) for “puh-tuh-kuh”.',
+   steps:['Take a breath. Press <b>Record</b>, then repeat the syllable as fast and as clearly as you can.','Recording stops by itself after 7 seconds. The rate is counted over 5 seconds from your first syllable.','Do each syllable at least once. You can repeat a trial and keep the best one.'],timed:true}
+ };
+ const ORDER=['mpt','sz','glide','speech','ddk'];
+ const NORM={
+  mpt:{F:'Typical adult women: about 15–25 s.',M:'Typical adult men: about 20–35 s.',all:'Values under about 10 s are generally considered reduced.'},
+  sz:{all:'Typical speakers: close to 1.0. A ratio of 1.4 or more may point to a laryngeal problem such as a vocal fold lesion (Eckel & Boone, 1981).'},
+  glide:{all:'Healthy young adults often cover about 2–3 octaves (24–36 semitones). Untrained voices are often at the lower end.'},
+  speech:{F:'Typical adult women: about 165–255 Hz.',M:'Typical adult men: about 85–155 Hz.',all:'Variability of about 2–4 semitones is common in normal reading; much lower can sound monotone.'},
+  ddk:{all:'Healthy adults usually produce about 5–7 syllables per second on AMRs. SMRs are usually a little slower. Even rhythm (low variability) matters as much as speed.'}
+ };
+
+ /* ---------- state ---------- */
+ const st={};for(const k of ORDER)st[k]={};   /* st[task][sub] = [{d,sr,res,url,on}] */
+ let rec=null,norm=LS.get('vlab:normsex','');
+
+ /* ---------- recording ---------- */
+ async function start(task,sub){
+  if(rec){const same=rec.task===task&&rec.sub===sub;stop();if(same)return}
+  let stream;
+  try{stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false,channelCount:1}})}
+  catch(e){say(e&&e.name==='NotAllowedError'?'The browser blocked the microphone. Allow microphone access for this site (the icon in the address bar), then try again.':'No microphone was found. Connect one, or use a phone or laptop with a built-in microphone.');return}
+  AC=AC||new(window.AudioContext||window.webkitAudioContext)();await AC.resume();
+  const src=AC.createMediaStreamSource(stream),proc=AC.createScriptProcessor(4096,1,1),mute=AC.createGain();mute.gain.value=0;
+  const chunks=[],id=task+'-'+sub,max=T[task].max;
+  proc.onaudioprocess=e=>{const x=e.inputBuffer.getChannelData(0);chunks.push(new Float32Array(x));const t=chunks.length*4096/AC.sampleRate;
+   const tm=$('mt-'+id);if(tm)tm.textContent=(T[task].timed?Math.max(0,max-t):t).toFixed(1)+' s';
+   let m=0;for(let i=0;i<x.length;i+=16)m=Math.max(m,Math.abs(x[i]));const lv=$('ml-'+id);if(lv)lv.style.width=Math.min(100,m*140)+'%';
+   if(t>=max)stop()};
+  src.connect(proc);proc.connect(mute);mute.connect(AC.destination);
+  rec={task,sub,stream,src,proc,mute,chunks,sr:AC.sampleRate};
+  const b=$('mr-'+id);b.textContent='■ Stop';b.classList.add('on');
+  document.querySelectorAll('.mrec').forEach(x=>{if(x!==b)x.disabled=true});say('');
+ }
+ function stop(){
+  if(!rec)return;const{task,sub,stream,src,proc,mute,chunks,sr}=rec;rec=null;
+  try{proc.disconnect();src.disconnect();mute.disconnect()}catch(e){}stream.getTracks().forEach(t=>t.stop());
+  const id=task+'-'+sub;document.querySelectorAll('.mrec').forEach(x=>{x.disabled=false});
+  const b=$('mr-'+id);b.textContent='● Record trial';b.classList.remove('on');$('ml-'+id).style.width='0';
+  const n=chunks.reduce((a,c)=>a+c.length,0),d=new Float32Array(n);let o=0;for(const c of chunks){d.set(c,o);o+=c.length}
+  if(n<sr*.6){say('That was too short. Press Record, do the task, then press Stop.');return}
+  const kind=task==='mpt'?'vowel':task==='sz'?sub:task==='glide'?'glide':task==='speech'?'speech':'ddk';
+  const res=AN[kind](d,sr);
+  const L=(st[task][sub]=st[task][sub]||[]);
+  if(L.length>=6){const x=L.shift();URL.revokeObjectURL(x.url)}
+  L.push({d,sr,res,url:URL.createObjectURL(encodeWav(d,sr)),on:true});
+  renderTask(task);
+ }
+ function encodeWav(d,sr){const b=new ArrayBuffer(44+d.length*2),v=new DataView(b);const w=(o,s)=>{for(let i=0;i<s.length;i++)v.setUint8(o+i,s.charCodeAt(i))};w(0,'RIFF');v.setUint32(4,36+d.length*2,true);w(8,'WAVE');w(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,sr,true);v.setUint32(28,sr*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,'data');v.setUint32(40,d.length*2,true);for(let i=0;i<d.length;i++)v.setInt16(44+i*2,Math.max(-1,Math.min(1,d[i]))*32767,true);return new Blob([b],{type:'audio/wav'})}
+ const say=(t,ok)=>{const e=$('mmsg');e.textContent=t||'';e.classList.toggle('okmsg',!!ok)};
+
+ /* ---------- results ---------- */
+ const trialVal=(task,res)=>task==='glide'?res.st:task==='speech'?res.f0:task==='ddk'?res.rate:res.val;
+ const fmtVal=(task,v)=>v==null?'–':task==='glide'?r1(v)+' ST':task==='speech'?Math.round(v)+' Hz':task==='ddk'?r1(v).toFixed(1)+' /s':fmtS(v);
+ function quality(x,task){
+  const F=x.res.F;if(!F)return'';
+  if(F.peak>.98)return'This trial clipped (too loud). Move a little further from the microphone.';
+  if(F.peak<.02)return'This trial is very quiet. Move closer to the microphone.';
+  if(F.snr<20)return'There is a lot of background noise. Find a quieter room for a more accurate result.';
+  if(trialVal(task,x.res)==null||trialVal(task,x.res)===0)return task==='speech'||task==='glide'?'No clear voicing was found in this trial.':'Nothing usable was detected. Record again.';
+  return'';
+ }
+ function best(task,sub){const L=(st[task][sub]||[]).filter(x=>x.on);let b=null;for(const x of L){const v=trialVal(task,x.res);if(v!=null&&(b==null||v>trialVal(task,b.res)))b=x}return b}
+ function summary(task){
+  const B=s=>best(task,s);
+  if(task==='mpt'){const b=B('a');if(!b)return null;const L=(st.mpt.a||[]).filter(x=>x.on).map(x=>r2(x.res.val));return{best:r2(b.res.val),trials:L,f0:r2(b.res.f0)}}
+  if(task==='sz'){const s=B('s'),z=B('z');if(!s||!z)return s||z?{partial:true,smax:s&&r2(s.res.val),zmax:z&&r2(z.res.val)}:null;return{smax:r2(s.res.val),zmax:r2(z.res.val),ratio:z.res.val?r2(s.res.val/z.res.val):null,s:(st.sz.s||[]).filter(x=>x.on).map(x=>r2(x.res.val)),z:(st.sz.z||[]).filter(x=>x.on).map(x=>r2(x.res.val))}}
+  if(task==='glide'){const b=B('g');if(!b||!b.res.st)return null;return{lo:r1(b.res.lo),hi:r1(b.res.hi),st:r1(b.res.st)}}
+  if(task==='speech'){const b=B('sp');if(!b||!b.res.f0)return null;const r=b.res;return{f0:r1(r.f0),med:r1(r.med),sdST:r2(r.sdST),lo:r1(r.lo),hi:r1(r.hi),vpct:r1(r.vpct)}}
+  if(task==='ddk'){const o={};let any=false;for(const[k]of DDK){const b=B(k);if(b&&b.res.rate){o[k]=r2(b.res.rate);o[k+'_cv']=r1(b.res.cv);any=true}}return any?o:null}
+ }
+ function resultHtml(task){
+  const s=summary(task);if(!s)return'<p class="small mut">Your result appears here after your first usable trial.</p>';
+  const nm=NORM[task],sex=norm,ref=`<p class="mnorm">${[sex&&nm[sex],nm.all].filter(Boolean).map(esc).join(' ')}</p>`;
+  let big='',extra='';
+  if(task==='mpt'){big=fmtS(s.best);extra=`Longest of ${s.trials.length} trial${s.trials.length>1?'s':''}${s.f0?` · pitch ${Math.round(s.f0)} Hz`:''}`}
+  if(task==='sz'){if(s.partial){big='–';extra=s.smax==null?'Now record /s/.':'Now record /z/.'}else{big=s.ratio==null?'–':s.ratio.toFixed(2);extra=`Longest /s/ ${fmtS(s.smax)} ÷ longest /z/ ${fmtS(s.zmax)}`+(s.ratio>=1.4?' · <b>at or above 1.4</b>':'')}}
+  if(task==='glide'){big=r1(s.st)+' semitones';extra=`${Math.round(s.lo)} Hz (${note(s.lo)}) to ${Math.round(s.hi)} Hz (${note(s.hi)}) · about ${r1(s.st/12)} octaves`}
+  if(task==='speech'){big=Math.round(s.f0)+' Hz';extra=`${note(s.f0)} · variability ${s.sdST.toFixed(1)} semitones · 90% of your pitch between ${Math.round(s.lo)} and ${Math.round(s.hi)} Hz`}
+  if(task==='ddk'){big='';extra='<table class="mddk"><thead><tr><th>Task</th><th>Rate</th><th>Rhythm variability</th></tr></thead><tbody>'+DDK.map(([k,n,t])=>`<tr><td>${n} <span class="mut small">${t}</span></td><td><b>${s[k]!=null?r1(s[k]).toFixed(1)+' syll/s':'–'}</b></td><td>${s[k+'_cv']!=null?s[k+'_cv']+'%':'–'}</td></tr>`).join('')+'</tbody></table>'}
+  return(big?`<div class="mbig">${big}</div>`:'')+`<div class="small">${extra}</div>`+ref;
+ }
+ function trialsHtml(task,sub){
+  const L=st[task][sub]||[];if(!L.length)return'';
+  const b=best(task,sub);
+  return'<div class="mtr">'+L.map((x,i)=>{const v=trialVal(task,x.res),q=quality(x,task);return `<span class="mtrial${x.on?'':' off'}${x===b?' best':''}" title="${esc(q||'')}"><button type="button" class="mplay" data-play="${task}|${sub}|${i}" aria-label="Show trial ${i+1}">${i+1}</button><b>${fmtVal(task,v)}</b>${q?' ⚠':''}<button type="button" class="mx" data-tog="${task}|${sub}|${i}" aria-label="${x.on?'Leave out':'Use'} trial ${i+1}">${x.on?'×':'↺'}</button></span>`}).join('')+'</div>';
+ }
+ function renderTask(task){
+  const t=T[task];
+  for(const[sub]of t.sub){$('mtl-'+task+'-'+sub).innerHTML=trialsHtml(task,sub)}
+  $('mres-'+task).innerHTML=resultHtml(task);
+  const L=t.sub.flatMap(([s])=>(st[task][s]||[]).map(x=>[s,x]));const last=L[L.length-1];
+  if(last&&!st[task].view)st[task].view=last[1];
+  if(last&&L.every(([,x])=>x!==st[task].view))st[task].view=last[1];
+  drawView(task);
+  const s=summary(task);$('msave-'+task).disabled=!s||s.partial||!REMOTE&&!SESSION;
+  renderSaved(task);
+ }
+ function drawView(task){
+  const x=st[task].view,box=$('mview-'+task);if(!x){box.classList.add('hide');return}
+  box.classList.remove('hide');
+  const q=quality(x,task);$('mq-'+task).textContent=q;$('mq-'+task).classList.toggle('hide',!q);
+  $('mp-'+task).src=x.url;
+  paintSpec($('ms-'+task),x.d,x.sr);overlay($('ms-'+task),task,x);
+ }
+ /* mark what was measured on top of the spectrogram */
+ function overlay(c,task,x){
+  const g=c.getContext('2d'),w=c.width,h=c.height,dur=x.d.length/x.sr,r=x.res;
+  g.save();
+  if(r.seg&&r.seg.e>=r.seg.s){const a=r.seg.s*HOP/dur*w,b=(r.seg.e+1)*HOP/dur*w;g.fillStyle='rgba(79,211,156,.22)';g.fillRect(a,18,b-a,h-18);g.fillStyle='#4fd39c';g.fillRect(a,h-5,b-a,5);g.font='600 12px Inter';g.fillText(fmtS(r.val),Math.min(w-50,a+6),34)}
+  if(r.track){g.strokeStyle='#ffd166';g.lineWidth=2;g.beginPath();let pen=false;const top=task==='glide'?1300:task==='mpt'?700:500,bot=50,ly=f=>h-(Math.log(f/bot)/Math.log(top/bot))*(h-24)-4;
+   r.track.forEach((f,i)=>{const X=(i*HOP+.02)/dur*w;if(f){const Y=ly(f);pen?g.lineTo(X,Y):g.moveTo(X,Y);pen=true}else pen=false});g.stroke();
+   g.fillStyle='#ffd166';g.font='11px Inter';g.fillText('pitch (yellow)',w-92,32)}
+  if(r.on){g.fillStyle='#4fd39c';for(const t of r.on){const X=t/dur*w;g.fillRect(X-1,18,2,h-18)}if(r.t0!=null){const a=r.t0/dur*w,b=Math.min(dur,r.t0+5)/dur*w;g.fillStyle='rgba(79,211,156,.15)';g.fillRect(a,18,b-a,h-18)}}
+  g.restore();
+ }
+ function renderSaved(task){
+  const L=(ME.meas||[]).filter(m=>m.task===task).slice(-3).reverse();
+  $('msaved-'+task).innerHTML=L.length?'Saved: '+L.map(m=>`<span>${esc(new Date(m.created_at).toLocaleString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}))} · ${esc(savedLine(task,m.m))}</span>`).join(''):'';
+ }
+ function savedLine(task,m){if(!m)return'';
+  if(task==='mpt')return fmtS(m.best);if(task==='sz')return'ratio '+(m.ratio??'–');if(task==='glide')return r1(m.st)+' ST';if(task==='speech')return Math.round(m.f0)+' Hz';
+  if(task==='ddk')return DDK.filter(([k])=>m[k]!=null).map(([k])=>({pa:'puh',ta:'tuh',ka:'kuh',ptk:'puh-tuh-kuh'})[k]+' '+r1(m[k]).toFixed(1)+'/s').join(', ');return''}
+ async function save(task){
+  const s=summary(task);if(!s||s.partial)return;const p={...s,norm:norm||null};
+  $('msave-'+task).disabled=true;
+  try{const r=await API.saveMeas(SESSION.token,task,p);if(r&&r.error){say(r.error==='limit'?'You have reached the saving limit for this task.':'Could not save: '+r.error);return}
+   (ME.meas=ME.meas||[]).push({task,m:p,created_at:r.created_at||new Date().toISOString()});renderSaved(task);say('Saved. Your instructor can see these numbers; the recordings stay on this device.',true)}
+  catch(e){say(e.status===0?MSG.network:'Could not save: '+e.message)}
+  finally{$('msave-'+task).disabled=false}
+ }
+
+ /* ---------- page ---------- */
+ function build(){
+  $('mtasks').innerHTML=ORDER.map((k,i)=>{const t=T[k];return `<article class="mtask" id="mt-${k}"><div class="mhead"><span class="mnum">${i+1}</span><div><h3>${t.title}</h3><p class="mut">${t.why}</p></div></div>
+  <details class="mhow"${i===0?' open':''}><summary>Instructions</summary><ol>${t.steps.map(s=>`<li>${s}</li>`).join('')}</ol></details>
+  <div class="mbody"><div>${t.sub.map(([s,n])=>`<div class="msub"><div class="msubh">${t.sub.length>1?`<b>${n}</b>`:''}</div><div class="vctl"><button class="vrec mrec" id="mr-${k}-${s}" data-rec="${k}|${s}">● Record trial</button><span class="vtime" id="mt-${k}-${s}">${t.timed?t.max.toFixed(1):'0.0'} s</span><div class="vlev" aria-hidden="true"><i id="ml-${k}-${s}"></i></div></div><div id="mtl-${k}-${s}"></div></div>`).join('')}
+   <div class="mview hide" id="mview-${k}"><p class="vwarn hide" id="mq-${k}"></p><canvas id="ms-${k}" aria-label="Spectrogram of the selected trial"></canvas><audio id="mp-${k}" controls></audio></div></div>
+   <div class="mresult"><div id="mres-${k}"></div><button class="pri" id="msave-${k}" data-save="${k}" disabled>Save result</button><div class="msaved small mut" id="msaved-${k}"></div></div></div></article>`}).join('');
+ }
+ function enter(){
+  if(!$('mtasks').children.length)build();
+  document.querySelectorAll('#mnorm button').forEach(b=>b.classList.toggle('on',b.dataset.n===norm));
+  for(const k of ORDER)renderTask(k);
+ }
+ document.addEventListener('click',e=>{
+  const r=e.target.closest('[data-rec]');if(r){const[t,s]=r.dataset.rec.split('|');start(t,s);return}
+  const p=e.target.closest('[data-play]');if(p){const[t,s,i]=p.dataset.play.split('|');st[t].view=st[t][s][+i];drawView(t);return}
+  const x=e.target.closest('[data-tog]');if(x){const[t,s,i]=x.dataset.tog.split('|');const tr=st[t][s][+i];tr.on=!tr.on;renderTask(t);return}
+  const sv=e.target.closest('[data-save]');if(sv){save(sv.dataset.save);return}
+  const n=e.target.closest('#mnorm button');if(n){norm=n.dataset.n===norm?'':n.dataset.n;LS.set('vlab:normsex',norm);document.querySelectorAll('#mnorm button').forEach(b=>b.classList.toggle('on',b.dataset.n===norm));for(const k of ORDER)$('mres-'+k).innerHTML=resultHtml(k)}
+ });
+ return{enter,stopIfRecording:()=>{if(rec)stop()},AN,frames,summary,_st:st,DDK,ORDER,savedLine};
+})();
+
+window.VLabMeasure=Measure; /* exposed for automated tests */
+/* ---------- instructor view: measures tab ---------- */
+const MeasureAdmin=(()=>{
+ const f1=x=>x==null?null:Math.round(x*10)/10;
+ const cols=[['mpt','MPT (s)',m=>f1(m.best)],['sz','s/z ratio',m=>m.ratio],['glide','Pitch range (ST)',m=>f1(m.st)],['glide','Glide low–high (Hz)',m=>m.lo!=null?Math.round(m.lo)+'–'+Math.round(m.hi):null],['speech','Speaking F0 (Hz)',m=>m.f0!=null?Math.round(m.f0):null],['speech','F0 variability (ST)',m=>f1(m.sdST)],['ddk','AMR puh (/s)',m=>f1(m.pa)],['ddk','AMR tuh (/s)',m=>f1(m.ta)],['ddk','AMR kuh (/s)',m=>f1(m.ka)],['ddk','SMR puh-tuh-kuh (/s)',m=>f1(m.ptk)]];
+ let rows=[],sec='section';
+ function build(D,secName){
+  sec=secName||'section';const M=D.measures||[];
+  rows=D.students.map(s=>{const mine=M.filter(m=>m.no===s.no);const last={};for(const m of mine)last[m.task]=m;
+   return{no:s.no,name:s.name,norm:(mine.find(m=>m.m&&m.m.norm)||{m:{}}).m.norm||'',vals:cols.map(([t,,f])=>last[t]?f(last[t].m||{}):null),n:mine.length,when:mine.length?mine[mine.length-1].created_at:null}});
+ }
+ function render(D,secName){
+  build(D,secName);const box=$('mtab');if(!box)return;
+  const done=rows.filter(r=>r.n).length;
+  const med=cols.map((_,j)=>{const v=rows.map(r=>r.vals[j]).filter(x=>typeof x==='number').sort((a,b)=>a-b);if(!v.length)return null;const n=v.length,m=n%2?v[(n-1)/2]:(v[n/2-1]+v[n/2])/2;return j===1?Math.round(m*100)/100:Math.round(m*10)/10});
+  $('msum').innerHTML=`<span><b>${done}</b> of ${rows.length} students saved at least one measure</span>`;
+  box.innerHTML='<thead><tr><th>Student no.</th><th>Name</th><th>Norms</th>'+cols.map(c=>`<th>${c[1]}</th>`).join('')+'<th>Last saved</th></tr></thead><tbody>'+
+   `<tr class="mmed"><td colspan="3"><b>Section median</b></td>${med.map(v=>`<td><b>${v??'–'}</b></td>`).join('')}<td></td></tr>`+
+   rows.map(r=>`<tr><td>${esc(r.no)}</td><td dir="auto">${esc(r.name)}</td><td>${r.norm==='F'?'Female':r.norm==='M'?'Male':'–'}</td>${r.vals.map(v=>`<td>${v??'–'}</td>`).join('')}<td>${r.when?esc(new Date(r.when).toLocaleString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})):'–'}</td></tr>`).join('')+'</tbody>';
+ }
+ function csv(){
+  const q=v=>{v=v==null?'':String(v);return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
+  const lines=[['Student no','Name','Norms',...cols.map(c=>c[1]),'Last saved'],...rows.map(r=>[r.no,r.name,r.norm,...r.vals,r.when?new Date(r.when).toLocaleString('en-GB'):''])].map(l=>l.map(q).join(','));
+  const u=URL.createObjectURL(new Blob(['\ufeff'+lines.join('\r\n')],{type:'text/csv;charset=utf-8'}));const a=document.createElement('a');a.href=u;a.download=(sec+' - voice measures').replace(/[^\p{L}\p{N} _-]+/gu,' ').replace(/\s+/g,' ').trim()+'.csv';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);
+ }
+ document.addEventListener('click',e=>{if(e.target.closest('#mcsv'))csv()});
+ return{render};
+})();
+
+
 route();
 (async()=>{
  try{S=(await(await fetch('samples.json')).json()).map(prep);for(const s of S)BY[s.id]=s;expertRetest()}catch(e){document.body.insertAdjacentHTML('afterbegin','<p style="padding:12px;background:#e5462a;color:#fff;margin:0">Could not load the sample data. Reload the page.</p>')}
