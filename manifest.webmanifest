@@ -1,0 +1,15 @@
+{
+  "name": "Voice Listening Lab",
+  "short_name": "Voice Lab",
+  "description": "Auditory-perceptual voice evaluation training by Dr. Soud Ebdah, SLP (JUST).",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#24123a",
+  "theme_color": "#24123a",
+  "icons": [
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png"},
+    {"src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}
