@@ -319,6 +319,8 @@ input[type=range]{padding:0;border:0;min-height:36px;accent-color:var(--you);bac
 .mresult .pri{align-self:flex-start;margin-top:4px}
 .msaved span{display:block}
 .mddk{width:100%;border-collapse:collapse;font-size:14px}.mddk th,.mddk td{text-align:left;padding:5px 6px;border-bottom:1px solid var(--line)}.mddk th{font-weight:600;color:var(--mut);font-size:12.5px}
+.mmode{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:12px 0 0}.mmode span{font-size:14px;color:var(--mut);margin-right:4px}
+.mmode button{min-height:38px;padding:6px 14px;border:1px solid var(--line);background:var(--bg);font-size:14.5px}.mmode button.on{background:var(--deep);color:#fff;border-color:var(--deep)}
 #mmsg{min-height:22px;color:var(--you);font-size:15px;margin:8px 0}#mmsg.okmsg{color:var(--ok)}
 tr.mmed td{background:var(--soft)}
 @media(max-width:860px){.mbody{grid-template-columns:minmax(0,1fr)}.mbig{font-size:28px}}
@@ -332,7 +334,7 @@ tr.mmed td{background:var(--soft)}
  <details class="shd"><summary>How these are measured, and their limits</summary><ul class="sh">
   <li><b>Durations</b> (MPT, /s/, /z/) are the longest continuous stretch of the sound, allowing breaks shorter than 0.1&nbsp;s. Voicing is found every 10&nbsp;ms by autocorrelation; /s/ is found as loud, voiceless, high-frequency noise. The green band on the spectrogram shows exactly what was timed.</li>
   <li><b>Pitch</b> is the fundamental frequency (F0) of each voiced 10&nbsp;ms frame. Pitch range uses the 1st to 99th percentile of the glide, so a single stray frame does not count. Speaking F0 is the mean of all voiced frames.</li>
-  <li><b>DDK rate</b> follows the standard 7-second protocol: the first and last second are ignored (shaded on the spectrogram), and the syllables (green lines) in the middle 5 seconds are counted and divided by 5. Rhythm variability is the coefficient of variation of the intervals between syllables.</li>
+  <li><b>DDK rate</b> can be measured two ways. <i>Count in 5 s</i>: a 7-second recording where the first and last second are ignored (shaded on the spectrogram) and the syllables (green lines) in the middle 5 seconds are counted and divided by 5. <i>Time 20 syllables</i>: the time from the first syllable to the end of the 20th (10 sequences, 30 syllables, for “puh-tuh-kuh”), and the rate is syllables divided by that time. Rhythm variability is the coefficient of variation of the intervals between syllables.</li>
   <li>Phone and laptop microphones, background noise and distance from the microphone all affect these numbers. They are for learning and for comparing your own recordings over time, not for diagnosis. Reference values are approximate and differ between studies: follow the norms given in your course.</li>
  </ul></details>
 </div></section>
@@ -536,7 +538,7 @@ footer{border-top:1px solid var(--line);padding:22px 0;margin-top:30px;font-size
 </style>
 <footer><div class="wrap"><p style="margin:0 0 8px;color:var(--ink)"><b>Voice Listening Lab</b> was designed and developed by <b>Dr. Soud Ebdah, SLP</b>, Jordan University of Science and Technology, for teaching auditory-perceptual voice evaluation. © 2026 Soud Ebdah. Contact: <a href="mailto:saebdah@just.edu.jo">saebdah@just.edu.jo</a> · <a href="https://saebdah.github.io/">More about Dr. Ebdah ↗</a></p>Recordings and expert ratings: Walden PR, <i>Perceptual Voice Qualities Database (PVQD)</i>, 2020–2022, created with funding from The Voice Foundation. Recordings converted to 96 kbps mono MP3 for streaming; levels are unchanged. Adequate agreement on CAPE-V is taken as within 10 points of the expert mean (Nagle, 2016). For training only, not for clinical decisions.</div></footer>
 
-<script src="config.js"></script>
-<script src="app.js"></script>
+<script src="config.js?v=202612230147"></script>
+<script src="app.js?v=202612230147"></script>
 </body>
 </html>
