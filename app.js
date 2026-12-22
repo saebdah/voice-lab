@@ -742,14 +742,15 @@ const Measure=(()=>{
      if(b-a<MIN||Math.min(sm[a],sm[b])-v<PROM){if(sm[b]>sm[a])out[out.length-1]=b;changed=true}else out.push(b)}pk=out}
    /* time each syllable at its onset (rise to within 6 dB of its peak), which is steadier than the peak itself */
    const on=pk.map((p,k)=>{const lim=k?pk[k-1]:0;let j=p;while(j>lim&&sm[j-1]>sm[p]-6)j--;return j*.005+.01});
-   if(!on.length)return{n:0,rate:null,on,dur:d.length/sr};
-   const t0=on[0],end=Math.min(d.length/sr,t0+5),span=end-t0,inWin=on.filter(t=>t<t0+5);
+   /* standard 7-second protocol: ignore the first and last second, count syllables in the middle 5 seconds */
+   let peak=0;for(let i=0;i<d.length;i++){const a=Math.abs(d[i]);if(a>peak)peak=a}
+   const dur=d.length/sr,W0=1,W1=6,short=dur<W1+.3,inWin=on.filter(t=>t>=W0&&t<W1);
    const iv=inWin.slice(1).map((t,i)=>t-inWin[i]),cv=iv.length>2?Math.sqrt(avg(iv.map(x=>(x-avg(iv))**2)))/avg(iv)*100:null;
-   return{n:inWin.length,span,rate:inWin.length>=6&&span>=3?(inWin.length-1)/(inWin[inWin.length-1]-inWin[0]):null,cv,on:inWin,t0,dur:d.length/sr,short:span<4.5}}
+   return{n:inWin.length,rate:!short&&inWin.length>=5?inWin.length/(W1-W0):null,cv,on,inWin,t0:W0,t1:W1,dur,short,peak}}
  };
 
  /* ---------- tasks ---------- */
- const DDK=[['pa','“puh puh puh”','AMR'],['ta','“tuh tuh tuh”','AMR'],['ka','“kuh kuh kuh”','AMR'],['ptk','“puh-tuh-kuh”','SMR']];
+ const DDK=[['pa','“puh puh puh”','AMR'],['ta','“tuh tuh tuh”','AMR'],['ka','“kuh kuh kuh”','AMR'],['ptk','“puh-tuh-kuh”','SMR'],['la','“ee-ee-ee” /ʔi/','Laryngeal']];
  const T={
   mpt:{title:'Maximum phonation time (MPT)',max:60,sub:[['a','Sustained “ah”']],why:'How long you can sustain voicing on one breath. It reflects how efficiently the larynx turns breath into voice.',
    steps:['Sit or stand upright. Take the deepest breath you can.','Press <b>Record</b>, wait about one second, then say “ah” /a/ at a comfortable pitch and loudness for as long as you can.','Keep going until you run out of air, then press <b>Stop</b>. Do not push past the point where your voice changes.','Do <b>3 trials</b> with a short rest between them. The longest one counts.'],timed:false},
@@ -759,8 +760,8 @@ const Measure=(()=>{
    steps:['On “ah”, start at your lowest comfortable note and slide smoothly up to your highest note (falsetto counts), then slide back down.','Keep the loudness moderate. Do not strain.','Do <b>2–3 glides</b>. The widest range counts.'],timed:false},
   speech:{title:'Speaking fundamental frequency',max:60,sub:[['sp','Connected speech']],why:'Your habitual speaking pitch and how much it varies in connected speech.',
    steps:['Read the six CAPE-V sentences from your course materials, or count from 1 to 20, in your normal speaking voice.','Speak at your usual pitch and loudness, as if talking to a classmate.','One good recording is enough. Record again if you stumble.'],timed:false},
-  ddk:{title:'Diadochokinetic rate (DDK)',max:7,sub:DDK.map(([k,n])=>[k,n]),why:'How quickly and evenly you can repeat syllables: alternating motion rates (AMR) for single syllables, and the sequential motion rate (SMR) for “puh-tuh-kuh”.',
-   steps:['Take a breath. Press <b>Record</b>, then repeat the syllable as fast and as clearly as you can.','Recording stops by itself after 7 seconds. The rate is counted over 5 seconds from your first syllable.','Do each syllable at least once. You can repeat a trial and keep the best one.'],timed:true}
+  ddk:{title:'Diadochokinetic rate (DDK)',max:7,sub:DDK.map(([k,n])=>[k,n]),why:'How quickly and evenly you can repeat syllables: alternating motion rates (AMR) for single syllables, the sequential motion rate (SMR) for “puh-tuh-kuh”, and the laryngeal DDK for “ee-ee-ee”, which tests how fast the vocal folds can stop and start voicing.',
+   steps:['Take a breath. Press <b>Record</b> and start straight away: repeat the syllable as fast and as clearly as you can.','Keep going until the recording stops by itself after <b>7 seconds</b>. The first and last second are ignored; syllables are counted in the middle 5 seconds.','For the laryngeal DDK, say “ee-ee-ee” with a clear glottal stop before each “ee” (/ʔi ʔi ʔi/), not one long sliding vowel.','Do each task at least once. You can repeat a trial and keep the best one.'],timed:true}
  };
  const ORDER=['mpt','sz','glide','speech','ddk'];
  const NORM={
@@ -768,7 +769,7 @@ const Measure=(()=>{
   sz:{all:'Typical speakers: close to 1.0. A ratio of 1.4 or more may point to a laryngeal problem such as a vocal fold lesion (Eckel & Boone, 1981).'},
   glide:{all:'Healthy young adults often cover about 2–3 octaves (24–36 semitones). Untrained voices are often at the lower end.'},
   speech:{F:'Typical adult women: about 165–255 Hz.',M:'Typical adult men: about 85–155 Hz.',all:'Variability of about 2–4 semitones is common in normal reading; much lower can sound monotone.'},
-  ddk:{all:'Healthy adults usually produce about 5–7 syllables per second on AMRs. SMRs are usually a little slower. Even rhythm (low variability) matters as much as speed.'}
+  ddk:{all:'Healthy adults usually produce about 5–7 syllables per second on AMRs. SMRs are usually a little slower, and the laryngeal DDK is often slower again. Even rhythm (low variability) matters as much as speed.'}
  };
 
  /* ---------- state ---------- */
@@ -814,6 +815,7 @@ const Measure=(()=>{
  const trialVal=(task,res)=>task==='glide'?res.st:task==='speech'?res.f0:task==='ddk'?res.rate:res.val;
  const fmtVal=(task,v)=>v==null?'–':task==='glide'?r1(v)+' ST':task==='speech'?Math.round(v)+' Hz':task==='ddk'?r1(v).toFixed(1)+' /s':fmtS(v);
  function quality(x,task){
+  if(task==='ddk'){const r=x.res;if(r.short)return'Keep going until the recording stops by itself: the 5-second count needs the full 7 seconds.';if(r.peak>.98)return'This trial clipped (too loud). Move a little further from the microphone.';if(r.peak<.02)return'This trial is very quiet. Move closer to the microphone.';if(r.rate==null)return'Too few syllables were found in the middle 5 seconds. Record again.';return''}
   const F=x.res.F;if(!F)return'';
   if(F.peak>.98)return'This trial clipped (too loud). Move a little further from the microphone.';
   if(F.peak<.02)return'This trial is very quiet. Move closer to the microphone.';
@@ -872,7 +874,9 @@ const Measure=(()=>{
   if(r.track){g.strokeStyle='#ffd166';g.lineWidth=2;g.beginPath();let pen=false;const top=task==='glide'?1300:task==='mpt'?700:500,bot=50,ly=f=>h-(Math.log(f/bot)/Math.log(top/bot))*(h-24)-4;
    r.track.forEach((f,i)=>{const X=(i*HOP+.02)/dur*w;if(f){const Y=ly(f);pen?g.lineTo(X,Y):g.moveTo(X,Y);pen=true}else pen=false});g.stroke();
    g.fillStyle='#ffd166';g.font='11px Inter';g.fillText('pitch (yellow)',w-92,32)}
-  if(r.on){g.fillStyle='#4fd39c';for(const t of r.on){const X=t/dur*w;g.fillRect(X-1,18,2,h-18)}if(r.t0!=null){const a=r.t0/dur*w,b=Math.min(dur,r.t0+5)/dur*w;g.fillStyle='rgba(79,211,156,.15)';g.fillRect(a,18,b-a,h-18)}}
+  if(r.on){const a=r.t0/dur*w,b=Math.min(dur,r.t1)/dur*w;g.fillStyle='rgba(0,0,0,.45)';g.fillRect(0,18,a,h-18);g.fillRect(b,18,w-b,h-18);
+   for(const t of r.on){const X=t/dur*w,inw=t>=r.t0&&t<r.t1;g.fillStyle=inw?'#4fd39c':'rgba(255,255,255,.35)';g.fillRect(X-1,18,2,h-18)}
+   g.font='600 12px Inter';const lb=r.n+' syllables in the middle 5 s',tw=g.measureText(lb).width;g.fillStyle='rgba(0,0,0,.75)';g.fillRect(a+3,22,tw+10,18);g.fillStyle='#4fd39c';g.fillText(lb,a+8,35)}
   g.restore();
  }
  function renderSaved(task){
@@ -881,7 +885,7 @@ const Measure=(()=>{
  }
  function savedLine(task,m){if(!m)return'';
   if(task==='mpt')return fmtS(m.best);if(task==='sz')return'ratio '+(m.ratio??'–');if(task==='glide')return r1(m.st)+' ST';if(task==='speech')return Math.round(m.f0)+' Hz';
-  if(task==='ddk')return DDK.filter(([k])=>m[k]!=null).map(([k])=>({pa:'puh',ta:'tuh',ka:'kuh',ptk:'puh-tuh-kuh'})[k]+' '+r1(m[k]).toFixed(1)+'/s').join(', ');return''}
+  if(task==='ddk')return DDK.filter(([k])=>m[k]!=null).map(([k])=>({pa:'puh',ta:'tuh',ka:'kuh',ptk:'puh-tuh-kuh',la:'ee'})[k]+' '+r1(m[k]).toFixed(1)+'/s').join(', ');return''}
  async function save(task){
   const s=summary(task);if(!s||s.partial)return;const p={...s,norm:norm||null};
   $('msave-'+task).disabled=true;
@@ -918,7 +922,7 @@ window.VLabMeasure=Measure; /* exposed for automated tests */
 /* ---------- instructor view: measures tab ---------- */
 const MeasureAdmin=(()=>{
  const f1=x=>x==null?null:Math.round(x*10)/10;
- const cols=[['mpt','MPT (s)',m=>f1(m.best)],['sz','s/z ratio',m=>m.ratio],['glide','Pitch range (ST)',m=>f1(m.st)],['glide','Glide low–high (Hz)',m=>m.lo!=null?Math.round(m.lo)+'–'+Math.round(m.hi):null],['speech','Speaking F0 (Hz)',m=>m.f0!=null?Math.round(m.f0):null],['speech','F0 variability (ST)',m=>f1(m.sdST)],['ddk','AMR puh (/s)',m=>f1(m.pa)],['ddk','AMR tuh (/s)',m=>f1(m.ta)],['ddk','AMR kuh (/s)',m=>f1(m.ka)],['ddk','SMR puh-tuh-kuh (/s)',m=>f1(m.ptk)]];
+ const cols=[['mpt','MPT (s)',m=>f1(m.best)],['sz','s/z ratio',m=>m.ratio],['glide','Pitch range (ST)',m=>f1(m.st)],['glide','Glide low–high (Hz)',m=>m.lo!=null?Math.round(m.lo)+'–'+Math.round(m.hi):null],['speech','Speaking F0 (Hz)',m=>m.f0!=null?Math.round(m.f0):null],['speech','F0 variability (ST)',m=>f1(m.sdST)],['ddk','AMR puh (/s)',m=>f1(m.pa)],['ddk','AMR tuh (/s)',m=>f1(m.ta)],['ddk','AMR kuh (/s)',m=>f1(m.ka)],['ddk','SMR puh-tuh-kuh (/s)',m=>f1(m.ptk)],['ddk','Laryngeal ee (/s)',m=>f1(m.la)]];
  let rows=[],sec='section';
  function build(D,secName){
   sec=secName||'section';const M=D.measures||[];

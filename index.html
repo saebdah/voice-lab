@@ -332,7 +332,7 @@ tr.mmed td{background:var(--soft)}
  <details class="shd"><summary>How these are measured, and their limits</summary><ul class="sh">
   <li><b>Durations</b> (MPT, /s/, /z/) are the longest continuous stretch of the sound, allowing breaks shorter than 0.1&nbsp;s. Voicing is found every 10&nbsp;ms by autocorrelation; /s/ is found as loud, voiceless, high-frequency noise. The green band on the spectrogram shows exactly what was timed.</li>
   <li><b>Pitch</b> is the fundamental frequency (F0) of each voiced 10&nbsp;ms frame. Pitch range uses the 1st to 99th percentile of the glide, so a single stray frame does not count. Speaking F0 is the mean of all voiced frames.</li>
-  <li><b>DDK rate</b> uses the syllable onsets (green lines) in the 5 seconds after your first syllable: syllables per second from the first to the last onset. Rhythm variability is the coefficient of variation of the intervals between syllables.</li>
+  <li><b>DDK rate</b> follows the standard 7-second protocol: the first and last second are ignored (shaded on the spectrogram), and the syllables (green lines) in the middle 5 seconds are counted and divided by 5. Rhythm variability is the coefficient of variation of the intervals between syllables.</li>
   <li>Phone and laptop microphones, background noise and distance from the microphone all affect these numbers. They are for learning and for comparing your own recordings over time, not for diagnosis. Reference values are approximate and differ between studies: follow the norms given in your course.</li>
  </ul></details>
 </div></section>
