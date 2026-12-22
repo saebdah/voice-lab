@@ -777,7 +777,7 @@ const Measure=(()=>{
   speech:{title:'Speaking fundamental frequency',max:60,sub:[['sp','Connected speech']],why:'Your habitual speaking pitch and how much it varies in connected speech.',
    steps:['Read the six CAPE-V sentences from your course materials, or count from 1 to 20, in your normal speaking voice.','Speak at your usual pitch and loudness, as if talking to a classmate.','One good recording is enough. Record again if you stumble.'],timed:false},
   ddk:{title:'Diadochokinetic rate (DDK)',max:7,sub:DDK.map(([k,n])=>[k,n]),why:'How quickly and evenly you can repeat syllables: alternating motion rates (AMR) for single syllables, the sequential motion rate (SMR) for “puh-tuh-kuh”, and the laryngeal DDK for “ee-ee-ee”, which tests how fast the vocal folds can stop and start voicing.',
-   steps:()=>DDKMODE==='time20'?['Take a breath. Press <b>Record</b>, then repeat the syllable as fast and as clearly as you can.','Keep going until you have said at least <b>20 syllables</b> (for “puh-tuh-kuh”, at least <b>10 sequences</b>), then press <b>Stop</b>. The time from your first syllable to the end of the 20th is measured.','For the laryngeal DDK, say “ee-ee-ee” with a clear glottal stop before each “ee” (/ʔi ʔi ʔi/), not one long sliding vowel.','Do each task at least once. You can repeat a trial and keep the best one.']
+   steps:()=>DDKMODE==='time20'?['Take a breath. Press <b>Record</b>, then repeat the syllable as fast and as clearly as you can.','Keep going: the counter shows how many syllables have been heard, and the recording <b>stops by itself</b> after the <b>20th syllable</b> (for “puh-tuh-kuh”, after <b>10 sequences</b>). The time from your first syllable to the end of the 20th is measured.','For the laryngeal DDK, say “ee-ee-ee” with a clear glottal stop before each “ee” (/ʔi ʔi ʔi/), not one long sliding vowel.','Do each task at least once. You can repeat a trial and keep the best one.']
     :['Take a breath. Press <b>Record</b> and start straight away: repeat the syllable as fast and as clearly as you can.','Keep going until the recording stops by itself after <b>7 seconds</b>. The first and last second are ignored; syllables are counted in the middle 5 seconds.','For the laryngeal DDK, say “ee-ee-ee” with a clear glottal stop before each “ee” (/ʔi ʔi ʔi/), not one long sliding vowel.','Do each task at least once. You can repeat a trial and keep the best one.'],timed:true}
  };
  const ORDER=['mpt','sz','glide','speech','ddk'];
@@ -803,8 +803,15 @@ const Measure=(()=>{
   const src=AC.createMediaStreamSource(stream),proc=AC.createScriptProcessor(4096,1,1),mute=AC.createGain();mute.gain.value=0;
   const chunks=[],id=task+'-'+sub,max=task==='ddk'?ddkMax():T[task].max,timed=task==='ddk'&&DDKMODE==='count5';
   proc.onaudioprocess=e=>{const x=e.inputBuffer.getChannelData(0);chunks.push(new Float32Array(x));const t=chunks.length*4096/AC.sampleRate;
-   const tm=$('mt-'+id);if(tm)tm.textContent=(timed?Math.max(0,max-t):t).toFixed(1)+' s';
+   const tm=$('mt-'+id);if(tm&&!(task==='ddk'&&DDKMODE==='time20'&&t>.8))tm.textContent=(timed?Math.max(0,max-t):t).toFixed(1)+' s';
    let m=0;for(let i=0;i<x.length;i+=16)m=Math.max(m,Math.abs(x[i]));const lv=$('ml-'+id);if(lv)lv.style.width=Math.min(100,m*140)+'%';
+   /* "time 20 syllables": count syllables while recording and stop by itself once the 20th has ended */
+   if(task==='ddk'&&DDKMODE==='time20'&&chunks.length%4===0&&t>.8){
+    const n0=chunks.reduce((a,c)=>a+c.length,0),buf=new Float32Array(n0);let o=0;for(const c of chunks){buf.set(c,o);o+=c.length}
+    const r=AN.ddk(buf,AC.sampleRate,sub),T0=ddkTarget(sub),n=r.base.on.length;
+    if(tm)tm.textContent=Math.min(n,T0)+' / '+T0+' syllables';
+    if(n>T0||(n===T0&&r.base.off[T0-1]<t-.3)){stop();return}
+   }
    if(t>=max)stop()};
   src.connect(proc);proc.connect(mute);mute.connect(AC.destination);
   rec={task,sub,stream,src,proc,mute,chunks,sr:AC.sampleRate};
@@ -823,6 +830,7 @@ const Measure=(()=>{
   const L=(st[task][sub]=st[task][sub]||[]);
   if(L.length>=6){const x=L.shift();URL.revokeObjectURL(x.url)}
   const tr={d,sr,res,url:URL.createObjectURL(encodeWav(d,sr)),on:true};L.push(tr);st[task].view=tr;
+  if(task==='ddk'&&res.mode==='time20'){const tm=$('mt-'+id);if(tm)tm.textContent=res.few?res.base.on.length+' / '+res.target+' syllables':res.target+' in '+(Math.round(res.time*100)/100).toFixed(2)+' s'}
   renderTask(task);
  }
  function encodeWav(d,sr){const b=new ArrayBuffer(44+d.length*2),v=new DataView(b);const w=(o,s)=>{for(let i=0;i<s.length;i++)v.setUint8(o+i,s.charCodeAt(i))};w(0,'RIFF');v.setUint32(4,36+d.length*2,true);w(8,'WAVE');w(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,sr,true);v.setUint32(28,sr*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,'data');v.setUint32(40,d.length*2,true);for(let i=0;i<d.length;i++)v.setInt16(44+i*2,Math.max(-1,Math.min(1,d[i]))*32767,true);return new Blob([b],{type:'audio/wav'})}
@@ -894,7 +902,7 @@ const Measure=(()=>{
    g.fillStyle='#ffd166';g.font='11px Inter';g.fillText('pitch (yellow)',w-92,32)}
   if(r.base){const a=r.t0/dur*w,b=Math.min(dur,r.t1)/dur*w,U=new Set(r.used);g.fillStyle='rgba(0,0,0,.45)';g.fillRect(0,18,a,h-18);g.fillRect(b,18,w-b,h-18);
    for(const t of r.base.on){const X=t/dur*w;g.fillStyle=U.has(t)?'#4fd39c':'rgba(255,255,255,.35)';g.fillRect(X-1,18,2,h-18)}
-   g.font='600 12px Inter';const lb=r.mode==='time20'?(r.few?'only '+r.base.on.length+' of '+r.target+' syllables':r.target+' syllables in '+r.time.toFixed(2)+' s'):r.n+' syllables in the middle 5 s',tw=g.measureText(lb).width;g.fillStyle='rgba(0,0,0,.75)';g.fillRect(a+3,22,tw+10,18);g.fillStyle='#4fd39c';g.fillText(lb,a+8,35)}
+   g.font='600 12px Inter';const lb=r.mode==='time20'?(r.few?'only '+r.base.on.length+' of '+r.target+' syllables':r.target+' syllables in '+(Math.round(r.time*100)/100).toFixed(2)+' s'):r.n+' syllables in the middle 5 s',tw=g.measureText(lb).width;g.fillStyle='rgba(0,0,0,.75)';g.fillRect(a+3,22,tw+10,18);g.fillStyle='#4fd39c';g.fillText(lb,a+8,35)}
   g.restore();
  }
  function renderSaved(task){
@@ -916,7 +924,7 @@ const Measure=(()=>{
  /* ---------- page ---------- */
  function build(){
   $('mtasks').innerHTML=ORDER.map((k,i)=>{const t=T[k];return `<article class="mtask" id="mt-${k}"><div class="mhead"><span class="mnum">${i+1}</span><div><h3>${t.title}</h3><p class="mut">${t.why}</p></div></div>
-  ${k==='ddk'?'<div class="mmode" role="group" aria-label="DDK method"><span>Method</span><button type="button" data-ddkmode="count5">Count in 5 s (7-s recording)</button><button type="button" data-ddkmode="time20">Time 20 syllables</button></div>':''}
+  ${k==='ddk'?'<div class="mmode" role="group" aria-label="DDK method"><span>Method</span><button type="button" data-ddkmode="count5">Count in 5 s (7-s recording)</button><button type="button" data-ddkmode="time20">Time 20 syllables (stops by itself)</button></div>':''}
   <details class="mhow"${i===0?' open':''}><summary>Instructions</summary><ol id="mhow-${k}">${(typeof t.steps==='function'?t.steps():t.steps).map(s=>`<li>${s}</li>`).join('')}</ol></details>
   <div class="mbody"><div>${t.sub.map(([s,n])=>`<div class="msub"><div class="msubh">${t.sub.length>1?`<b>${n}</b>`:''}</div><div class="vctl"><button class="vrec mrec" id="mr-${k}-${s}" data-rec="${k}|${s}">● Record trial</button><span class="vtime" id="mt-${k}-${s}">${k==='ddk'&&DDKMODE==='count5'?'7.0':'0.0'} s</span><div class="vlev" aria-hidden="true"><i id="ml-${k}-${s}"></i></div></div><div id="mtl-${k}-${s}"></div></div>`).join('')}
    <div class="mview hide" id="mview-${k}"><p class="vwarn hide" id="mq-${k}"></p><canvas id="ms-${k}" aria-label="Spectrogram of the selected trial"></canvas><audio id="mp-${k}" controls></audio></div></div>
@@ -928,7 +936,7 @@ const Measure=(()=>{
   ddkModeUI();
   for(const k of ORDER)renderTask(k);
  }
- function ddkModeUI(){document.querySelectorAll('[data-ddkmode]').forEach(b=>b.classList.toggle('on',b.dataset.ddkmode===DDKMODE));
+ function ddkModeUI(){document.querySelectorAll('[data-ddkmode]').forEach(b=>{const on=b.dataset.ddkmode===DDKMODE;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);b.textContent=(on?'✓ ':'')+(b.dataset.ddkmode==='count5'?'Count in 5 s (7-s recording)':'Time 20 syllables (stops by itself)')});
   $('mhow-ddk').innerHTML=T.ddk.steps().map(s=>`<li>${s}</li>`).join('');
   for(const[sub]of T.ddk.sub){const e=$('mt-ddk-'+sub);if(e)e.textContent=(DDKMODE==='count5'?'7.0':'0.0')+' s'}}
  function setDdkMode(m){if(rec&&rec.task==='ddk')stop();DDKMODE=m;LS.set('vlab:ddkmode',m);
