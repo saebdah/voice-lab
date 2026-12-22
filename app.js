@@ -670,13 +670,14 @@ const Measure=(()=>{
   const win=new Float32Array(L).map((_,i)=>.5-.5*Math.cos(2*Math.PI*i/(L-1)));
   const wre=new Float32Array(N),wim=new Float32Array(N);for(let i=0;i<L;i++)wre[i]=win[i];fft(wre,wim);for(let k=0;k<N;k++){wre[k]=wre[k]*wre[k]+wim[k]*wim[k];wim[k]=0}fft(wre,wim);
   const wac=Float32Array.from(wre,v=>v/wre[0]);
-  const rms=[],zcr=[],f0=[],vs=[];let peak=0;
+  const rms=[],hf=[],zcr=[],f0=[],vs=[];let peak=0;
   for(let i=0;i<d.length;i++){const a=Math.abs(d[i]);if(a>peak)peak=a}
   const re=new Float32Array(N),im=new Float32Array(N);
   for(let o2=0;o2+L<=d.length;o2+=hop){
    let m=0;for(let i=0;i<L;i++)m+=d[o2+i];m/=L;
    let e=0,z=0,prev=d[o2]-m;for(let i=0;i<L;i++){const x=d[o2+i]-m;e+=x*x;if((x>=0)!==(prev>=0))z++;prev=x}
-   rms.push(Math.sqrt(e/L));zcr.push(z/L);
+   let eh=0;for(let i=2;i<L;i++){const y=d[o2+i]-2*d[o2+i-1]+d[o2+i-2];eh+=y*y}
+   rms.push(Math.sqrt(e/L));hf.push(Math.sqrt(eh/L));zcr.push(z/L);
    re.fill(0);im.fill(0);for(let i=0;i<L;i++)re[i]=(d[o2+i]-m)*win[i];
    fft(re,im);for(let k=0;k<N;k++){re[k]=re[k]*re[k]+im[k]*im[k];im[k]=0}fft(re,im);
    const r0=re[0]||1;let best=0,bl=0;const pk=[];
@@ -687,11 +688,13 @@ const Measure=(()=>{
    const a=re[bl-1],b=re[bl],c=re[bl+1],den=a-2*b+c,sh=den?(a-c)/(2*den):0;f0.push(sr/(bl+sh));
   }
   /* noise floor: quietest 200 ms; activity threshold well above it */
-  const sm=rms.map((_,i)=>{let s=0,n=0;for(let j=Math.max(0,i-10);j<=Math.min(rms.length-1,i+10);j++){s+=rms[j];n++}return s/n});
-  const noise=Math.max(1e-5,pct(sm,.02)||0),loud=pct(rms,.95)||0;
-  const thr=Math.max(noise*3.2,loud*.03);
-  const act=rms.map(x=>x>thr);
-  return{rms,zcr,f0,vs,act,noise,loud,peak,sr,dur:d.length/sr,snr:loud>0?20*Math.log10(loud/noise):0};
+  /* activity: threshold set between the room's noise floor and the level of the sustained sound itself,
+     so it still works when the student starts at once (no silence) or the sound is quiet or uneven */
+  const gate=a=>{const sm=a.map((_,i)=>{let s=0,n=0;for(let j=Math.max(0,i-10);j<=Math.min(a.length-1,i+10);j++){s+=a[j];n++}return s/n});
+   const noise=Math.max(1e-6,pct(sm,.02)||0),ref=pct(a,.7)||0,thr=Math.min(Math.max(noise*2.5,ref*.12),ref*.35);
+   const raw=a.map(x=>x>thr);return{noise,ref,thr,on:raw.map((_,i)=>{let n=0,k=0;for(let j=Math.max(0,i-3);j<=Math.min(raw.length-1,i+3);j++){k++;if(raw[j])n++}return n*2>k})}};
+  const G=gate(rms),H=gate(hf),loud=pct(rms,.95)||0;
+  return{rms,hf,zcr,f0,vs,act:G.on,hact:H.on,noise:G.noise,loud,peak,sr,dur:d.length/sr,snr:loud>0?20*Math.log10(loud/G.noise):0};
  }
  /* longest run of frames meeting test, bridging gaps up to maxGap frames */
  function longestRun(ok,maxGap=10){
@@ -710,11 +713,13 @@ const Measure=(()=>{
 
  /* ---------- task analysers ---------- */
  const AN={
-  vowel(d,sr){const F=frames(d,sr,{fmin:60,fmax:700});const tr=cleanTrack(F.f0,6);const ok=tr.map((x,i)=>x>0&&F.act[i]);const r=longestRun(ok,10);
+  vowel(d,sr){const F=frames(d,sr,{fmin:60,fmax:700,vthr:.25});const tr=cleanTrack(F.f0,6);const ok=tr.map((x,i)=>x>0&&F.act[i]);const r=longestRun(ok,15);
    const core=tr.slice(r.s,r.e+1).filter(x=>x);const f0=core.length?pct(core,.5):null;
    return{F,track:tr,val:r.len,f0,seg:r}},
-  s(d,sr){const F=frames(d,sr,{fmin:70,fmax:600});const ok=F.act.map((a,i)=>a&&!F.f0[i]&&F.zcr[i]>.16);const r=longestRun(ok,10);return{F,val:r.len,seg:r}},
-  z(d,sr){const F=frames(d,sr,{fmin:70,fmax:600,vthr:.25});const tr=cleanTrack(F.f0,6);const ok=tr.map((x,i)=>x>0&&F.act[i]);const r=longestRun(ok,10);return{F,track:tr,val:r.len,seg:r}},
+  /* /s/: frication energy present and no clear voicing */
+  s(d,sr){const F=frames(d,sr,{fmin:70,fmax:600});const ok=F.hact.map((a,i)=>a&&F.vs[i]<.55&&(F.zcr[i]>.08||F.hf[i]>F.rms[i]*.8));const r=longestRun(ok,25);return{F,val:r.len,seg:r}},
+  /* /z/: sound present with voicing; short dips in voicing (under 0.25 s) do not end it */
+  z(d,sr){const F=frames(d,sr,{fmin:70,fmax:600,vthr:.2});const tr=cleanTrack(F.f0,6);const ok=tr.map((x,i)=>F.act[i]&&(x>0||F.vs[i]>.2));const r=longestRun(ok,25);return{F,track:tr,val:r.len,seg:r}},
   glide(d,sr){const F=frames(d,sr,{fmin:50,fmax:1300});const tr=cleanTrack(F.f0,4,5).map((x,i)=>F.act[i]?x:0);const v=tr.filter(x=>x);
    if(v.length<30)return{F,track:tr,lo:null,hi:null};const lo=pct(v,.01),hi=pct(v,.99);return{F,track:tr,lo,hi,st:12*Math.log2(hi/lo)}},
   speech(d,sr){const F=frames(d,sr,{fmin:60,fmax:500});let tr=F.f0.map((x,i)=>F.act[i]?x:0);const v0=tr.filter(x=>x);if(v0.length<30)return{F,track:tr,f0:null};
@@ -792,7 +797,7 @@ const Measure=(()=>{
   const res=AN[kind](d,sr);
   const L=(st[task][sub]=st[task][sub]||[]);
   if(L.length>=6){const x=L.shift();URL.revokeObjectURL(x.url)}
-  L.push({d,sr,res,url:URL.createObjectURL(encodeWav(d,sr)),on:true});
+  const tr={d,sr,res,url:URL.createObjectURL(encodeWav(d,sr)),on:true};L.push(tr);st[task].view=tr;
   renderTask(task);
  }
  function encodeWav(d,sr){const b=new ArrayBuffer(44+d.length*2),v=new DataView(b);const w=(o,s)=>{for(let i=0;i<s.length;i++)v.setUint8(o+i,s.charCodeAt(i))};w(0,'RIFF');v.setUint32(4,36+d.length*2,true);w(8,'WAVE');w(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,sr,true);v.setUint32(28,sr*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,'data');v.setUint32(40,d.length*2,true);for(let i=0;i<d.length;i++)v.setInt16(44+i*2,Math.max(-1,Math.min(1,d[i]))*32767,true);return new Blob([b],{type:'audio/wav'})}
