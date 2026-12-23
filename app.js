@@ -133,7 +133,7 @@ function prep(s){s.m={};s.lo={};s.hi={};for(const k in s.r){const v=s.r[k].map(x
 function expertRetest(){const d=[];for(const s of S){const r=s.r.sev;for(const a of r)if(a[1]===1){const b=r.find(x=>x[0]===a[0]&&x[1]===2);if(b)d.push(Math.abs(a[2]-b[2]))}}EXPRT=mean(d)}
 
 /* ================= routing ================= */
-const VIEWS=['login','home','rate','reveal','library','profile','instructor','guide','voice','measure'];
+const VIEWS=['login','home','rate','reveal','library','profile','instructor','guide','voice','measure','production'];
 function show(v){for(const x of VIEWS)$('v-'+x).classList.toggle('hide',x!==v);document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.hash==='#'+v||(v==='rate'||v==='reveal')&&a.hash==='#practice'));window.scrollTo(0,0)}
 function header(){
  const w=$('who');w.textContent='';
@@ -148,6 +148,7 @@ function header(){
 function route(){
  const h=location.hash.slice(1)||'home';
  if(h==='instructor'){header();show('instructor');Admin.enter();return}
+ if(h==='production'){header();Production.enter();return}
  if(h==='guide'){header();renderGuide();show('guide');return}
  header();
  if(!SESSION){show('login');return}
@@ -159,7 +160,7 @@ function route(){
  if(h==='profile'){show('profile');renderProfile();return}
  renderHome();show('home');
 }
-addEventListener('hashchange',()=>{if(location.hash!=='#voice')Voice.stopIfRecording();if(location.hash!=='#measure'&&typeof Measure!=='undefined')Measure.stopAc&&Measure.stopAc();if(location.hash!=='#measure'&&typeof Measure!=='undefined')Measure.stopIfRecording();route()});
+addEventListener('hashchange',()=>{if(location.hash!=='#production'){Production.leave();Admin.next=null}if(location.hash!=='#voice')Voice.stopIfRecording();if(location.hash!=='#measure'&&typeof Measure!=='undefined')Measure.stopAc&&Measure.stopAc();if(location.hash!=='#measure'&&typeof Measure!=='undefined')Measure.stopIfRecording();route()});
 document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g){if(g.dataset.go==='practice'){cur=null;ACTIVE=null}location.hash=g.dataset.go;if(location.hash==='#'+g.dataset.go)route()}});
 
 /* ================= student sign in ================= */
@@ -551,8 +552,11 @@ const Admin=(()=>{
   catch(e){if(e.status!==401)msg('ierr',e.status===0?MSG.network:e.message);lock();return}
   $('ilock').classList.add('hide');$('ibody').classList.remove('hide');$('iout').classList.remove('hide');$('iwho').textContent=tok.email||'';
   if(!started){started=true;setDefaults()}
+  if(API_ADMIN.next){const n=API_ADMIN.next;API_ADMIN.next=null;if(location.hash==='#'+n)route();else location.hash=n;return}
   await loadOverview();
  }
+ /* true only for a signed-in account that the database lists as an instructor */
+ async function isInstructor(){if(!REMOTE||!tok)return false;try{return !!(await arpc('is_instructor',{}))}catch(e){return false}}
  $('iform').addEventListener('submit',async e=>{e.preventDefault();msg('ierr','');const em=$('iemail').value.trim(),pw=$('ipass').value;
   try{const r=await call('/auth/v1/token?grant_type=password',{email:em,password:pw});tok={at:r.access_token,rt:r.refresh_token,email:em};SS.set('vlab:admin',tok);$('ipass').value='';enter()}
   catch(err){msg('ierr',err.status===0?MSG.network:/invalid/i.test(err.message)?'Wrong e-mail or password.':err.message)}});
@@ -703,7 +707,22 @@ const Admin=(()=>{
  $('ssave').addEventListener('click',async()=>{try{await arpc('admin_save_section',{p_id:SEC,p_name:$('sname').value,p_code:$('scode').value,p_active:$('sact').checked});await arpc('admin_set_max_recordings',{p_section:SEC,p_max:+$('smax').value||0});msg('smsg','Saved.',true);await loadOverview()}catch(e){msg('smsg',/duplicate|unique/i.test(e.message)?'Another section already uses that code.':e.message)}});
  $('sdel').addEventListener('click',async()=>{const s=OV.sections.find(x=>x.id===SEC);if(!s)return;if($('sdelc').value.trim().toLowerCase()!==s.code){msg('sdmsg','Type the section code exactly to confirm.');return}
   try{await arpc('admin_delete_section',{p_id:SEC});$('sdelc').value='';SEC=null;LS.del('vlab:admin:sec');msg('sdmsg','Section deleted.',true);await loadOverview();tab('prog')}catch(e){msg('sdmsg',e.message)}});
- return{enter};
+ const API_ADMIN={enter,isInstructor,next:null};
+ return API_ADMIN;
+})();
+
+/* ================= voice production lab: instructors only, files load on demand ================= */
+const Production=(()=>{
+ const V='1';let files=null;
+ const add=(tag,o)=>new Promise((ok,no)=>{const e=Object.assign(document.createElement(tag),o);e.onload=ok;e.onerror=no;document.head.append(e)});
+ async function enter(){
+  if(!(await Admin.isInstructor())){if(location.hash==='#production'){Admin.next='production';show('instructor');Admin.enter()}return}
+  try{await(files=files||(async()=>{await add('link',{rel:'stylesheet',href:'production.css?v='+V});await add('script',{src:'production-model.js?v='+V});await add('script',{src:'production.js?v='+V})})())}
+  catch(e){files=null;setSync('Could not load the page. Check the connection and try again.');return}
+  if(location.hash!=='#production')return;
+  show('production');window.ProductionLab.enter();
+ }
+ return{enter,leave(){if(window.ProductionLab)window.ProductionLab.leave()}};
 })();
 
 /* ================= art + boot ================= */
