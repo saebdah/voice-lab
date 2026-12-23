@@ -92,13 +92,20 @@ async function loadState(){
  const st=await API.state(SESSION.token);
  ME.trials=(st.trials||[]).map(fromRow).filter(t=>BY[t.sid]||!S.length);
  for(const p of LS.get(obKey(),[]))ME.trials.push({...p,pending:true});
- ME.assign=st.assignments||[];
+ ME.assign=(st.assignments||[]).map(asgIn);
  ME.recs=st.recordings||[];ME.meas=st.measures||[];MAXREC=st.max_recordings??2;
  if(st.name)SESSION.name=st.name;
 }
 
 /* ================= assignments ================= */
-function progress(a,trials){
+const MLAB={mpt:'MPT',vq:'CPPS & HNR',sz:'s/z ratio',glide:'Pitch range',speech:'Speaking F0',ddk:'DDK'};
+/* Measure-page assignments are stored as kind "list" with ids "measure:<task>", so no database change is needed */
+const asgIn=a=>{const ids=a.sample_ids||[];return a.kind==='list'&&ids.length&&ids.every(x=>String(x).startsWith('measure:'))?{...a,kind:'measure',sample_ids:ids.map(x=>x.slice(8))}:a};
+function progress(a,trials,meas){
+ if(a.kind==='measure'){const o=Date.parse(a.opens_at),d=Date.parse(a.due_at),need=(a.sample_ids||[]).filter(k=>MLAB[k]),on=new Set(),late=new Set();
+  for(const m of meas||[]){const t=Date.parse(m.created_at);if(!need.includes(m.task)||t<o)continue;(t<=d?on:late).add(m.task)}
+  for(const k of on)late.delete(k);
+  return{on:on.size,late:late.size,need:need.length,done:on.size>=need.length,doneLate:on.size<need.length&&on.size+late.size>=need.length,ids:new Set([...on,...late]),tasks:need}}
  const o=Date.parse(a.opens_at),d=Date.parse(a.due_at),list=a.sample_ids||[];
  const ok=t=>!t.retest&&t.t>=o&&(a.kind!=='guided'||t.mode==='guided')&&(a.kind!=='list'||list.includes(t.sid));
  const on=new Set(),late=new Set();
@@ -111,13 +118,15 @@ function renderAssign(){
  const now=Date.now(),A=ME.assign.slice().sort((a,b)=>Date.parse(a.due_at)-Date.parse(b.due_at));
  if(!A.length){$('hasg').innerHTML='';return}
  $('hasg').innerHTML='<h2 style="margin-top:20px">Assignments</h2><div class="asg">'+A.map(a=>{
-  const p=progress(a,ME.trials),o=Date.parse(a.opens_at),d=Date.parse(a.due_at),closed=now>d,soon=now<o;
+  const p=progress(a,ME.trials,ME.meas),o=Date.parse(a.opens_at),d=Date.parse(a.due_at),closed=now>d,soon=now<o;
   const pct=Math.min(100,Math.round(100*p.on/Math.max(1,p.need)));
   const status=p.done?'Complete ✓':soon?'Opens '+fmtDue(a.opens_at):closed?(p.doneLate?'Completed late':'Deadline passed · late work is marked late'):`${p.need-p.on} to go · due ${rel(d-now)}`;
-  const what=a.kind==='list'?`Rate the ${p.need} samples chosen for you`:a.kind==='guided'?`Rate ${p.need} samples in guided practice`:`Rate ${p.need} different samples`;
-  return `<div class="as${p.done?' done':''}${closed&&!p.done?' closed':''}"><div><h3>${esc(a.title)}</h3><p>${what} · deadline <b>${esc(fmtDue(a.due_at))}</b></p>${a.notes?`<p>${esc(a.notes)}</p>`:''}<p><b>${p.on} / ${p.need}</b>${p.late?` (+${p.late} late)`:''} · ${esc(status)}</p></div><div>${soon||p.done?'':`<button data-asg="${esc(a.id)}">${p.on?'Continue':'Start'}</button>`}</div><div class="bar"><i style="width:${pct}%"></i></div></div>`}).join('')+'</div>';
+  const what=a.kind==='measure'?`Save on the Measure page: ${p.tasks.map(k=>(p.ids.has(k)?'✓ ':'')+MLAB[k]).join(' · ')}`:a.kind==='list'?`Rate the ${p.need} samples chosen for you`:a.kind==='guided'?`Rate ${p.need} samples in guided practice`:`Rate ${p.need} different samples`;
+  return `<div class="as${p.done?' done':''}${closed&&!p.done?' closed':''}"><div><h3>${esc(a.title)}</h3><p>${what} · deadline <b>${esc(fmtDue(a.due_at))}</b></p>${a.notes?`<p>${esc(a.notes)}</p>`:''}<p><b>${p.on} / ${p.need}</b>${p.late?` (+${p.late} late)`:''} · ${esc(status)}</p></div><div>${soon||p.done?'':`<button data-asg="${esc(a.id)}">${a.kind==='measure'?'Open Measure':p.on?'Continue':'Start'}</button>`}</div><div class="bar"><i style="width:${pct}%"></i></div></div>`}).join('')+'</div>';
 }
-document.addEventListener('click',e=>{const b=e.target.closest('[data-asg]');if(!b)return;ACTIVE=ME.assign.find(a=>a.id===b.dataset.asg)||null;cur=null;nextSample()});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-asg]');if(!b)return;const a=ME.assign.find(x=>x.id===b.dataset.asg)||null;
+ if(a&&a.kind==='measure'){Measure.preset(a.sample_ids||[]);location.hash='measure';return}
+ ACTIVE=a;cur=null;nextSample()});
 
 /* ================= data ================= */
 function prep(s){s.m={};s.lo={};s.hi={};for(const k in s.r){const v=s.r[k].map(x=>x[2]);s.m[k]=mean(v);s.lo[k]=Math.min(...v);s.hi[k]=Math.max(...v)}s.diff=s.sd<7?1:s.sd<13?2:3;return s}
@@ -149,7 +158,7 @@ function route(){
  if(h==='profile'){show('profile');renderProfile();return}
  renderHome();show('home');
 }
-addEventListener('hashchange',()=>{if(location.hash!=='#voice')Voice.stopIfRecording();if(location.hash!=='#measure'&&typeof Measure!=='undefined')Measure.stopIfRecording();route()});
+addEventListener('hashchange',()=>{if(location.hash!=='#voice')Voice.stopIfRecording();if(location.hash!=='#measure'&&typeof Measure!=='undefined')Measure.stopAc&&Measure.stopAc();if(location.hash!=='#measure'&&typeof Measure!=='undefined')Measure.stopIfRecording();route()});
 document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g){if(g.dataset.go==='practice'){cur=null;ACTIVE=null}location.hash=g.dataset.go;if(location.hash==='#'+g.dataset.go)route()}});
 
 /* ================= student sign in ================= */
@@ -519,6 +528,7 @@ const Admin=(()=>{
   catch(e){msg('nsmsg',/duplicate|unique/i.test(e.message)?'Another section already uses that code.':e.message)}});
  async function loadSection(){
   D=SEC?await arpc('admin_section_data',{p_section:SEC}):{students:[],trials:[],assignments:[]};
+  D.assignments=(D.assignments||[]).map(asgIn);
   D.tr=D.trials.map(r=>({...fromRow(r),no:r.no}));
   renderProg();renderAsgList();renderRoster();renderSettings();
   if(typeof MeasureAdmin!=='undefined'){const sc=OV&&OV.sections.find(x=>x.id===SEC);MeasureAdmin.render(D,sc&&sc.name)}
@@ -536,7 +546,7 @@ const Admin=(()=>{
    const RC=(D.recordings||[]).filter(r=>r.no===st.no);
    const base={recs:RC.length,recLast:RC.length?Math.max(...RC.map(r=>Date.parse(r.created_at))):null,no:st.no,name:st.name||'',pin:st.pin,n:new Set(T.map(t=>t.sid)).size,w10:dist.length?Math.round(100*dist.filter(x=>x<=10).length/dist.length):null,dist:dist.length?r1(mean(dist)):null,plays:T.length?r1(mean(T.map(t=>t.plays||0))):null,mins:Math.round(T.reduce((x,t)=>x+(t.sec||0),0)/60),last:Math.max(last||0,RC.length?Math.max(...RC.map(r=>Date.parse(r.created_at))):0)||null};
    if(!a)return{...base,status:T.length?'Active':'Not started',cls:T.length?'c-prog':'c-none'};
-   const p=progress(a,T);
+   const p=progress(a,T,(D.measures||[]).filter(m=>m.no===st.no));
    const st2=p.done?['Complete','c-ok']:p.doneLate?['Complete (late)','c-late']:p.on+p.late>0?['In progress','c-prog']:['Not started','c-none'];
    return{...base,on:p.on,late:p.late,need:p.need,status:st2[0],cls:st2[1]};
   });
@@ -569,30 +579,32 @@ const Admin=(()=>{
  /* assignments */
  const dl=d=>{const z=n=>String(n).padStart(2,'0');return`${d.getFullYear()}-${z(d.getMonth()+1)}-${z(d.getDate())}T${z(d.getHours())}:${z(d.getMinutes())}`};
  function setDefaults(){const o=new Date();o.setSeconds(0,0);const d=new Date(o.getTime()+7*864e5);d.setHours(22,0,0,0);$('aopen').value=dl(o);$('adue').value=dl(d)}
- $('akind').addEventListener('change',()=>{const l=$('akind').value==='list';$('alistw').classList.toggle('hide',!l);$('anw').classList.toggle('hide',l)});
+ $('akind').addEventListener('change',()=>{const k=$('akind').value,l=k==='list',m=k==='measure';$('alistw').classList.toggle('hide',!l);$('anw').classList.toggle('hide',l||m);$('ameasw').classList.toggle('hide',!m)});
  $('arand').addEventListener('click',()=>{const n=Math.max(1,Math.min(50,+$('arn').value||10)),d=$('ard').value;const pool=S.filter(s=>!d||s.diff==d).map(s=>s.id).sort(()=>Math.random()-.5).slice(0,n);$('alist').value=pool.join(', ')});
- function clearForm(){EDIT=null;$('aftitle').textContent='New assignment';$('atitle').value=$('anotes').value=$('alist').value='';$('akind').value='guided';$('an').value=15;$('akind').dispatchEvent(new Event('change'));setDefaults();$('acancel').classList.add('hide')}
+ function clearForm(){EDIT=null;$('aftitle').textContent='New assignment';$('atitle').value=$('anotes').value=$('alist').value='';$('akind').value='guided';$('an').value=15;document.querySelectorAll('#ameasw input').forEach(i=>i.checked=false);$('akind').dispatchEvent(new Event('change'));setDefaults();$('acancel').classList.add('hide')}
  $('acancel').addEventListener('click',clearForm);
  $('asave').addEventListener('click',async()=>{
   if(!SEC){msg('amsg','Create a section first.');return}
   const kind=$('akind').value,title=$('atitle').value.trim();
-  const ids=[...new Set($('alist').value.toUpperCase().split(/[\s,;]+/).filter(Boolean))],bad=ids.filter(i=>!BY[i]);
+  const mt=[...document.querySelectorAll('#ameasw input:checked')].map(i=>i.value);
+  const ids=kind==='measure'?mt:[...new Set($('alist').value.toUpperCase().split(/[\s,;]+/).filter(Boolean))],bad=kind==='measure'?[]:ids.filter(i=>!BY[i]);
+  if(kind==='measure'&&!ids.length){msg('amsg','Tick at least one measure students must save.');return}
   if(!title){msg('amsg','Give the assignment a title.');return}
   if(kind==='list'&&!ids.length){msg('amsg','List at least one sample ID, or use “Fill with random samples”.');return}
   if(bad.length){msg('amsg','These sample IDs do not exist: '+bad.join(', '));return}
   if(!$('adue').value){msg('amsg','Set a deadline.');return}
   const due=new Date($('adue').value),open=$('aopen').value?new Date($('aopen').value):new Date();
   if(due<=open){msg('amsg','The deadline must be after the opening time.');return}
-  const p={id:EDIT,section_id:SEC,title,notes:$('anotes').value.trim()||null,kind,n_required:kind==='list'?ids.length:Math.max(1,Math.min(296,+$('an').value||1)),sample_ids:kind==='list'?ids:[],opens_at:open.toISOString(),due_at:due.toISOString()};
+  const p={id:EDIT,section_id:SEC,title,notes:$('anotes').value.trim()||null,kind:kind==='measure'?'list':kind,n_required:kind==='list'||kind==='measure'?ids.length:Math.max(1,Math.min(296,+$('an').value||1)),sample_ids:kind==='measure'?ids.map(k=>'measure:'+k):kind==='list'?ids:[],opens_at:open.toISOString(),due_at:due.toISOString()};
   try{await arpc('admin_save_assignment',{p});msg('amsg',EDIT?'Assignment updated.':'Assignment created. Students see it on their home page.',true);clearForm();await loadSection()}catch(e){msg('amsg',e.message)}
  });
  function renderAsgList(){
   const now=Date.now();
-  $('atab').innerHTML=D.assignments.length?'<thead><tr><th>Title</th><th>What counts</th><th>Opens</th><th>Deadline</th><th>Complete</th><th></th></tr></thead><tbody>'+D.assignments.map(a=>{const R=rowsFor(a.id);const c=R.filter(r=>r.status==='Complete').length;return `<tr><td><b>${esc(a.title)}</b>${a.notes?`<br><span class="small mut">${esc(a.notes)}</span>`:''}</td><td>${a.kind==='list'?a.sample_ids.length+' chosen samples':a.n_required+(a.kind==='guided'?' guided':' any')+' samples'}</td><td>${esc(fmtShort(a.opens_at))}</td><td>${esc(fmtShort(a.due_at))}${Date.parse(a.due_at)<now?' <span class="chip c-none">closed</span>':''}</td><td>${c} / ${R.length}</td><td style="white-space:nowrap"><button data-ae="${esc(a.id)}">Edit</button> <button data-ad="${esc(a.id)}">Delete</button></td></tr>`}).join('')+'</tbody>':'<tbody><tr><td class="mut">No assignments yet.</td></tr></tbody>';
+  $('atab').innerHTML=D.assignments.length?'<thead><tr><th>Title</th><th>What counts</th><th>Opens</th><th>Deadline</th><th>Complete</th><th></th></tr></thead><tbody>'+D.assignments.map(a=>{const R=rowsFor(a.id);const c=R.filter(r=>r.status==='Complete').length;return `<tr><td><b>${esc(a.title)}</b>${a.notes?`<br><span class="small mut">${esc(a.notes)}</span>`:''}</td><td>${a.kind==='measure'?'Measures: '+(a.sample_ids||[]).map(k=>MLAB[k]||k).join(', '):a.kind==='list'?a.sample_ids.length+' chosen samples':a.n_required+(a.kind==='guided'?' guided':' any')+' samples'}</td><td>${esc(fmtShort(a.opens_at))}</td><td>${esc(fmtShort(a.due_at))}${Date.parse(a.due_at)<now?' <span class="chip c-none">closed</span>':''}</td><td>${c} / ${R.length}</td><td style="white-space:nowrap"><button data-ae="${esc(a.id)}">Edit</button> <button data-ad="${esc(a.id)}">Delete</button></td></tr>`}).join('')+'</tbody>':'<tbody><tr><td class="mut">No assignments yet.</td></tr></tbody>';
  }
  $('atab').addEventListener('click',async e=>{
   const ed=e.target.closest('[data-ae]'),de=e.target.closest('[data-ad]');
-  if(ed){const a=D.assignments.find(x=>x.id===ed.dataset.ae);EDIT=a.id;$('aftitle').textContent='Edit assignment';$('atitle').value=a.title;$('anotes').value=a.notes||'';$('akind').value=a.kind;$('akind').dispatchEvent(new Event('change'));$('an').value=a.n_required;$('alist').value=(a.sample_ids||[]).join(', ');$('aopen').value=dl(new Date(a.opens_at));$('adue').value=dl(new Date(a.due_at));$('acancel').classList.remove('hide');$('atitle').focus()}
+  if(ed){const a=D.assignments.find(x=>x.id===ed.dataset.ae);EDIT=a.id;$('aftitle').textContent='Edit assignment';$('atitle').value=a.title;$('anotes').value=a.notes||'';$('akind').value=a.kind;$('akind').dispatchEvent(new Event('change'));$('an').value=a.n_required;$('alist').value=a.kind==='measure'?'':(a.sample_ids||[]).join(', ');document.querySelectorAll('#ameasw input').forEach(i=>i.checked=a.kind==='measure'&&(a.sample_ids||[]).includes(i.value));$('aopen').value=dl(new Date(a.opens_at));$('adue').value=dl(new Date(a.due_at));$('acancel').classList.remove('hide');$('atitle').focus()}
   if(de){if(de.dataset.sure!=='1'){de.dataset.sure='1';de.textContent='Click again to delete';setTimeout(()=>{de.dataset.sure='';de.textContent='Delete'},4000);return}
    try{await arpc('admin_delete_assignment',{p_id:de.dataset.ad});await loadSection()}catch(err){msg('amsg',err.message)}}
  });
@@ -946,6 +958,7 @@ const Measure=(()=>{
   drawView(task);
   const s=summary(task);$('msave-'+task).disabled=!s||s.partial||!REMOTE&&!SESSION;
   renderSaved(task);
+  if((task==='vq'||task==='speech')&&AC_DATA)renderAc();
  }
  function drawView(task){
   const x=st[task].view,box=$('mview-'+task);if(!x){box.classList.add('hide');return}
@@ -1004,7 +1017,7 @@ const Measure=(()=>{
   const s=summary(task);if(!s||s.partial)return;const p={...s,norm:norm||null};
   $('msave-'+task).disabled=true;
   try{const r=await API.saveMeas(SESSION.token,task,p);if(r&&r.error){say(r.error==='limit'?'You have reached the saving limit for this task.':'Could not save: '+r.error);return}
-   (ME.meas=ME.meas||[]).push({task,m:p,created_at:r.created_at||new Date().toISOString()});renderSaved(task);say('Saved. Your instructor can see these numbers; the recordings stay on this device.',true)}
+   (ME.meas=ME.meas||[]).push({task,m:p,created_at:r.created_at||new Date().toISOString()});renderSaved(task);applySel();say('Saved. Your instructor can see these numbers; the recordings stay on this device.',true)}
   catch(e){say(e.status===0?MSG.network:'Could not save: '+e.message)}
   finally{$('msave-'+task).disabled=false}
  }
@@ -1018,8 +1031,54 @@ const Measure=(()=>{
    <div class="mview hide" id="mview-${k}"><p class="vwarn hide" id="mq-${k}"></p><div class="mcanv" data-task="${k}"><canvas id="ms-${k}" aria-label="Spectrogram of the selected trial. Drag to zoom, click to jump."></canvas><i class="mph hide" id="mh-${k}"></i><i class="msel hide" id="msel-${k}"></i></div><div class="mzoom small mut" id="mz-${k}"></div><audio id="mp-${k}" controls></audio></div></div>
    <div class="mresult"><div id="mres-${k}"></div><button class="pri" id="msave-${k}" data-save="${k}" disabled>Save result</button><div class="msaved small mut" id="msaved-${k}"></div></div></div></article>`}).join('');
  }
+ /* checklist: which tasks are shown (remembered on this device); assignments can preset it */
+ let SEL=LS.get('vlab:msel',null);
+ function preset(tasks){const t=tasks.filter(k=>ORDER.includes(k));if(t.length){SEL=t;LS.set('vlab:msel',SEL)}}
+ function applySel(){const on=SEL&&SEL.length?SEL:ORDER;let n=0;
+  for(const k of ORDER){const el=$('mt-'+k);if(!el)continue;const show=on.includes(k);el.classList.toggle('hide',!show);if(show)el.querySelector('.mnum').textContent=++n}
+  const saved=new Set((ME.meas||[]).map(m=>m.task));
+  $('mpick').innerHTML='<span>Show</span>'+ORDER.map(k=>`<button type="button" data-pick="${k}" aria-pressed="${on.includes(k)}" class="${on.includes(k)?'on':''}">${on.includes(k)?'✓ ':''}${MLAB[k]}${saved.has(k)?' <i title="You have saved this one">●</i>':''}</button>`).join('')+`<button type="button" data-pick="all" class="mall">${on.length===ORDER.length?'Show all ✓':'Show all'}</button>`;
+  const now=Date.now(),A=(ME.assign||[]).filter(a=>a.kind==='measure'&&Date.parse(a.opens_at)<=now).sort((a,b)=>Date.parse(a.due_at)-Date.parse(b.due_at));
+  $('masg').innerHTML=A.map(a=>{const p=progress(a,ME.trials,ME.meas),closed=now>Date.parse(a.due_at);return `<div class="masg${p.done?' done':''}"><div><b>${esc(a.title)}</b> · due ${esc(fmtDue(a.due_at))}${closed&&!p.done?' · <span>deadline passed, work now counts as late</span>':''}${a.notes?`<br><span class="small">${esc(a.notes)}</span>`:''}</div><div class="mreq">${p.tasks.map(k=>`<span class="${p.ids.has(k)?'ok':''}">${p.ids.has(k)?'✓':'○'} ${MLAB[k]}</span>`).join('')}</div>${p.done?'<b class="mdone">Complete ✓</b>':`<button type="button" data-mpreset="${esc(a.id)}">Show only these</button>`}</div>`}).join('');
+ }
+ /* ---------- PVQD acoustics chart: CPPS/HNR of every database voice against the experts' severity ---------- */
+ let AC_DATA=null,AC_KEY='v',AC_PICK=null;const AC_AUDIO=new Audio();
+ const ACM={v:{i:0,name:'CPPS, sustained /a/',unit:'dB',cut:14.45,cutLab:'cut-off 14.45 dB'},s:{i:2,name:'CPPS, connected speech',unit:'dB',cut:9.33,cutLab:'cut-off 9.33 dB (Rainbow Passage)'},h:{i:1,name:'HNR, sustained /a/',unit:'dB',cut:null}};
+ function myAc(){const sv=summary('vq'),ss=summary('speech'),last=t=>{const L=(ME.meas||[]).filter(m=>m.task===t);return L.length?L[L.length-1].m:null},lv=last('vq'),ls=last('speech');
+  return{v:sv?sv.cpps:lv&&lv.cpps,h:sv?sv.hnr:lv&&lv.hnr,s:ss&&ss.cppsS!=null?ss.cppsS:ls&&ls.cppsS}}
+ async function renderAc(){
+  const box=$('acchart');if(!box)return;
+  if(!AC_DATA){try{AC_DATA=await(await fetch('acoustics.json')).json()}catch(e){box.innerHTML='<p class="small mut">Could not load the PVQD acoustics.</p>';return}}
+  if(!S.length){box.innerHTML='<p class="small mut">Loading…</p>';return}
+  const M=ACM[AC_KEY],pts=S.map(x=>({id:x.id,x:x.m.sev,y:AC_DATA[x.id]&&AC_DATA[x.id][M.i]})).filter(p=>p.y!=null);
+  const rated=new Set(ME.trials.map(t=>t.sid)),me=myAc()[AC_KEY];
+  const ys=pts.map(p=>p.y).concat(me!=null?[me]:[]),y0=Math.floor(Math.min(...ys)-1),y1=Math.ceil(Math.max(...ys)+1);
+  const W=680,H=380,L=52,Rm=16,T=18,B=46,X=v=>L+v/100*(W-L-Rm),Y=v=>T+(y1-v)/(y1-y0)*(H-T-B);
+  const xs=pts.map(p=>p.x),yv=pts.map(p=>p.y),mx=avg(xs),my=avg(yv),r=xs.reduce((a,x,i)=>a+(x-mx)*(yv[i]-my),0)/Math.sqrt(xs.reduce((a,x)=>a+(x-mx)**2,0)*yv.reduce((a,y)=>a+(y-my)**2,0));
+  let g=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${M.name} of ${pts.length} PVQD voices against expert severity">`;
+  for(let v=0;v<=100;v+=20)g+=`<line x1="${X(v)}" x2="${X(v)}" y1="${T}" y2="${H-B}" class="acg"/><text x="${X(v)}" y="${H-B+18}" text-anchor="middle" class="act">${v}</text>`;
+  const st=(y1-y0)>20?5:2;for(let v=Math.ceil(y0/st)*st;v<=y1;v+=st)g+=`<line x1="${L}" x2="${W-Rm}" y1="${Y(v)}" y2="${Y(v)}" class="acg"/><text x="${L-8}" y="${Y(v)+4}" text-anchor="end" class="act">${v}</text>`;
+  g+=`<text x="${(L+W-Rm)/2}" y="${H-6}" text-anchor="middle" class="acl">Experts' overall severity (CAPE-V, 0 = normal)</text><text transform="translate(14 ${(T+H-B)/2}) rotate(-90)" text-anchor="middle" class="acl">${M.name} (${M.unit})</text>`;
+  if(M.cut!=null&&M.cut>y0&&M.cut<y1)g+=`<line x1="${L}" x2="${W-Rm}" y1="${Y(M.cut)}" y2="${Y(M.cut)}" class="accut"/><text x="${W-Rm-4}" y="${Y(M.cut)-6}" text-anchor="end" class="accutt">${M.cutLab}</text>`;
+  for(const p of pts){const k=rated.has(p.id);g+=`<circle cx="${X(p.x).toFixed(1)}" cy="${Y(p.y).toFixed(1)}" r="${k?5.5:3.6}" class="${k?'acd on':'acd'}${AC_PICK===p.id?' pick':''}"${k?` data-acid="${p.id}" tabindex="0"`:''}><title>${k?p.id+' · severity '+Math.round(p.x)+' · '+p.y+' '+M.unit:'Rate this voice in the Library to unlock it'}</title></circle>`}
+  if(me!=null)g+=`<line x1="${L}" x2="${W-Rm}" y1="${Y(me)}" y2="${Y(me)}" class="acme"/><text x="${L+6}" y="${Y(me)-6}" class="acmet">You: ${me.toFixed(1)} ${M.unit}</text>`;
+  g+='</svg>';box.innerHTML=g;
+  $('acstat').innerHTML=`${pts.length} voices · correlation with expert severity r = ${r.toFixed(2)} · <b>${[...rated].filter(id=>pts.some(p=>p.id===id)).length}</b> you have rated are bigger and can be played${me==null?' · record and keep a trial in '+(AC_KEY==='s'?'task “Speaking F0 and CPPS”':'task “Voice quality”')+' to see your own line':''}`;
+  document.querySelectorAll('[data-ac]').forEach(b=>b.classList.toggle('on',b.dataset.ac===AC_KEY));
+  showAcPick();
+ }
+ function showAcPick(){const e=$('acinfo');if(!AC_PICK||!BY[AC_PICK]){e.innerHTML='';return}const s=BY[AC_PICK],a=AC_DATA[AC_PICK]||[],t=ME.trials.filter(x=>x.sid===AC_PICK&&x.cv&&x.cv.sev!=null);
+  e.innerHTML=`<div class="acpick"><button type="button" class="pri" data-acplay>${AC_AUDIO.dataset.id===AC_PICK&&!AC_AUDIO.paused?'■ Stop':'▶ Play'}</button><div><b>${esc(AC_PICK)}</b> · experts' severity <b>${Math.round(s.m.sev)}</b>${t.length?` · yours ${t[t.length-1].cv.sev}`:''}<br><span class="small">CPPS /a/ ${a[0]!=null?a[0]+' dB':'–'} · HNR ${a[1]!=null?a[1]+' dB':'–'} · CPPS speech ${a[2]!=null?a[2]+' dB':'–'} · ${esc(s.cat)}</span></div></div>`}
+ document.addEventListener('click',e=>{
+  const d=e.target.closest('[data-acid]');if(d){AC_PICK=d.dataset.acid;renderAc();return}
+  const k=e.target.closest('[data-ac]');if(k){AC_KEY=k.dataset.ac;renderAc();return}
+  if(e.target.closest('[data-acplay]')){if(AC_AUDIO.dataset.id===AC_PICK&&!AC_AUDIO.paused){AC_AUDIO.pause()}else{AC_AUDIO.src=BY[AC_PICK].audio;AC_AUDIO.dataset.id=AC_PICK;AC_AUDIO.play().catch(()=>{})}setTimeout(showAcPick,50)}
+ });
+ document.addEventListener('keydown',e=>{const d=e.target.closest&&e.target.closest('[data-acid]');if(d&&(e.key==='Enter'||e.key===' ')){e.preventDefault();AC_PICK=d.dataset.acid;renderAc()}});
+ AC_AUDIO.addEventListener('ended',showAcPick);AC_AUDIO.addEventListener('pause',showAcPick);
  function enter(){
   if(!$('mtasks').children.length)build();
+  applySel();renderAc();
   document.querySelectorAll('#mnorm button').forEach(b=>b.classList.toggle('on',b.dataset.n===norm));
   ddkModeUI();
   for(const k of ORDER)renderTask(k);
@@ -1038,9 +1097,13 @@ const Measure=(()=>{
   const x=e.target.closest('[data-tog]');if(x){const[t,s,i]=x.dataset.tog.split('|');const tr=st[t][s][+i];tr.on=!tr.on;renderTask(t);return}
   const sv=e.target.closest('[data-save]');if(sv){save(sv.dataset.save);return}
   const dm=e.target.closest('[data-ddkmode]');if(dm){setDdkMode(dm.dataset.ddkmode);return}
+  const pk=e.target.closest('[data-pick]');if(pk){const k=pk.dataset.pick;let on=SEL&&SEL.length?SEL.slice():ORDER.slice();
+   if(k==='all')on=ORDER.slice();else if(on.length===ORDER.length)on=[k];else if(on.includes(k)){if(on.length>1)on=on.filter(x=>x!==k)}else on=ORDER.filter(x=>x===k||on.includes(x));
+   SEL=on;LS.set('vlab:msel',SEL);applySel();return}
+  const mp=e.target.closest('[data-mpreset]');if(mp){const a=(ME.assign||[]).find(x=>x.id===mp.dataset.mpreset);if(a){preset(a.sample_ids||[]);applySel()}return}
   const n=e.target.closest('#mnorm button');if(n){norm=n.dataset.n===norm?'':n.dataset.n;LS.set('vlab:normsex',norm);document.querySelectorAll('#mnorm button').forEach(b=>b.classList.toggle('on',b.dataset.n===norm));for(const k of ORDER)$('mres-'+k).innerHTML=resultHtml(k)}
  });
- return{enter,stopIfRecording:()=>{if(rec)stop()},AN,frames,summary,_st:st,DDK,ORDER,savedLine,cpps,hnrOf};
+ return{enter,preset,renderAc,stopAc:()=>{AC_AUDIO.pause()},stopIfRecording:()=>{if(rec)stop()},AN,frames,summary,_st:st,DDK,ORDER,savedLine,cpps,hnrOf};
 })();
 
 window.VLabMeasure=Measure; /* exposed for automated tests */
@@ -1059,6 +1122,12 @@ const MeasureAdmin=(()=>{
   const done=rows.filter(r=>r.n).length;
   const med=cols.map((_,j)=>{const v=rows.map(r=>r.vals[j]).filter(x=>typeof x==='number').sort((a,b)=>a-b);if(!v.length)return null;const n=v.length,m=n%2?v[(n-1)/2]:(v[n/2-1]+v[n/2])/2;return j===1?Math.round(m*100)/100:Math.round(m*10)/10});
   $('msum').innerHTML=`<span><b>${done}</b> of ${rows.length} students saved at least one measure</span>`;
+  /* class distribution: one strip per measure, each dot a student, line at the median (for showing in class) */
+  const strips=cols.map((c,j)=>{const v=rows.map(r=>r.vals[j]).filter(x=>typeof x==='number');if(v.length<1)return'';const lo=Math.min(...v),hi=Math.max(...v),pad=(hi-lo)*.08||1,a=lo-pad,b=hi+pad,W=260,X=x=>8+(x-a)/(b-a)*(W-16);
+   const sv=v.slice().sort((p,q)=>p-q),md=sv.length%2?sv[(sv.length-1)/2]:(sv[sv.length/2-1]+sv[sv.length/2])/2,seen={};
+   const dots=v.map(x=>{const k=Math.round(X(x)/6);seen[k]=(seen[k]||0)+1;return`<circle cx="${X(x).toFixed(1)}" cy="${30-(seen[k]-1)*7}" r="3.6"/>`}).join('');
+   return`<div class="mstrip"><b>${c[1]}</b><span>n = ${v.length} · median <b>${Math.round(md*100)/100}</b> · ${Math.round(lo*100)/100}–${Math.round(hi*100)/100}</span><svg viewBox="0 0 ${W} 44"><line x1="8" x2="${W-8}" y1="36" y2="36" class="msax"/><line x1="${X(md)}" x2="${X(md)}" y1="4" y2="40" class="msmd"/>${dots}</svg></div>`}).join('');
+  $('mdist').innerHTML=strips?`<h3 style="margin:18px 0 8px">Class distribution</h3><div class="mstrips">${strips}</div>`:'';
   box.innerHTML='<thead><tr><th>Student no.</th><th>Name</th><th>Norms</th>'+cols.map(c=>`<th>${c[1]}</th>`).join('')+'<th>Last saved</th></tr></thead><tbody>'+
    `<tr class="mmed"><td colspan="3"><b>Section median</b></td>${med.map(v=>`<td><b>${v??'–'}</b></td>`).join('')}<td></td></tr>`+
    rows.map(r=>`<tr><td>${esc(r.no)}</td><td dir="auto">${esc(r.name)}</td><td>${r.norm==='F'?'Female':r.norm==='M'?'Male':'–'}</td>${r.vals.map(v=>`<td>${v??'–'}</td>`).join('')}<td>${r.when?esc(new Date(r.when).toLocaleString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})):'–'}</td></tr>`).join('')+'</tbody>';

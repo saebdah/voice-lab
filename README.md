@@ -11,3 +11,17 @@ Created with funding from The Voice Foundation (https://voicefoundation.org).
 Audio converted to 96 kbps mono MP3 for streaming; levels unchanged.
 
 Spreadsheet reader: SheetJS Community Edition (Apache-2.0), in `vendor/`.
+
+## Measure page
+
+Equipment-free voice measures recorded in the browser (audio stays on the device; only numbers are saved):
+maximum phonation time, CPPS and HNR, s/z ratio, pitch range, speaking F0 with connected-speech CPPS,
+and DDK (AMR, SMR, laryngeal; "count in 5 s" or "time 20 syllables").
+CPPS follows Praat's PowerCepstrogram method and was checked against Praat 6.1 on PVQD recordings
+(275 sustained vowels: r = 0.99, mean difference 0.2 dB). `acoustics.json` holds the app's own CPPS/HNR
+for every PVQD recording, used by the chart "Your voice among the PVQD voices".
+
+## Database updates (run in order in the Supabase SQL editor)
+
+`supabase/setup.sql`, `002_recordings.sql`, `003_spot.sql`, `004_measures.sql`,
+`005_voice_quality.sql`, `006_measure_assignments.sql`.

@@ -354,16 +354,45 @@ input[type=range]{padding:0;border:0;min-height:36px;accent-color:var(--you);bac
 .mmode button{min-height:40px;padding:8px 16px;border:2px solid var(--line);background:var(--bg);color:var(--ink);font-size:14.5px;border-radius:10px}
 .mmode button.on,.mmode button[aria-pressed=true]{background:var(--deep);color:#fff;border-color:var(--you);box-shadow:0 0 0 2px color-mix(in srgb,var(--you) 35%,transparent)}
 .vtime{white-space:nowrap}
+#mpick{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:4px 0 6px;position:sticky;top:0;z-index:5;background:var(--bg);padding:10px 0;border-bottom:1px solid var(--line)}
+#mpick>span{font-size:14px;font-weight:600;color:var(--mut);margin-right:4px}
+#mpick button{min-height:38px;padding:6px 13px;border:2px solid var(--line);background:var(--bg);color:var(--ink);font-size:14px;border-radius:99px}
+#mpick button.on{background:var(--deep);color:#fff;border-color:var(--deep)}#mpick button i{font-style:normal;color:var(--ok);font-size:11px}#mpick button.on i{color:#4fd39c}
+#mpick .mall{border-style:dashed}
+.masg{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 16px;align-items:center;background:var(--deep);color:#fff;border-radius:14px;padding:14px 18px;margin:10px 0}
+.masg span{color:#d9cfe6}.masg .mreq{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px}.masg .mreq span{background:rgba(255,255,255,.12);border-radius:99px;padding:3px 11px;font-size:14px;color:#fff}.masg .mreq span.ok{background:#127a52}
+.masg button{background:#fff;color:var(--deep);grid-row:1;grid-column:2}.masg .mdone{grid-row:1;grid-column:2;color:#4fd39c}.masg.done{background:var(--soft);color:var(--ink)}.masg.done span{color:var(--mut)}.masg.done .mreq span{color:#fff}
+.mchecks{display:flex;flex-wrap:wrap;gap:8px 22px;margin:6px 0 12px}
+.mpvqd{border:1px solid var(--line);border-radius:18px;padding:18px 20px;margin:22px 0}.mpvqd>p{max-width:860px;margin:0 0 6px}
+#acchart svg{width:100%;height:auto;display:block;max-width:820px}
+.acg{stroke:var(--line);stroke-width:1}.act{fill:var(--mut);font:12px Inter,sans-serif}.acl{fill:var(--mut);font:600 12.5px Inter,sans-serif}
+.acd{fill:var(--mut);opacity:.35}.acd.on{fill:var(--exp);opacity:.9;cursor:pointer;stroke:var(--bg);stroke-width:1.5}.acd.on:hover,.acd.pick{fill:var(--you);opacity:1;stroke:var(--ink);stroke-width:2}
+.accut{stroke:var(--mut);stroke-width:1.5;stroke-dasharray:6 5}.accutt{fill:var(--mut);font:12px Inter,sans-serif}
+.acme{stroke:var(--you);stroke-width:2.5}.acmet{fill:var(--you);font:700 13px Inter,sans-serif}
+.acpick{display:flex;gap:14px;align-items:center;background:var(--soft);border-radius:12px;padding:10px 14px;max-width:820px}
 #mmsg{min-height:22px;color:var(--you);font-size:15px;margin:8px 0}#mmsg.okmsg{color:var(--ok)}
 tr.mmed td{background:var(--soft)}
+.mstrips{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px;margin-bottom:18px}
+.mstrip{border:1px solid var(--line);border-radius:12px;padding:10px 12px}.mstrip>b{display:block;font-size:14px}.mstrip>span{font-size:12.5px;color:var(--mut)}
+.mstrip svg{width:100%;height:auto;display:block;margin-top:4px}.mstrip circle{fill:var(--exp);opacity:.75}.msax{stroke:var(--line);stroke-width:2}.msmd{stroke:var(--you);stroke-width:2}
 @media(max-width:860px){.mbody{grid-template-columns:minmax(0,1fr)}.mbig{font-size:28px}}
 </style>
 <section id="v-measure" class="view hide"><div class="wrap">
  <div class="mtop"><div><h2>Measure your voice</h2><p class="mut vintro" style="margin:0">Six tasks that need no equipment: maximum phonation time, voice quality (CPPS and HNR), s/z ratio, pitch range, speaking pitch and diadochokinetic rate. Record each trial, check what was measured on the spectrogram, then save your result.</p></div>
   <div id="mnorm" role="group" aria-label="Reference values"><span>Show reference values for</span><button type="button" data-n="F">Female</button><button type="button" data-n="M">Male</button></div></div>
  <div class="vpriv"><span><b>Your recordings stay on this device.</b> They are never uploaded. When you press Save, only the numbers are sent to your instructor. Use a quiet room, keep the microphone about 20&nbsp;cm from your mouth, and use the same set-up each time so your results are comparable.</span></div>
+ <div id="masg"></div>
+ <div id="mpick" role="group" aria-label="Choose which measures to show"></div>
  <div id="mmsg" role="status"></div>
  <div id="mtasks"></div>
+ <section class="mpvqd">
+  <h3>Your voice among the PVQD voices</h3>
+  <p class="mut">Each dot is one recording from the database: its acoustic value against the experts' average overall severity. Lower CPPS goes with more severe dysphonia. Voices you have already rated in the Library are bigger and can be played; the others stay anonymous so the library is not spoiled.</p>
+  <div class="mmode" role="group" aria-label="Measure shown"><span>Show</span><button type="button" data-ac="v">CPPS · /a/</button><button type="button" data-ac="s">CPPS · speech</button><button type="button" data-ac="h">HNR · /a/</button></div>
+  <div id="acchart"></div>
+  <p class="small mut" id="acstat"></p>
+  <div id="acinfo"></div>
+ </section>
  <details class="shd"><summary>How these are measured, and their limits</summary><ul class="sh">
   <li><b>Durations</b> (MPT, /s/, /z/) are the longest continuous stretch of the sound, allowing breaks shorter than 0.1&nbsp;s. Voicing is found every 10&nbsp;ms by autocorrelation; /s/ is found as loud, voiceless, high-frequency noise. The green band on the spectrogram shows exactly what was timed.</li>
   <li><b>Pitch</b> is the fundamental frequency (F0) of each voiced 10&nbsp;ms frame. Pitch range uses the 1st to 99th percentile of the glide, so a single stray frame does not count. Speaking F0 is the mean of all voiced frames.</li>
@@ -525,14 +554,16 @@ tr.mmed td{background:var(--soft)}
   <div id="t-meas" class="tpanel hide">
    <div class="ibar" style="margin-top:14px"><p class="small mut" style="margin:0;flex:1;min-width:240px">The latest saved result of each student for each task on the <b>Measure</b> page. Recordings stay on students' devices; only these numbers are stored.</p><button class="dark" id="mcsv">Download for Excel</button></div>
    <div class="sumrow" id="msum"></div>
+   <div id="mdist"></div>
    <div class="scroll"><table class="ctab" id="mtab"></table></div>
   </div>
 
   <div id="t-asg" class="tpanel hide">
    <div class="ipanel">
     <h3 id="aftitle">New assignment</h3>
-    <div class="irow"><div><label for="atitle">Title students will see</label><input id="atitle" placeholder="Week 3 · Guided listening"></div><div><label for="akind">What counts</label><select id="akind"><option value="guided">Guided practice samples</option><option value="any">Any samples (guided or library)</option><option value="list">Specific samples I choose</option></select></div></div>
+    <div class="irow"><div><label for="atitle">Title students will see</label><input id="atitle" placeholder="Week 3 · Guided listening"></div><div><label for="akind">What counts</label><select id="akind"><option value="guided">Guided practice samples</option><option value="any">Any samples (guided or library)</option><option value="list">Specific samples I choose</option><option value="measure">Voice measures (Measure page)</option></select></div></div>
     <div class="irow3"><div id="anw"><label for="an">Number of samples required</label><input id="an" type="number" min="1" max="296" value="15"></div><div><label for="aopen">Opens</label><input id="aopen" type="datetime-local"></div><div><label for="adue">Deadline</label><input id="adue" type="datetime-local"></div></div>
+    <div id="ameasw" class="hide"><label>Measures students must save (each must be saved between the opening time and the deadline)</label><div class="mchecks"><label class="check"><input type="checkbox" value="mpt"> MPT</label><label class="check"><input type="checkbox" value="vq"> CPPS &amp; HNR</label><label class="check"><input type="checkbox" value="sz"> s/z ratio</label><label class="check"><input type="checkbox" value="glide"> Pitch range</label><label class="check"><input type="checkbox" value="speech"> Speaking F0 and CPPS</label><label class="check"><input type="checkbox" value="ddk"> DDK</label></div></div>
     <div id="alistw" class="hide"><label for="alist">Sample IDs, separated by commas (e.g. PT045, SJ2010)</label><textarea id="alist" rows="3"></textarea>
      <div class="ibar"><div style="min-width:120px;flex:0"><label for="arn">Random</label><input id="arn" type="number" min="1" max="50" value="10"></div><div style="min-width:160px;flex:0"><label for="ard">Difficulty</label><select id="ard"><option value="">Any</option><option value="1">● Easy</option><option value="2">●● Medium</option><option value="3">●●● Hard</option></select></div><button id="arand">Fill with random samples</button></div></div>
     <div><label for="anotes">Note to students (optional)</label><textarea id="anotes" rows="2"></textarea></div>
@@ -572,7 +603,7 @@ footer{border-top:1px solid var(--line);padding:22px 0;margin-top:30px;font-size
 </style>
 <footer><div class="wrap"><p style="margin:0 0 8px;color:var(--ink)"><b>Voice Listening Lab</b> was designed and developed by <b>Dr. Soud Ebdah, SLP</b>, Jordan University of Science and Technology, for teaching auditory-perceptual voice evaluation. © 2026 Soud Ebdah. Contact: <a href="mailto:saebdah@just.edu.jo">saebdah@just.edu.jo</a> · <a href="https://saebdah.github.io/">More about Dr. Ebdah ↗</a></p>Recordings and expert ratings: Walden PR, <i>Perceptual Voice Qualities Database (PVQD)</i>, 2020–2022, created with funding from The Voice Foundation. Recordings converted to 96 kbps mono MP3 for streaming; levels are unchanged. Adequate agreement on CAPE-V is taken as within 10 points of the expert mean (Nagle, 2016). For training only, not for clinical decisions.</div></footer>
 
-<script src="config.js?v=202612230333"></script>
-<script src="app.js?v=202612230333"></script>
+<script src="config.js?v=202612230436"></script>
+<script src="app.js?v=202612230436"></script>
 </body>
 </html>
