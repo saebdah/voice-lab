@@ -218,7 +218,7 @@ function summary(){
 }
 function statsHtml(m){return[[m.n,'samples rated (of 296)'],[m.w10==null?'–':m.w10+'%','CAPE-V ratings within 10 points'],[m.sev==null?'–':m.sev,'average distance on severity'],[m.g==null?'–':m.g+'%','GRBAS grades within half a point']].map(([b,s])=>`<div class="stat"><b>${esc(b)}</b><span>${esc(s)}</span></div>`).join('')}
 /* first name from the roster name (Arabic or English); keeps compound names such as عبد الله together */
-function firstName(n){const w=String(n||'').trim().split(/\s+/).filter(Boolean);if(!w.length)return'';const pre=/^(عبد|عبدال|ابو|أبو|أبي|abd|abdel|abu|al)$/i;return pre.test(w[0])&&w[1]?w[0]+' '+w[1]:w[0]}
+function firstName(n){const w=String(n||'').trim().split(/\s+/).filter(Boolean);if(!w.length)return'';if(/^(dr\.?|prof\.?|د\.?|أ\.?د\.?)$/i.test(w[0])&&w[1])return w[0]+' '+w[1];const pre=/^(عبد|عبدال|ابو|أبو|أبي|abd|abdel|abu|al)$/i;return pre.test(w[0])&&w[1]?w[0]+' '+w[1]:w[0]}
 /* ================= welcome tour: offered on a student's first 3 visits ================= */
 const Tour=(()=>{
  const STEPS=[
@@ -684,7 +684,14 @@ const Admin=(()=>{
    msg('rmsg',ROS.length?`Found ${ROS.length} students (${ROS.filter(x=>x.name).length} with names). Click “Save students”.`:'No 6-digit student numbers found in this file.',!!ROS.length);$('rsave').disabled=!ROS.length}
   catch(err){msg('rmsg',err.message)}
  });
- $('rpaste').addEventListener('input',()=>{const all=$('rpaste').value.split(/[\s,;]+/).filter(Boolean),ok=[...new Set(all.filter(x=>/^\d{6}$/.test(x)))],bad=all.filter(x=>!/^\d{6}$/.test(x));ROS=ok.map(n=>({no:n,name:''}));$('rsave').disabled=!ok.length||bad.length>0;msg('rmsg',bad.length?'Not 6-digit numbers: '+bad.slice(0,8).join(', '):ok.length?ok.length+' student numbers ready.':'',!bad.length)});
+ $('rpaste').addEventListener('input',()=>{
+  /* one student per line: a 6-digit number, optionally followed by a name (e.g. "900001 Dr. Obada Al-Qasem"); bare numbers can also be separated by spaces or commas */
+  const by=new Map(),bad=[];
+  for(const line of $('rpaste').value.split(/\n+/)){const t=line.trim();if(!t)continue;const m=t.match(/^(\d{6})\s*[,;\t ]\s*(.*\D.*)$/);
+   if(m&&!/^[\d\s,;]+$/.test(m[2])){by.set(m[1],m[2].trim().slice(0,80));continue}
+   for(const x of t.split(/[\s,;]+/).filter(Boolean)){if(/^\d{6}$/.test(x)){if(!by.has(x))by.set(x,'')}else bad.push(x)}}
+  ROS=[...by].map(([no,name])=>({no,name}));const named=ROS.filter(r=>r.name).length;
+  $('rsave').disabled=!ROS.length||bad.length>0;msg('rmsg',bad.length?'Not 6-digit numbers: '+bad.slice(0,8).join(', '):ROS.length?ROS.length+' student numbers ready'+(named?` (${named} with a name)`:'')+'.':'',!bad.length)});
  $('rsave').addEventListener('click',async()=>{
   if(!SEC||!ROS||!ROS.length)return;
   const rm=$('rremove').checked;
