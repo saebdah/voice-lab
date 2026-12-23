@@ -137,6 +137,7 @@ const VIEWS=['login','home','rate','reveal','library','profile','instructor','gu
 function show(v){for(const x of VIEWS)$('v-'+x).classList.toggle('hide',x!==v);document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.hash==='#'+v||(v==='rate'||v==='reveal')&&a.hash==='#practice'));window.scrollTo(0,0)}
 function header(){
  const w=$('who');w.textContent='';
+ const tl=$('tourl');if(tl)tl.classList.toggle('hide',!SESSION);
  if(!SESSION){$('nav').classList.add('hide');return}
  $('nav').classList.remove('hide');
  w.append(SESSION.student_no+' · '+SESSION.section+' · ');
@@ -216,7 +217,52 @@ function summary(){
  return{n:new Set(ME.trials.map(t=>t.sid)).size,sev:d.length?r1(mean(d)):null,w10:allD.length?Math.round(100*allD.filter(x=>x<=10).length/allD.length):null,g:gr.length?Math.round(100*gr.filter(Boolean).length/gr.length):null};
 }
 function statsHtml(m){return[[m.n,'samples rated (of 296)'],[m.w10==null?'–':m.w10+'%','CAPE-V ratings within 10 points'],[m.sev==null?'–':m.sev,'average distance on severity'],[m.g==null?'–':m.g+'%','GRBAS grades within half a point']].map(([b,s])=>`<div class="stat"><b>${esc(b)}</b><span>${esc(s)}</span></div>`).join('')}
-function renderHome(){const m=summary();$('hgreet').textContent=m.n?'Welcome back.':'Welcome to the lab.';$('hsub').textContent=m.n?'Pick up where you left off.':'Start with guided practice: the first voices are ones the experts agreed on closely.';renderAssign();$('hstats').innerHTML=statsHtml(m)}
+/* first name from the roster name (Arabic or English); keeps compound names such as عبد الله together */
+function firstName(n){const w=String(n||'').trim().split(/\s+/).filter(Boolean);if(!w.length)return'';const pre=/^(عبد|عبدال|ابو|أبو|أبي|abd|abdel|abu|al)$/i;return pre.test(w[0])&&w[1]?w[0]+' '+w[1]:w[0]}
+/* ================= welcome tour: offered on a student's first 3 visits ================= */
+const Tour=(()=>{
+ const STEPS=[
+  {t:'#nav a[href="#home"]',h:'Home',p:'Your starting point. Your assignments, their deadlines and your overall numbers are here.'},
+  {t:'#hasg .asg',h:'Assignments',p:'Work set by Dr. Ebdah appears here with its deadline. Press <b>Start</b> or <b>Open Measure</b> to do it. Work after the deadline is marked late.',opt:true},
+  {t:'#nav a[href="#practice"]',h:'Practice',p:'Guided listening. Play a voice, rate it on CAPE-V and GRBAS, then see where you sit among the expert clinicians. Voices start easy and get harder, and some come back later, unannounced, to check your consistency.'},
+  {t:'#nav a[href="#library"]',h:'Library',p:'All 296 voices of the database. Filter by difficulty and rate any voice you choose.'},
+  {t:'#nav a[href="#profile"]',h:'My profile',p:'How close you are to the experts, on which dimensions you rate too high or too low, and how consistent you are with yourself.'},
+  {t:'#nav a[href="#voice"]',h:'My voice',p:'Record your own vowel and speech, see their spectrogram, and rate your own voice. The recording never leaves your device.'},
+  {t:'#nav a[href="#measure"]',h:'Measure',p:'Voice measures with no equipment: MPT, CPPS and HNR, s/z ratio, pitch range, speaking F0 and DDK. Pick the ones you need at the top of the page.'},
+  {t:'#nav a[href="#guide"]',h:'Rating guide',p:'Definitions of every CAPE-V and GRBAS dimension. Open it whenever you are unsure what to listen for.'},
+  {t:'#who',h:'Your account',p:'Your number and section. Everything saves automatically. On a shared computer, sign out here when you finish.'}
+ ];
+ let i=0,list=[],box=null,hl=null,pop=null;
+ const key=k=>'vlab:'+k+':'+(SESSION&&SESSION.student_no);
+ function close(mark){if(mark)LS.set(key('tour'),mark);box&&box.remove();hl&&hl.remove();pop&&pop.remove();box=hl=pop=null;removeEventListener('resize',place);removeEventListener('keydown',keys)}
+ function modal(html){close();box=document.createElement('div');box.className='tour-block';box.innerHTML=`<div class="tour-modal" role="dialog" aria-modal="true" aria-labelledby="tourh">${html}</div>`;document.body.append(box);addEventListener('keydown',keys);const b=box.querySelector('button');b&&b.focus()}
+ function offer(){const nm=firstName(SESSION&&SESSION.name);
+  modal(`<div class="tour-logo" aria-hidden="true">👋</div><h2 id="tourh">Welcome${nm?', <span dir="auto">'+esc(nm)+'</span>':''}!</h2><p>This is the Voice Listening Lab of Dr. Soud Ebdah. Would you like a one-minute tour of what is here?</p><div class="tour-btns"><button class="pri" data-tour="go">Take the tour</button><button data-tour="later">Not now</button></div><p class="small"><a href="#" data-tour="never">Don't show this again</a></p>`)}
+ function begin(){list=STEPS.filter(s=>{const e=document.querySelector(s.t);return e&&e.getClientRects().length});i=0;close();
+  box=document.createElement('div');box.className='tour-block clear';hl=document.createElement('div');hl.className='tour-hl';pop=document.createElement('div');pop.className='tour-pop';pop.setAttribute('role','dialog');pop.setAttribute('aria-live','polite');
+  document.body.append(box,hl,pop);addEventListener('resize',place);addEventListener('keydown',keys);step()}
+ function step(){const s=list[i];if(!s){finish();return}const e=document.querySelector(s.t);if(!e){i++;step();return}
+  e.scrollIntoView({block:'nearest',inline:'center'});
+  pop.innerHTML=`<p class="tour-n">${i+1} of ${list.length}</p><h3>${s.h}</h3><p>${s.p}</p><div class="tour-btns">${i?'<button data-tour="back">Back</button>':''}<button class="pri" data-tour="next">${i===list.length-1?'Finish':'Next'}</button><a href="#" data-tour="skip">Skip tour</a></div>`;
+  place();pop.querySelector('[data-tour="next"]').focus()}
+ function place(){if(!hl||!list[i])return;const e=document.querySelector(list[i].t);if(!e)return;const r=e.getBoundingClientRect(),m=6;
+  Object.assign(hl.style,{left:r.left-m+'px',top:r.top-m+'px',width:r.width+2*m+'px',height:r.height+2*m+'px'});
+  const pw=Math.min(340,innerWidth-24),ph=pop.offsetHeight||200;let x=Math.min(Math.max(12,r.left+r.width/2-pw/2),innerWidth-pw-12),y=r.bottom+14;if(y+ph>innerHeight-12)y=Math.max(12,r.top-ph-14);
+  Object.assign(pop.style,{left:x+'px',top:y+'px',width:pw+'px'})}
+ function finish(){LS.set(key('tour'),'done');modal(`<div class="tour-logo" aria-hidden="true">✓</div><h2 id="tourh">You're ready</h2><p>Start with guided practice: the first voices are ones the experts agreed on closely. You can replay this tour any time from the link at the bottom of the page.</p><div class="tour-btns"><button class="pri" data-tour="practice">Start guided practice</button><button data-tour="close">Close</button></div>`)}
+ function keys(e){if(e.key==='Escape'){e.preventDefault();close(pop?'skipped':LS.get(key('tour'),null)||'later')}else if(pop&&e.key==='ArrowRight'){i++;step()}else if(pop&&e.key==='ArrowLeft'&&i){i--;step()}}
+ document.addEventListener('click',e=>{const b=e.target.closest('[data-tour]');if(!b)return;e.preventDefault();const a=b.dataset.tour;
+  if(a==='go'||a==='replay'){if(a==='replay'&&location.hash!=='#home'&&location.hash!==''){location.hash='home';setTimeout(begin,250)}else begin()}
+  else if(a==='later')close();else if(a==='never')close('never');else if(a==='skip')close('skipped');else if(a==='close')close();
+  else if(a==='practice'){close();cur=null;ACTIVE=null;location.hash='practice';route()}
+  else if(a==='next'){i++;step()}else if(a==='back'&&i){i--;step()}});
+ /* count visits (one per browser session) and offer the tour on the first three */
+ function maybe(){if(!SESSION||box)return;const sk='vlab:visited:'+SESSION.student_no;let n=LS.get(key('visits'),0);
+  if(!SS.get(sk,false)){SS.set(sk,true);n++;LS.set(key('visits'),n)}else return;
+  const st=LS.get(key('tour'),null);if(n<=3&&st!=='done'&&st!=='never')setTimeout(()=>{if(location.hash.replace('#','')==='home'||location.hash==='')offer()},400)}
+ return{maybe,begin,offer,firstName};
+})();
+function renderHome(){const m=summary();const fn=firstName(SESSION&&SESSION.name);$('hgreet').innerHTML=(m.n?'Welcome back':'Welcome to the lab')+(fn?', <span dir="auto" style="white-space:nowrap">'+esc(fn)+'</span>':'')+'.';$('hsub').textContent=m.n?'Pick up where you left off.':'Start with guided practice: the first voices are ones the experts agreed on closely.';renderAssign();$('hstats').innerHTML=statsHtml(m);Tour.maybe()}
 
 /* ================= picking samples ================= */
 function nextSample(){
