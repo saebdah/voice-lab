@@ -711,6 +711,49 @@ const Measure=(()=>{
   return out;
  }
 
+ /* ---------- CPPS (smoothed cepstral peak prominence), following Praat's PowerCepstrogram method:
+    resample to 10 kHz, pre-emphasis from 50 Hz, Gaussian windows (3 periods of 60 Hz) every 2 ms,
+    power cepstrum in dB, smoothed over 10 ms and 1 ms quefrency, peak searched for 60–330 Hz,
+    minus a straight trend line fitted from 1 ms quefrency upwards; averaged over frames ---------- */
+ function resample10k(d,sr){
+  const fs=10000;if(sr<=fs)return{x:d,fs:sr};
+  const fc=4800/sr,M=64,h=new Float32Array(2*M+1);let hs=0;
+  for(let i=-M;i<=M;i++){const w=.42+.5*Math.cos(Math.PI*i/M)+.08*Math.cos(2*Math.PI*i/M),v=i?Math.sin(2*Math.PI*fc*i)/(Math.PI*i):2*fc;h[i+M]=v*w;hs+=h[i+M]}
+  for(let i=0;i<h.length;i++)h[i]/=hs;
+  const n=Math.floor(d.length*fs/sr),x=new Float32Array(n),r=sr/fs;
+  for(let k=0;k<n;k++){const t=k*r,c=Math.floor(t),f=t-c;let a=0,b=0;for(let i=-M;i<=M;i++){const j=c+i;if(j<0||j>=d.length)continue;a+=d[j]*h[i+M];if(j+1<d.length)b+=d[j+1]*h[i+M]}x[k]=a+(b-a)*f}
+  return{x,fs};
+ }
+ function cpps(d,sr,o={}){
+  const{x:x0,fs}=resample10k(d,sr),x=new Float32Array(x0.length),al=Math.exp(-2*Math.PI*50/fs);
+  x[0]=x0[0];for(let i=1;i<x0.length;i++)x[i]=x0[i]-al*x0[i-1];
+  const W=Math.round(2*(3/60)*fs),N=1<<Math.ceil(Math.log2(W)),step=Math.round(.004*fs),half=N/2;
+  const g=new Float32Array(W);const e12=Math.exp(-12);for(let i=0;i<W;i++){const t=(i-(W-1)/2)/(W/2);g[i]=(Math.exp(-12*t*t)-e12)/(1-e12)}
+  const frames=[],re=new Float32Array(N),im=new Float32Array(N);
+  for(let o2=0;o2+W<=x.length;o2+=step){
+   re.fill(0);im.fill(0);for(let i=0;i<W;i++)re[i]=x[o2+i]*g[i];fft(re,im);
+   for(let k=0;k<N;k++){re[k]=Math.log(re[k]*re[k]+im[k]*im[k]+1e-30);im[k]=0}
+   fft(re,im);const c=new Float32Array(half);for(let q=0;q<half;q++)c[q]=re[q]*re[q]+im[q]*im[q];frames.push(c)}
+  if(frames.length<10)return null;
+  /* smooth: 10 ms across frames, 1 ms across quefrency, then to dB */
+  const nt=Math.max(1,Math.round(.01/.004)),nq=Math.max(1,Math.round(.001*fs)),F=frames.length,S=[];
+  for(let f=0;f<F;f++){const a=Math.max(0,f-Math.floor(nt/2)),b=Math.min(F-1,a+nt-1),acc=new Float32Array(half);for(let j=a;j<=b;j++){const c=frames[j];for(let q=0;q<half;q++)acc[q]+=c[q]}
+   const cs=new Float32Array(half+1);for(let q=0;q<half;q++)cs[q+1]=cs[q]+acc[q];const db=new Float32Array(half);
+   for(let q=0;q<half;q++){const l=Math.max(0,q-Math.floor(nq/2)),r=Math.min(half,l+nq);db[q]=10*Math.log10((cs[r]-cs[l])/(r-l)/(b-a+1)+1e-30)}S.push(db)}
+  const dq=1/fs,q0=Math.round(.001/dq),qlo=Math.floor(1/330/dq),qhi=Math.ceil(1/60/dq),out=[];
+  for(let fi=0;fi<S.length;fi++){const db=S[fi];
+   /* robust trend line (bisquare-weighted least squares), close to Praat's "Robust" fit */
+   let m=0,b0=0,wq=null;for(let it=0;it<4;it++){let n=0,sx=0,sy=0,sxx=0,sxy=0;for(let q=q0;q<half;q++){const w=wq?wq[q]:1;if(!w)continue;const t=q*dq;n+=w;sx+=w*t;sy+=w*db[q];sxx+=w*t*t;sxy+=w*t*db[q]}
+    m=(n*sxy-sx*sy)/(n*sxx-sx*sx);b0=(sy-m*sx)/n;const res=[];for(let q=q0;q<half;q++)res.push(Math.abs(db[q]-(m*q*dq+b0)));const mad=pct(res,.5)||1e-6,c=4.685*mad/.6745;
+    wq=new Float32Array(half);for(let q=q0;q<half;q++){const u=(db[q]-(m*q*dq+b0))/c;wq[q]=Math.abs(u)<1?(1-u*u)**2:0}}
+   let bq=qlo;for(let q=qlo;q<=qhi;q++)if(db[q]>db[bq])bq=q;
+   let pq=bq,pv=db[bq];if(bq>qlo&&bq<qhi){const y1=db[bq-1],y2=db[bq],y3=db[bq+1],den=y1-2*y2+y3;if(den<0){const dd=.5*(y1-y3)/den;pq=bq+dd;pv=y2-.25*(y1-y3)*dd}}
+   out.push(pv-(m*pq*dq+b0))}
+  return{cpps:avg(out),frames:out.length};
+ }
+ /* harmonics-to-noise ratio from the normalised autocorrelation of voiced frames */
+ function hnrOf(F,track){const v=[];F.vs.forEach((r,i)=>{if((track?track[i]:F.f0[i])>0&&F.act[i]){const rr=Math.min(.9999,Math.max(1e-4,r));v.push(10*Math.log10(rr/(1-rr)))}});return v.length?avg(v):null}
+
  /* ---------- DDK protocols ----------
     count5: 7-second recording, first and last second ignored, syllables in the middle 5 s ÷ 5
     time20: time taken for 20 syllables (10 × “puh-tuh-kuh” = 30 syllables), rate = syllables ÷ time */
@@ -743,7 +786,16 @@ const Measure=(()=>{
    const md=pct(v0,.5);tr=cleanTrack(tr.map(x=>x&&x>md/1.9&&x<md*1.9?x:0),5);const v=tr.filter(x=>x);
    const med=pct(v,.5),st=v.map(x=>12*Math.log2(x/med)),mu=avg(st),sd=Math.sqrt(avg(st.map(x=>(x-mu)**2)));
    const actN=F.act.filter(Boolean).length;
-   return{F,track:tr,f0:avg(v),med,sdST:sd,lo:pct(v,.05),hi:pct(v,.95),voiced:v.length*HOP,vpct:actN?100*v.length/actN:null}},
+   /* CPPS of the connected speech, from the first to the last sound */
+   const ai=F.act.indexOf(true),bi=F.act.lastIndexOf(true),cs=ai>=0&&bi-ai>100?cpps(d.subarray(Math.floor(ai*HOP*sr),Math.min(d.length,Math.ceil((bi*HOP+.04)*sr))),sr):null;
+   return{F,track:tr,f0:avg(v),med,sdST:sd,lo:pct(v,.05),hi:pct(v,.95),voiced:v.length*HOP,vpct:actN?100*v.length/actN:null,cppsS:cs&&cs.cpps}},
+  /* voice quality on a comfortable sustained vowel: steady middle part (up to 3 s) of the longest voiced stretch */
+  vq(d,sr){const v=AN.vowel(d,sr),F=v.F;if(!v.val||v.val<1.2)return{F,track:v.track,seg:v.seg,val:v.val,cpps:null,short:true};
+   const s0=v.seg.s,e0=v.seg.e,mg=Math.max(25,Math.round((e0-s0)*.1));let a=s0+mg,b=e0-mg;if((b-a)*HOP>3){const m=(a+b)/2;a=Math.round(m-150);b=Math.round(m+150)}
+   const c=cpps(d.subarray(Math.floor(a*HOP*sr),Math.min(d.length,Math.ceil((b*HOP+.04)*sr))),sr);
+   const hv=[];for(let i=a;i<=b;i++)if(v.track[i]>0){const rr=Math.min(.9999,Math.max(1e-4,F.vs[i]));hv.push(10*Math.log10(rr/(1-rr)))}
+   const tv=v.track.slice(a,b+1).filter(x=>x),med=pct(tv,.5),stv=tv.map(x=>12*Math.log2(x/med)),mu=avg(stv);
+   return{F,track:v.track,seg:{s:a,e:b},val:(b-a+1)*HOP,cpps:c&&c.cpps,hnr:hv.length?avg(hv):null,f0:avg(tv),sdST:Math.sqrt(avg(stv.map(x=>(x-mu)**2)))}},
   ddk(d,sr,sub){
    /* syllable nuclei = peaks of the energy envelope in dB that stand out from the dips on both sides.
       Working in dB with a prominence test (not a fixed loudness threshold) keeps soft syllables,
@@ -774,18 +826,21 @@ const Measure=(()=>{
    steps:['Take a deep breath and sustain “sss” as long as you can at a steady, comfortable level. Press <b>Stop</b> when you run out.','Then do the same with “zzz”, keeping it voiced the whole time.','Do <b>3 trials of each</b>. The ratio uses your longest /s/ divided by your longest /z/.'],timed:false},
   glide:{title:'Pitch range',max:20,sub:[['g','Pitch glide']],why:'The distance between the lowest and highest pitch you can produce, in semitones.',
    steps:['On “ah”, start at your lowest comfortable note and slide smoothly up to your highest note (falsetto counts), then slide back down.','Keep the loudness moderate. Do not strain.','Do <b>2–3 glides</b>. The widest range counts.'],timed:false},
-  speech:{title:'Speaking fundamental frequency',max:60,sub:[['sp','Connected speech']],why:'Your habitual speaking pitch and how much it varies in connected speech.',
+  vq:{title:'Voice quality: CPPS and HNR',max:10,sub:[['v','Comfortable “ah”']],why:'Acoustic measures of how clear (periodic) the voice is. CPPS, the smoothed cepstral peak prominence, is the acoustic measure most closely linked to overall dysphonia severity. HNR compares the harmonic part of the voice with the noise.',
+   steps:['Take a comfortable breath and say “ah” /a/ at your normal pitch and loudness, as steadily as you can, for about <b>5 seconds</b>, then press <b>Stop</b> (it stops by itself at 10 s).','This is not the MPT task: do not push for length. Only the steady middle part (up to 3 s, shaded green) is analysed.','Do <b>3 trials</b>. Your result is the average of the trials you keep.'],timed:false},
+  speech:{title:'Speaking fundamental frequency and CPPS',max:60,sub:[['sp','Connected speech']],why:'Your habitual speaking pitch, how much it varies, and the CPPS of your connected speech.',
    steps:['Read the six CAPE-V sentences from your course materials, or count from 1 to 20, in your normal speaking voice.','Speak at your usual pitch and loudness, as if talking to a classmate.','One good recording is enough. Record again if you stumble.'],timed:false},
   ddk:{title:'Diadochokinetic rate (DDK)',max:7,sub:DDK.map(([k,n])=>[k,n]),why:'How quickly and evenly you can repeat syllables: alternating motion rates (AMR) for single syllables, the sequential motion rate (SMR) for “puh-tuh-kuh”, and the laryngeal DDK for “ee-ee-ee”, which tests how fast the vocal folds can stop and start voicing.',
    steps:()=>DDKMODE==='time20'?['Take a breath. Press <b>Record</b>, then repeat the syllable as fast and as clearly as you can.','Keep going: the counter shows how many syllables have been heard, and the recording <b>stops by itself</b> after the <b>20th syllable</b> (for “puh-tuh-kuh”, after <b>10 sequences</b>). The time from your first syllable to the end of the 20th is measured.','For the laryngeal DDK, say “ee-ee-ee” with a clear glottal stop before each “ee” (/ʔi ʔi ʔi/), not one long sliding vowel.','Do each task at least once. You can repeat a trial and keep the best one.']
     :['Take a breath. Press <b>Record</b> and start straight away: repeat the syllable as fast and as clearly as you can.','Keep going until the recording stops by itself after <b>7 seconds</b>. The first and last second are ignored; syllables are counted in the middle 5 seconds.','For the laryngeal DDK, say “ee-ee-ee” with a clear glottal stop before each “ee” (/ʔi ʔi ʔi/), not one long sliding vowel.','Do each task at least once. You can repeat a trial and keep the best one.'],timed:true}
  };
- const ORDER=['mpt','sz','glide','speech','ddk'];
+ const ORDER=['mpt','vq','sz','glide','speech','ddk'];
  const NORM={
   mpt:{F:'Typical adult women: about 15–25 s.',M:'Typical adult men: about 20–35 s.',all:'Values under about 10 s are generally considered reduced.'},
   sz:{all:'Typical speakers: close to 1.0. A ratio of 1.4 or more may point to a laryngeal problem such as a vocal fold lesion (Eckel & Boone, 1981).'},
   glide:{all:'Healthy young adults often cover about 2–3 octaves (24–36 semitones). Untrained voices are often at the lower end.'},
-  speech:{F:'Typical adult women: about 165–255 Hz.',M:'Typical adult men: about 85–155 Hz.',all:'Variability of about 2–4 semitones is common in normal reading; much lower can sound monotone.'},
+  vq:{all:'CPPS (Praat method) on sustained /a/: a cut-off of about 14.5 dB best separated speakers with voice disorders from healthy speakers (Murton et al., 2020); lower values mean a less clear voice. HNR: a healthy sustained vowel is typically around 20 dB or higher.'},
+  speech:{F:'Typical adult women: about 165–255 Hz.',M:'Typical adult men: about 85–155 Hz.',all:'Variability of about 2–4 semitones is common in normal reading; much lower can sound monotone. CPPS in connected speech: about 9.3 dB was the cut-off for the Rainbow Passage (Murton et al., 2020); values for other texts differ a little.'},
   ddk:{all:'Healthy adults usually produce about 5–7 syllables per second on AMRs. SMRs are usually a little slower, and the laryngeal DDK is often slower again. Even rhythm (low variability) matters as much as speed.'}
  };
 
@@ -825,8 +880,11 @@ const Measure=(()=>{
   const b=$('mr-'+id);b.textContent='● Record trial';b.classList.remove('on');$('ml-'+id).style.width='0';
   const n=chunks.reduce((a,c)=>a+c.length,0),d=new Float32Array(n);let o=0;for(const c of chunks){d.set(c,o);o+=c.length}
   if(n<sr*.6){say('That was too short. Press Record, do the task, then press Stop.');return}
-  const kind=task==='mpt'?'vowel':task==='sz'?sub:task==='glide'?'glide':task==='speech'?'speech':'ddk';
-  const res=AN[kind](d,sr,sub);
+  const kind=task==='mpt'?'vowel':task==='vq'?'vq':task==='sz'?sub:task==='glide'?'glide':task==='speech'?'speech':'ddk';
+  if(task==='vq'||task==='speech'){say('Analysing…');setTimeout(()=>finish(task,sub,id,d,sr,AN[kind](d,sr,sub)),30);return}
+  finish(task,sub,id,d,sr,AN[kind](d,sr,sub));
+ }
+ function finish(task,sub,id,d,sr,res){if($('mmsg').textContent==='Analysing…')say('');
   const L=(st[task][sub]=st[task][sub]||[]);
   if(L.length>=6){const x=L.shift();URL.revokeObjectURL(x.url)}
   const tr={d,sr,res,url:URL.createObjectURL(encodeWav(d,sr)),on:true};L.push(tr);st[task].view=tr;
@@ -837,8 +895,8 @@ const Measure=(()=>{
  const say=(t,ok)=>{const e=$('mmsg');e.textContent=t||'';e.classList.toggle('okmsg',!!ok)};
 
  /* ---------- results ---------- */
- const trialVal=(task,res)=>task==='glide'?res.st:task==='speech'?res.f0:task==='ddk'?res.rate:res.val;
- const fmtVal=(task,v)=>v==null?'–':task==='glide'?r1(v)+' ST':task==='speech'?Math.round(v)+' Hz':task==='ddk'?r1(v).toFixed(1)+' /s':fmtS(v);
+ const trialVal=(task,res)=>task==='glide'?res.st:task==='speech'?res.f0:task==='ddk'?res.rate:task==='vq'?res.cpps:res.val;
+ const fmtVal=(task,v)=>v==null?'–':task==='glide'?r1(v)+' ST':task==='speech'?Math.round(v)+' Hz':task==='ddk'?r1(v).toFixed(1)+' /s':task==='vq'?r1(v).toFixed(1)+' dB':fmtS(v);
  function quality(x,task){
   if(task==='ddk'){const r=x.res;if(r.short)return'Keep going until the recording stops by itself: the 5-second count needs the full 7 seconds.';
    if(r.few)return`Only ${r.base.on.length} syllables were found. Keep going until you have said at least ${r.target===30?'10 “puh-tuh-kuh” (30 syllables)':'20 syllables'}, then press Stop.`;if(r.peak>.98)return'This trial clipped (too loud). Move a little further from the microphone.';if(r.peak<.02)return'This trial is very quiet. Move closer to the microphone.';if(r.rate==null)return'Too few syllables were found in the middle 5 seconds. Record again.';return''}
@@ -846,16 +904,19 @@ const Measure=(()=>{
   if(F.peak>.98)return'This trial clipped (too loud). Move a little further from the microphone.';
   if(F.peak<.02)return'This trial is very quiet. Move closer to the microphone.';
   if(F.snr<20)return'There is a lot of background noise. Find a quieter room for a more accurate result.';
+  if(task==='vq'&&x.res.short)return'No steady vowel of at least 1.5 seconds was found. Hold “ah” steadily for about 5 seconds.';
   if(trialVal(task,x.res)==null||trialVal(task,x.res)===0)return task==='speech'||task==='glide'?'No clear voicing was found in this trial.':'Nothing usable was detected. Record again.';
   return'';
  }
- function best(task,sub){const L=(st[task][sub]||[]).filter(x=>x.on);let b=null;for(const x of L){const v=trialVal(task,x.res);if(v!=null&&(b==null||v>trialVal(task,b.res)))b=x}return b}
+ function best(task,sub){if(task==='vq')return null;const L=(st[task][sub]||[]).filter(x=>x.on);let b=null;for(const x of L){const v=trialVal(task,x.res);if(v!=null&&(b==null||v>trialVal(task,b.res)))b=x}return b}
  function summary(task){
   const B=s=>best(task,s);
   if(task==='mpt'){const b=B('a');if(!b)return null;const L=(st.mpt.a||[]).filter(x=>x.on).map(x=>r2(x.res.val));return{best:r2(b.res.val),trials:L,f0:r2(b.res.f0)}}
   if(task==='sz'){const s=B('s'),z=B('z');if(!s||!z)return s||z?{partial:true,smax:s&&r2(s.res.val),zmax:z&&r2(z.res.val)}:null;return{smax:r2(s.res.val),zmax:r2(z.res.val),ratio:z.res.val?r2(s.res.val/z.res.val):null,s:(st.sz.s||[]).filter(x=>x.on).map(x=>r2(x.res.val)),z:(st.sz.z||[]).filter(x=>x.on).map(x=>r2(x.res.val))}}
   if(task==='glide'){const b=B('g');if(!b||!b.res.st)return null;return{lo:r1(b.res.lo),hi:r1(b.res.hi),st:r1(b.res.st)}}
-  if(task==='speech'){const b=B('sp');if(!b||!b.res.f0)return null;const r=b.res;return{f0:r1(r.f0),med:r1(r.med),sdST:r2(r.sdST),lo:r1(r.lo),hi:r1(r.hi),vpct:r1(r.vpct)}}
+  if(task==='speech'){const b=B('sp');if(!b||!b.res.f0)return null;const r=b.res;return{f0:r1(r.f0),med:r1(r.med),sdST:r2(r.sdST),lo:r1(r.lo),hi:r1(r.hi),vpct:r1(r.vpct),cppsS:r2(r.cppsS)}}
+  if(task==='vq'){const L=(st.vq.v||[]).filter(x=>x.on&&x.res.cpps!=null);if(!L.length)return null;const m=k=>{const a=L.map(x=>x.res[k]).filter(y=>y!=null);return a.length?avg(a):null};
+   return{cpps:r2(m('cpps')),hnr:r2(m('hnr')),f0:r1(m('f0')),n:L.length,trials:L.map(x=>r2(x.res.cpps))}}
   if(task==='ddk'){const o={mode:DDKMODE};let any=false;for(const[k]of DDK){const b=B(k);if(b&&b.res.rate){o[k]=r2(b.res.rate);o[k+'_cv']=r1(b.res.cv);if(b.res.time)o[k+'_t']=r2(b.res.time);any=true}}return any?o:null}
  }
  function resultHtml(task){
@@ -865,7 +926,8 @@ const Measure=(()=>{
   if(task==='mpt'){big=fmtS(s.best);extra=`Longest of ${s.trials.length} trial${s.trials.length>1?'s':''}${s.f0?` · pitch ${Math.round(s.f0)} Hz`:''}`}
   if(task==='sz'){if(s.partial){big='–';extra=s.smax==null?'Now record /s/.':'Now record /z/.'}else{big=s.ratio==null?'–':s.ratio.toFixed(2);extra=`Longest /s/ ${fmtS(s.smax)} ÷ longest /z/ ${fmtS(s.zmax)}`+(s.ratio>=1.4?' · <b>at or above 1.4</b>':'')}}
   if(task==='glide'){big=r1(s.st)+' semitones';extra=`${Math.round(s.lo)} Hz (${note(s.lo)}) to ${Math.round(s.hi)} Hz (${note(s.hi)}) · about ${r1(s.st/12)} octaves`}
-  if(task==='speech'){big=Math.round(s.f0)+' Hz';extra=`${note(s.f0)} · variability ${s.sdST.toFixed(1)} semitones · 90% of your pitch between ${Math.round(s.lo)} and ${Math.round(s.hi)} Hz`}
+  if(task==='speech'){big=Math.round(s.f0)+' Hz';extra=`${note(s.f0)} · variability ${s.sdST.toFixed(1)} semitones · 90% of your pitch between ${Math.round(s.lo)} and ${Math.round(s.hi)} Hz${s.cppsS!=null?`<br><b>CPPS (speech): ${s.cppsS.toFixed(1)} dB</b>`:''}`}
+  if(task==='vq'){big=s.cpps.toFixed(1)+' dB <span style="font-size:15px;font-weight:600">CPPS</span>';extra=`<b>HNR ${s.hnr!=null?s.hnr.toFixed(1)+' dB':'–'}</b> · average of ${s.n} trial${s.n>1?'s':''}${s.f0?` · pitch ${Math.round(s.f0)} Hz`:''}`}
   if(task==='ddk'){big='';const tm=DDKMODE==='time20';extra=`<p class="small mut" style="margin:0 0 6px">${tm?'Time for 20 syllables (for “puh-tuh-kuh”: 10 sequences)':'Syllables in the middle 5 s of a 7-s recording'}</p><table class="mddk"><thead><tr><th>Task</th>${tm?'<th>Time</th>':''}<th>Rate</th><th>Rhythm variability</th></tr></thead><tbody>`+DDK.map(([k,n,t])=>`<tr><td>${n} <span class="mut small">${t}</span></td>${tm?`<td style="white-space:nowrap">${s[k+'_t']!=null?s[k+'_t'].toFixed(2)+' s':'–'}</td>`:''}<td style="white-space:nowrap"><b>${s[k]!=null?r1(s[k]).toFixed(1)+' syll/s':'–'}</b></td><td>${s[k+'_cv']!=null?s[k+'_cv']+'%':'–'}</td></tr>`).join('')+'</tbody></table>'}
   return(big?`<div class="mbig">${big}</div>`:'')+`<div class="small">${extra}</div>`+ref;
  }
@@ -936,7 +998,7 @@ const Measure=(()=>{
   $('msaved-'+task).innerHTML=L.length?'Saved: '+L.map(m=>`<span>${esc(new Date(m.created_at).toLocaleString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}))} · ${esc(savedLine(task,m.m))}</span>`).join(''):'';
  }
  function savedLine(task,m){if(!m)return'';
-  if(task==='mpt')return fmtS(m.best);if(task==='sz')return'ratio '+(m.ratio??'–');if(task==='glide')return r1(m.st)+' ST';if(task==='speech')return Math.round(m.f0)+' Hz';
+  if(task==='mpt')return fmtS(m.best);if(task==='vq')return'CPPS '+(m.cpps??'–')+' dB, HNR '+(m.hnr??'–')+' dB';if(task==='sz')return'ratio '+(m.ratio??'–');if(task==='glide')return r1(m.st)+' ST';if(task==='speech')return Math.round(m.f0)+' Hz';
   if(task==='ddk')return DDK.filter(([k])=>m[k]!=null).map(([k])=>({pa:'puh',ta:'tuh',ka:'kuh',ptk:'puh-tuh-kuh',la:'ee'})[k]+' '+r1(m[k]).toFixed(1)+'/s').join(', ');return''}
  async function save(task){
   const s=summary(task);if(!s||s.partial)return;const p={...s,norm:norm||null};
@@ -978,14 +1040,14 @@ const Measure=(()=>{
   const dm=e.target.closest('[data-ddkmode]');if(dm){setDdkMode(dm.dataset.ddkmode);return}
   const n=e.target.closest('#mnorm button');if(n){norm=n.dataset.n===norm?'':n.dataset.n;LS.set('vlab:normsex',norm);document.querySelectorAll('#mnorm button').forEach(b=>b.classList.toggle('on',b.dataset.n===norm));for(const k of ORDER)$('mres-'+k).innerHTML=resultHtml(k)}
  });
- return{enter,stopIfRecording:()=>{if(rec)stop()},AN,frames,summary,_st:st,DDK,ORDER,savedLine};
+ return{enter,stopIfRecording:()=>{if(rec)stop()},AN,frames,summary,_st:st,DDK,ORDER,savedLine,cpps,hnrOf};
 })();
 
 window.VLabMeasure=Measure; /* exposed for automated tests */
 /* ---------- instructor view: measures tab ---------- */
 const MeasureAdmin=(()=>{
  const f1=x=>x==null?null:Math.round(x*10)/10;
- const cols=[['mpt','MPT (s)',m=>f1(m.best)],['sz','s/z ratio',m=>m.ratio],['glide','Pitch range (ST)',m=>f1(m.st)],['glide','Glide low–high (Hz)',m=>m.lo!=null?Math.round(m.lo)+'–'+Math.round(m.hi):null],['speech','Speaking F0 (Hz)',m=>m.f0!=null?Math.round(m.f0):null],['speech','F0 variability (ST)',m=>f1(m.sdST)],['ddk','AMR puh (/s)',m=>f1(m.pa)],['ddk','AMR tuh (/s)',m=>f1(m.ta)],['ddk','AMR kuh (/s)',m=>f1(m.ka)],['ddk','SMR puh-tuh-kuh (/s)',m=>f1(m.ptk)],['ddk','Laryngeal ee (/s)',m=>f1(m.la)],['ddk','DDK method',m=>m.mode==='time20'?'Time 20 syllables':m.mode?'Count in 5 s':null]];
+ const cols=[['mpt','MPT (s)',m=>f1(m.best)],['vq','CPPS vowel (dB)',m=>f1(m.cpps)],['vq','HNR (dB)',m=>f1(m.hnr)],['sz','s/z ratio',m=>m.ratio],['glide','Pitch range (ST)',m=>f1(m.st)],['glide','Glide low–high (Hz)',m=>m.lo!=null?Math.round(m.lo)+'–'+Math.round(m.hi):null],['speech','Speaking F0 (Hz)',m=>m.f0!=null?Math.round(m.f0):null],['speech','F0 variability (ST)',m=>f1(m.sdST)],['speech','CPPS speech (dB)',m=>f1(m.cppsS)],['ddk','AMR puh (/s)',m=>f1(m.pa)],['ddk','AMR tuh (/s)',m=>f1(m.ta)],['ddk','AMR kuh (/s)',m=>f1(m.ka)],['ddk','SMR puh-tuh-kuh (/s)',m=>f1(m.ptk)],['ddk','Laryngeal ee (/s)',m=>f1(m.la)],['ddk','DDK method',m=>m.mode==='time20'?'Time 20 syllables':m.mode?'Count in 5 s':null]];
  let rows=[],sec='section';
  function build(D,secName){
   sec=secName||'section';const M=D.measures||[];

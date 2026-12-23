@@ -9,7 +9,7 @@ create table if not exists public.measures (
   id          bigint generated always as identity primary key,
   section_id  uuid not null,
   student_no  text not null,
-  task        text not null check (task in ('mpt','sz','glide','speech','ddk')),
+  task        text not null check (task in ('mpt','vq','sz','glide','speech','ddk')),
   m           jsonb not null,
   created_at  timestamptz not null default now(),
   foreign key (section_id, student_no) references public.students on delete cascade

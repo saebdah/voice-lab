@@ -359,7 +359,7 @@ tr.mmed td{background:var(--soft)}
 @media(max-width:860px){.mbody{grid-template-columns:minmax(0,1fr)}.mbig{font-size:28px}}
 </style>
 <section id="v-measure" class="view hide"><div class="wrap">
- <div class="mtop"><div><h2>Measure your voice</h2><p class="mut vintro" style="margin:0">Five quick tasks that need no equipment: maximum phonation time, s/z ratio, pitch range, speaking pitch and diadochokinetic rate. Record each trial, check what was measured on the spectrogram, then save your result.</p></div>
+ <div class="mtop"><div><h2>Measure your voice</h2><p class="mut vintro" style="margin:0">Six tasks that need no equipment: maximum phonation time, voice quality (CPPS and HNR), s/z ratio, pitch range, speaking pitch and diadochokinetic rate. Record each trial, check what was measured on the spectrogram, then save your result.</p></div>
   <div id="mnorm" role="group" aria-label="Reference values"><span>Show reference values for</span><button type="button" data-n="F">Female</button><button type="button" data-n="M">Male</button></div></div>
  <div class="vpriv"><span><b>Your recordings stay on this device.</b> They are never uploaded. When you press Save, only the numbers are sent to your instructor. Use a quiet room, keep the microphone about 20&nbsp;cm from your mouth, and use the same set-up each time so your results are comparable.</span></div>
  <div id="mmsg" role="status"></div>
@@ -367,6 +367,7 @@ tr.mmed td{background:var(--soft)}
  <details class="shd"><summary>How these are measured, and their limits</summary><ul class="sh">
   <li><b>Durations</b> (MPT, /s/, /z/) are the longest continuous stretch of the sound, allowing breaks shorter than 0.1&nbsp;s. Voicing is found every 10&nbsp;ms by autocorrelation; /s/ is found as loud, voiceless, high-frequency noise. The green band on the spectrogram shows exactly what was timed.</li>
   <li><b>Pitch</b> is the fundamental frequency (F0) of each voiced 10&nbsp;ms frame. Pitch range uses the 1st to 99th percentile of the glide, so a single stray frame does not count. Speaking F0 is the mean of all voiced frames.</li>
+  <li><b>CPPS</b> follows Praat's method (power cepstrogram from 60 Hz, 2 ms steps resampled to 10 kHz, smoothing over 10 ms and 1 ms quefrency, peak searched between 60 and 330 Hz, robust straight trend line). Checked against Praat on 275 sustained vowels from the PVQD: correlation 0.99, average difference 0.2 dB, and 96% of voices within 1 dB. <b>HNR</b> comes from the normalised autocorrelation of each voiced frame; it agrees with Praat less closely (correlation 0.96, 88% of voices within 2 dB), so treat it as a guide.</li>
   <li><b>DDK rate</b> can be measured two ways. <i>Count in 5 s</i>: a 7-second recording where the first and last second are ignored (shaded on the spectrogram) and the syllables (green lines) in the middle 5 seconds are counted and divided by 5. <i>Time 20 syllables</i>: the time from the first syllable to the end of the 20th (10 sequences, 30 syllables, for “puh-tuh-kuh”), and the rate is syllables divided by that time. Rhythm variability is the coefficient of variation of the intervals between syllables.</li>
   <li>Phone and laptop microphones, background noise and distance from the microphone all affect these numbers. They are for learning and for comparing your own recordings over time, not for diagnosis. Reference values are approximate and differ between studies: follow the norms given in your course.</li>
  </ul></details>
@@ -571,7 +572,7 @@ footer{border-top:1px solid var(--line);padding:22px 0;margin-top:30px;font-size
 </style>
 <footer><div class="wrap"><p style="margin:0 0 8px;color:var(--ink)"><b>Voice Listening Lab</b> was designed and developed by <b>Dr. Soud Ebdah, SLP</b>, Jordan University of Science and Technology, for teaching auditory-perceptual voice evaluation. © 2026 Soud Ebdah. Contact: <a href="mailto:saebdah@just.edu.jo">saebdah@just.edu.jo</a> · <a href="https://saebdah.github.io/">More about Dr. Ebdah ↗</a></p>Recordings and expert ratings: Walden PR, <i>Perceptual Voice Qualities Database (PVQD)</i>, 2020–2022, created with funding from The Voice Foundation. Recordings converted to 96 kbps mono MP3 for streaming; levels are unchanged. Adequate agreement on CAPE-V is taken as within 10 points of the expert mean (Nagle, 2016). For training only, not for clinical decisions.</div></footer>
 
-<script src="config.js?v=202612230230"></script>
-<script src="app.js?v=202612230230"></script>
+<script src="config.js?v=202612230333"></script>
+<script src="app.js?v=202612230333"></script>
 </body>
 </html>
