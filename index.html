@@ -541,13 +541,14 @@ tr.mmed td{background:var(--soft)}
 <section id="v-production" class="view hide"></section>
 
 <section id="v-instructor" class="view hide"><div class="wrap">
- <div class="rhead"><h2 style="margin-right:auto">Instructor dashboard</h2><a href="#production" class="small">Voice production lab (hidden from students)</a><span id="iwho" class="small mut"></span><button id="iout" class="hide">Sign out</button></div>
+ <div class="rhead"><h2 style="margin-right:auto">Instructor dashboard</h2><span id="iwho" class="small mut"></span><button id="iout" class="hide">Sign out</button></div>
  <div id="inocfg" class="ipanel hide"><p>The instructor tools need the database connection. Fill in <code>config.js</code> as described in the setup guide.</p><p class="small"><a href="#login">Back to sign in</a></p></div>
  <div id="ilock" class="ipanel hide"><form id="iform" style="display:grid;gap:12px;max-width:420px"><div><label for="iemail">E-mail</label><input id="iemail" type="email" autocomplete="username"></div><div><label for="ipass">Password</label><input id="ipass" type="password" autocomplete="current-password"></div><div id="ierr" class="imsg err"></div><button class="dark" type="submit">Sign in</button></form><p class="small"><a href="#login">Back to student sign in</a></p></div>
  <div id="ibody" class="hide">
   <div class="ibar">
    <div><label for="isec">Section</label><select id="isec"></select></div>
    <button id="inewsec">New section</button><button id="irefresh">Refresh</button>
+   <button class="dark" data-go="production">Voice production lab (hidden)</button>
   </div>
   <div id="inewform" class="ipanel hide"><h3>New section</h3><div class="irow"><div><label for="nsname">Name</label><input id="nsname" placeholder="Voice Disorders · Section 2 · FS26"></div><div><label for="nscode">Code students will type (not case-sensitive)</label><input id="nscode" placeholder="FS26-2"></div></div><button class="dark" id="nssave">Create section</button> <button id="nscancel">Cancel</button><div id="nsmsg" class="imsg"></div></div>
   <div class="tabs" role="tablist"><button data-t="prog" class="on">Progress</button><button data-t="meas">Voice measures</button><button data-t="asg">Assignments</button><button data-t="ros">Students &amp; PINs</button><button data-t="set">Section settings</button></div>
@@ -614,6 +615,6 @@ footer{border-top:1px solid var(--line);padding:22px 0;margin-top:30px;font-size
 <footer><div class="wrap"><p id="tourl" class="hide" style="margin:0 0 8px"><a href="#" data-tour="replay">▶ Take the tour of the lab</a></p><p style="margin:0 0 8px;color:var(--ink)"><b>Voice Listening Lab</b> was designed and developed by <b>Dr. Soud Ebdah, SLP</b>, Jordan University of Science and Technology, for teaching auditory-perceptual voice evaluation. © 2026 Soud Ebdah. Contact: <a href="mailto:saebdah@just.edu.jo">saebdah@just.edu.jo</a> · <a href="https://saebdah.github.io/">More about Dr. Ebdah ↗</a></p>Recordings and expert ratings: Walden PR, <i>Perceptual Voice Qualities Database (PVQD)</i>, 2020–2022, created with funding from The Voice Foundation. Recordings converted to 96 kbps mono MP3 for streaming; levels are unchanged. Adequate agreement on CAPE-V is taken as within 10 points of the expert mean (Nagle, 2016). For training only, not for clinical decisions.</div></footer>
 
 <script src="config.js?v=202612231446"></script>
-<script src="app.js?v=202612240300"></script>
+<script src="app.js?v=202612240315"></script>
 </body>
 </html>
