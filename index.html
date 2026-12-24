@@ -378,6 +378,11 @@ input[type=range]{padding:0;border:0;min-height:36px;accent-color:var(--you);bac
 .tour-pop{position:fixed;z-index:1001;background:var(--bg);color:var(--ink);border-radius:16px;padding:14px 16px;box-shadow:0 14px 40px rgba(0,0,0,.35);transition:left .25s,top .25s}
 .tour-pop h3{margin:0 0 6px}.tour-pop p{margin:0 0 12px;font-size:15px}.tour-pop .tour-n{font-size:12px;font-weight:600;color:var(--mut);margin:0 0 2px;text-transform:uppercase;letter-spacing:.05em}
 @media(prefers-reduced-motion:reduce){.tour-hl,.tour-pop{transition:none}}
+.linkb{background:none;border:0;padding:0;min-height:0;color:var(--ink);text-decoration:underline;text-underline-offset:3px;font:inherit;cursor:pointer;text-align:start}
+.stumodal{background:var(--bg);color:var(--ink);border-radius:18px;padding:20px 22px;width:min(1200px,100%);max-height:calc(100vh - 32px);overflow:auto;box-shadow:0 20px 60px rgba(0,0,0,.35);align-self:start}
+.stuhead{display:flex;gap:12px;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;margin-bottom:12px}.stuhead h2{margin:0}.stubtns{display:flex;gap:8px}
+.sdgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px;margin:6px 0 12px}.sd1{background:var(--soft);border-radius:12px;padding:10px 12px;font-size:13.5px}.sd1 b{display:block;font-size:14px}.sd1 span{display:block;color:var(--mut)}
+.sdtab td{white-space:nowrap;font-variant-numeric:tabular-nums}.sdtab td span{display:block;font-size:11.5px;color:var(--mut)}.sdtab td.okc b{color:var(--ok)}.sdtab td.offc b{color:var(--you)}
 #mmsg{min-height:22px;color:var(--you);font-size:15px;margin:8px 0}#mmsg.okmsg{color:var(--ok)}
 tr.mmed td{background:var(--soft)}
 .mstrips{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px;margin-bottom:18px}
@@ -554,7 +559,8 @@ tr.mmed td{background:var(--soft)}
   <div class="tabs" role="tablist"><button data-t="prog" class="on">Progress</button><button data-t="meas">Voice measures</button><button data-t="asg">Assignments</button><button data-t="ros">Students &amp; PINs</button><button data-t="set">Section settings</button></div>
 
   <div id="t-prog" class="tpanel">
-   <div class="ibar" style="margin-top:14px"><div><label for="pasg">Show progress for</label><select id="pasg"></select></div><button class="dark" id="pcsv">Download for Excel</button></div>
+   <div class="ibar" style="margin-top:14px"><div><label for="pasg">Show progress for</label><select id="pasg"></select></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="dark" id="pcsv">Download summary</button><button class="dark" id="pcsvall">Download every rating</button></div></div>
+   <p class="small mut" style="margin:6px 0 0">Click a student's number or name to see every sample they rated, with their ratings next to the experts'.</p>
    <div class="sumrow" id="psum"></div>
    <div class="scroll"><table class="ctab stack" id="ptab"></table></div>
    <h3 style="margin-top:24px">Voices this section misjudged most</h3>
@@ -614,7 +620,7 @@ footer{border-top:1px solid var(--line);padding:22px 0;margin-top:30px;font-size
 </style>
 <footer><div class="wrap"><p id="tourl" class="hide" style="margin:0 0 8px"><a href="#" data-tour="replay">▶ Take the tour of the lab</a></p><p style="margin:0 0 8px;color:var(--ink)"><b>Voice Listening Lab</b> was designed and developed by <b>Dr. Soud Ebdah, SLP</b>, Jordan University of Science and Technology, for teaching auditory-perceptual voice evaluation. © 2026 Soud Ebdah. Contact: <a href="mailto:saebdah@just.edu.jo">saebdah@just.edu.jo</a> · <a href="https://saebdah.github.io/">More about Dr. Ebdah ↗</a></p>Recordings and expert ratings: Walden PR, <i>Perceptual Voice Qualities Database (PVQD)</i>, 2020–2022, created with funding from The Voice Foundation. Recordings converted to 96 kbps mono MP3 for streaming; levels are unchanged. Adequate agreement on CAPE-V is taken as within 10 points of the expert mean (Nagle, 2016). For training only, not for clinical decisions.</div></footer>
 
-<script src="config.js?v=202612231446"></script>
-<script src="app.js?v=202612240315"></script>
+<script src="config.js?v=202612242210"></script>
+<script src="app.js?v=202612242210"></script>
 </body>
 </html>
