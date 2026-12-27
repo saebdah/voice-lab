@@ -105,6 +105,21 @@ const asgIn=a=>{const all=a.sample_ids||[],test=all.includes('flag:test'),ids=al
 const testHides=a=>!!(a&&a.test&&a.kind==='list'&&Date.now()<Date.parse(a.due_at));
 function hiddenSid(sid){return (ME.assign||[]).some(a=>testHides(a)&&(a.sample_ids||[]).includes(sid))}
 function hiddenUntil(sid){const a=(ME.assign||[]).find(a=>testHides(a)&&(a.sample_ids||[]).includes(sid));return a?fmtDue(a.due_at):''}
+/* grade out of 5 for a rating assignment; used by the dashboard and shown to students after the deadline */
+const GRADE={acc:[[70,2],[50,1.5],[30,1],[10,.5]],done:[[10,2],[8,1.5],[5,1],[1,.5]],minPlays:2,minSec:30};
+const gband=(x,tab)=>{for(const[t,v]of tab)if(x>=t)return v;return 0};
+function asgCount(a,t){if(!a||t.retest||a.kind==='measure')return'';const o=Date.parse(a.opens_at),d=Date.parse(a.due_at);
+ if(t.t<o||(a.kind==='guided'&&t.mode!=='guided')||(a.kind==='list'&&!(a.sample_ids||[]).includes(t.sid)))return'';return t.t<=d?'on time':'late'}
+function accOf(F){let w=0,n=0,gw=0,gn=0;for(const t of F){const s=BY[t.sid];if(!s)continue;const cv=t.cv||{},gr=t.gr||{};for(const[k]of CV){n++;if(cv[k]!=null&&Math.abs(cv[k]-s.m[k])<=10)w++}for(const[k]of GR){gn++;if(gr[k]!=null&&Math.abs(gr[k]-s.m[k])<=.5)gw++}}
+ return{cv:n?Math.round(100*w/n):null,gr:gn?Math.round(100*gw/gn):null,all:n+gn?Math.round(100*(w+gw)/(n+gn)):null}}
+function gradeFor(a,T){
+ if(!a||a.kind==='measure')return null;
+ const seen=new Set(),F=[];for(const t of T.slice().sort((x,y)=>x.t-y.t))if(BY[t.sid]&&asgCount(a,t)==='on time'&&!seen.has(t.sid)){seen.add(t.sid);F.push(t)}
+ const need=a.kind==='list'?(a.sample_ids||[]).length:a.n_required,use=F.slice(0,need),n=use.length;
+ const done=gband(Math.round(10*n/Math.max(1,need)),GRADE.done),ac=accOf(use),acc=n?gband(ac.all,GRADE.acc):0;
+ const ser=use.filter(t=>(t.plays||0)>=GRADE.minPlays&&(t.sec||0)>=GRADE.minSec).length,sf=need?ser/need:0,lis=sf>=1?1:sf>=.7?.5:0;
+ return{total:done+acc+lis,done,acc,lis,n,need,ser,accPct:ac.all,cvPct:ac.cv,grPct:ac.gr};
+}
 function progress(a,trials,meas){
  if(a.kind==='measure'){const o=Date.parse(a.opens_at),d=Date.parse(a.due_at),need=(a.sample_ids||[]).filter(k=>MLAB[k]),on=new Set(),late=new Set();
   for(const m of meas||[]){const t=Date.parse(m.created_at);if(!need.includes(m.task)||t<o)continue;(t<=d?on:late).add(m.task)}
@@ -118,6 +133,11 @@ function progress(a,trials,meas){
  const need=a.kind==='list'?list.length:a.n_required;
  return{on:on.size,late:late.size,need,done:on.size>=need,doneLate:on.size<need&&on.size+late.size>=need,ids:new Set([...on,...late])};
 }
+function gradeCard(a){const g=gradeFor(a,ME.trials);if(!g)return'';
+ return `<div class="gcard"><div class="gtot"><b>${g.total}</b><span>/ 5</span></div><ul>
+ <li><b>Completion ${g.done} / 2</b>: ${g.n} of ${g.need} samples rated before the deadline.</li>
+ <li><b>Accuracy ${g.acc} / 2</b>: ${g.accPct??0}% of your ratings were close to the expert mean (CAPE-V within 10 points: ${g.cvPct??0}%, GRBAS within 0.5: ${g.grPct??0}%). 70% or more = 2, 50–69% = 1.5, 30–49% = 1, 10–29% = 0.5.</li>
+ <li><b>Careful listening ${g.lis} / 1</b>: ${g.ser} of ${g.need} samples were played at least twice and rated in at least 30 seconds. All = 1, 70% or more = 0.5.</li></ul></div>`}
 function renderAssign(){
  const now=Date.now(),A=ME.assign.slice().sort((a,b)=>Date.parse(a.due_at)-Date.parse(b.due_at));
  if(!A.length){$('hasg').innerHTML='';return}
@@ -126,7 +146,7 @@ function renderAssign(){
   const pct=Math.min(100,Math.round(100*p.on/Math.max(1,p.need)));
   const status=p.done?'Complete ✓':soon?'Opens '+fmtDue(a.opens_at):closed?(p.doneLate?'Completed late':a.test&&a.kind==='list'?'Deadline passed':'Deadline passed · late work is marked late'):`${p.need-p.on} to go · due ${rel(d-now)}`;
   const what=(a.test&&a.kind==='list'?(now<d?'<b>Test</b>: you see the expert answers after the deadline. ':'<b>Test</b>: the expert answers are now open. '):'')+(a.kind==='measure'?`Save on the Measure page: ${p.tasks.map(k=>(p.ids.has(k)?'✓ ':'')+MLAB[k]).join(' · ')}`:a.kind==='list'?`Rate the ${p.need} samples chosen for you`:a.kind==='guided'?`Rate ${p.need} samples in guided practice`:`Rate ${p.need} different samples`);
-  return `<div class="as${p.done?' done':''}${closed&&!p.done?' closed':''}"><div><h3>${esc(a.title)}</h3><p>${what} · deadline <b>${esc(fmtDue(a.due_at))}</b></p>${a.notes?`<p>${esc(a.notes)}</p>`:''}<p><b>${p.on} / ${p.need}</b>${p.late?` (+${p.late} late)`:''} · ${esc(status)}</p></div><div>${a.test&&a.kind==='list'&&closed&&p.on+p.late>0?`<button data-review="${esc(a.id)}">Review answers</button>`:''}${soon||p.done||(a.test&&closed)?'':`<button data-asg="${esc(a.id)}">${a.kind==='measure'?'Open Measure':p.on?'Continue':'Start'}</button>`}</div><div class="bar"><i style="width:${pct}%"></i></div></div>`}).join('')+'</div>';
+  return `<div class="as${p.done?' done':''}${closed&&!p.done?' closed':''}"><div><h3>${esc(a.title)}</h3><p>${what} · deadline <b>${esc(fmtDue(a.due_at))}</b></p>${a.notes?`<p>${esc(a.notes)}</p>`:''}<p><b>${p.on} / ${p.need}</b>${p.late?` (+${p.late} late)`:''} · ${esc(status)}</p>${a.test&&a.kind==='list'&&closed?gradeCard(a):''}</div><div>${a.test&&a.kind==='list'&&closed&&p.on+p.late>0?`<button data-review="${esc(a.id)}">Review answers</button>`:''}${soon||p.done||(a.test&&closed)?'':`<button data-asg="${esc(a.id)}">${a.kind==='measure'?'Open Measure':p.on?'Continue':'Start'}</button>`}</div><div class="bar"><i style="width:${pct}%"></i></div></div>`}).join('')+'</div>';
 }
 let REVIEW=null;
 function nextReview(){if(!REVIEW||!REVIEW.length){REVIEW=null;cur=null;location.hash='home';route();return}const t=REVIEW.shift();cur={sid:t.sid,cv:t.cv||{},gr:t.gr||{},mode:'review',retest:false,done:true,trial:t};const a=$('aud');a.pause();a.src=BY[t.sid].audio;a.load();if(location.hash!=='#practice')location.hash='practice';else{show('reveal');renderReveal()}}
@@ -598,24 +618,8 @@ const Admin=(()=>{
  /* progress */
  /* scope: '' = all activity, an assignment id = only the ratings that count for it, ALLASG = ratings that count for any assignment */
  const ALLASG='__allasg';
- const KCV0=CV.map(c=>c[0]),KGR0=GR.map(g=>g[0]);
- /* grade out of 5 (CAPE-V and GRBAS samples only) */
- const GRADE={acc:[[70,2],[50,1.5],[30,1],[10,.5]],done:[[10,2],[8,1.5],[5,1],[1,.5]],minPlays:2,minSec:30};
- const band=(x,tab)=>{for(const[t,v]of tab)if(x>=t)return v;return 0};
  function inScope(aid,t){if(!aid)return true;if(aid===ALLASG)return D.assignments.some(a=>a.kind!=='measure'&&forAsg(a,t));const a=D.assignments.find(x=>x.id===aid);return !!(a&&forAsg(a,t))}
- function accOf(F){let w=0,n=0,gw=0,gn=0;for(const t of F){const s=BY[t.sid],cv=t.cv||{},gr=t.gr||{};for(const k of KCV0){n++;if(cv[k]!=null&&Math.abs(cv[k]-s.m[k])<=10)w++}for(const k of KGR0){gn++;if(gr[k]!=null&&Math.abs(gr[k]-s.m[k])<=.5)gw++}}
-  return{cv:n?Math.round(100*w/n):null,gr:gn?Math.round(100*gw/gn):null,all:n+gn?Math.round(100*(w+gw)/(n+gn)):null}}
- function gradeOf(a,T){
-  if(!a||a.kind==='measure')return null;
-  const o=Date.parse(a.opens_at),d=Date.parse(a.due_at),seen=new Set(),F=[];
-  for(const t of T.slice().sort((x,y)=>x.t-y.t))if(forAsg(a,t)==='on time'&&!seen.has(t.sid)){seen.add(t.sid);F.push(t)}
-  const need=a.kind==='list'?a.sample_ids.length:a.n_required,use=F.slice(0,need),n=use.length;
-  const done=band(Math.round(10*n/Math.max(1,need)),GRADE.done);
-  const ac=accOf(use),acc=n?band(ac.all,GRADE.acc):0;
-  const ser=use.filter(t=>(t.plays||0)>=GRADE.minPlays&&(t.sec||0)>=GRADE.minSec).length,sf=need?ser/need:0;
-  const lis=sf>=1?1:sf>=.7?.5:0;
-  return{total:done+acc+lis,done,acc,lis,n,need,ser,accPct:ac.all,cvPct:ac.cv,grPct:ac.gr};
- }
+ const gradeOf=gradeFor;
  function rowsFor(aid){
   const a=D.assignments.find(x=>x.id===aid);
   return D.students.map(st=>{
