@@ -100,7 +100,11 @@ async function loadState(){
 /* ================= assignments ================= */
 const MLAB={mpt:'MPT',vq:'CPPS & HNR',sz:'s/z ratio',glide:'Pitch range',speech:'Speaking F0',ddk:'DDK'};
 /* Measure-page assignments are stored as kind "list" with ids "measure:<task>", so no database change is needed */
-const asgIn=a=>{const ids=a.sample_ids||[];return a.kind==='list'&&ids.length&&ids.every(x=>String(x).startsWith('measure:'))?{...a,kind:'measure',sample_ids:ids.map(x=>x.slice(8))}:a};
+const asgIn=a=>{const all=a.sample_ids||[],test=all.includes('flag:test'),ids=all.filter(x=>x!=='flag:test');a={...a,sample_ids:ids,test};return a.kind==='list'&&ids.length&&ids.every(x=>String(x).startsWith('measure:'))?{...a,kind:'measure',sample_ids:ids.map(x=>x.slice(8))}:a};
+/* test mode: expert answers for the assignment's samples stay hidden until its deadline */
+const testHides=a=>!!(a&&a.test&&a.kind==='list'&&Date.now()<Date.parse(a.due_at));
+function hiddenSid(sid){return (ME.assign||[]).some(a=>testHides(a)&&(a.sample_ids||[]).includes(sid))}
+function hiddenUntil(sid){const a=(ME.assign||[]).find(a=>testHides(a)&&(a.sample_ids||[]).includes(sid));return a?fmtDue(a.due_at):''}
 function progress(a,trials,meas){
  if(a.kind==='measure'){const o=Date.parse(a.opens_at),d=Date.parse(a.due_at),need=(a.sample_ids||[]).filter(k=>MLAB[k]),on=new Set(),late=new Set();
   for(const m of meas||[]){const t=Date.parse(m.created_at);if(!need.includes(m.task)||t<o)continue;(t<=d?on:late).add(m.task)}
@@ -120,10 +124,13 @@ function renderAssign(){
  $('hasg').innerHTML='<h2 style="margin-top:20px">Assignments</h2><div class="asg">'+A.map(a=>{
   const p=progress(a,ME.trials,ME.meas),o=Date.parse(a.opens_at),d=Date.parse(a.due_at),closed=now>d,soon=now<o;
   const pct=Math.min(100,Math.round(100*p.on/Math.max(1,p.need)));
-  const status=p.done?'Complete ✓':soon?'Opens '+fmtDue(a.opens_at):closed?(p.doneLate?'Completed late':'Deadline passed · late work is marked late'):`${p.need-p.on} to go · due ${rel(d-now)}`;
-  const what=a.kind==='measure'?`Save on the Measure page: ${p.tasks.map(k=>(p.ids.has(k)?'✓ ':'')+MLAB[k]).join(' · ')}`:a.kind==='list'?`Rate the ${p.need} samples chosen for you`:a.kind==='guided'?`Rate ${p.need} samples in guided practice`:`Rate ${p.need} different samples`;
-  return `<div class="as${p.done?' done':''}${closed&&!p.done?' closed':''}"><div><h3>${esc(a.title)}</h3><p>${what} · deadline <b>${esc(fmtDue(a.due_at))}</b></p>${a.notes?`<p>${esc(a.notes)}</p>`:''}<p><b>${p.on} / ${p.need}</b>${p.late?` (+${p.late} late)`:''} · ${esc(status)}</p></div><div>${soon||p.done?'':`<button data-asg="${esc(a.id)}">${a.kind==='measure'?'Open Measure':p.on?'Continue':'Start'}</button>`}</div><div class="bar"><i style="width:${pct}%"></i></div></div>`}).join('')+'</div>';
+  const status=p.done?'Complete ✓':soon?'Opens '+fmtDue(a.opens_at):closed?(p.doneLate?'Completed late':a.test&&a.kind==='list'?'Deadline passed':'Deadline passed · late work is marked late'):`${p.need-p.on} to go · due ${rel(d-now)}`;
+  const what=(a.test&&a.kind==='list'?(now<d?'<b>Test</b>: you see the expert answers after the deadline. ':'<b>Test</b>: the expert answers are now open. '):'')+(a.kind==='measure'?`Save on the Measure page: ${p.tasks.map(k=>(p.ids.has(k)?'✓ ':'')+MLAB[k]).join(' · ')}`:a.kind==='list'?`Rate the ${p.need} samples chosen for you`:a.kind==='guided'?`Rate ${p.need} samples in guided practice`:`Rate ${p.need} different samples`);
+  return `<div class="as${p.done?' done':''}${closed&&!p.done?' closed':''}"><div><h3>${esc(a.title)}</h3><p>${what} · deadline <b>${esc(fmtDue(a.due_at))}</b></p>${a.notes?`<p>${esc(a.notes)}</p>`:''}<p><b>${p.on} / ${p.need}</b>${p.late?` (+${p.late} late)`:''} · ${esc(status)}</p></div><div>${a.test&&a.kind==='list'&&closed&&p.on+p.late>0?`<button data-review="${esc(a.id)}">Review answers</button>`:''}${soon||p.done||(a.test&&closed)?'':`<button data-asg="${esc(a.id)}">${a.kind==='measure'?'Open Measure':p.on?'Continue':'Start'}</button>`}</div><div class="bar"><i style="width:${pct}%"></i></div></div>`}).join('')+'</div>';
 }
+let REVIEW=null;
+function nextReview(){if(!REVIEW||!REVIEW.length){REVIEW=null;cur=null;location.hash='home';route();return}const t=REVIEW.shift();cur={sid:t.sid,cv:t.cv||{},gr:t.gr||{},mode:'review',retest:false,done:true,trial:t};const a=$('aud');a.pause();a.src=BY[t.sid].audio;a.load();if(location.hash!=='#practice')location.hash='practice';else{show('reveal');renderReveal()}}
+document.addEventListener('click',e=>{const r=e.target.closest('[data-review]');if(!r)return;const a=ME.assign.find(x=>x.id===r.dataset.review);if(!a)return;const o=Date.parse(a.opens_at),seen=new Set();REVIEW=ME.trials.filter(t=>!t.retest&&t.t>=o&&(a.sample_ids||[]).includes(t.sid)&&BY[t.sid]).sort((x,y)=>x.t-y.t).filter(t=>!seen.has(t.sid)&&seen.add(t.sid));ACTIVE=null;nextReview()});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-asg]');if(!b)return;const a=ME.assign.find(x=>x.id===b.dataset.asg)||null;
  if(a&&a.kind==='measure'){Measure.preset(a.sample_ids||[]);location.hash='measure';return}
  ACTIVE=a;cur=null;nextSample()});
@@ -211,10 +218,10 @@ for(const i of['lid','lpin','lpin2'])$(i).addEventListener('input',e=>{e.target.
 
 /* ================= home ================= */
 function summary(){
- const firsts=ME.trials.filter(t=>t.cv&&t.cv.sev!=null&&!t.retest&&BY[t.sid]);
+ const firsts=ME.trials.filter(t=>t.cv&&t.cv.sev!=null&&!t.retest&&BY[t.sid]&&!hiddenSid(t.sid));
  const d=firsts.map(t=>Math.abs(t.cv.sev-BY[t.sid].m.sev));
  const allD=[];for(const t of firsts)for(const[k]of CV)if(t.cv[k]!=null)allD.push(Math.abs(t.cv[k]-BY[t.sid].m[k]));
- const gr=ME.trials.filter(t=>t.gr&&t.gr.G!=null&&!t.retest&&BY[t.sid]).map(t=>Math.abs(t.gr.G-BY[t.sid].m.G)<=.5);
+ const gr=ME.trials.filter(t=>t.gr&&t.gr.G!=null&&!t.retest&&BY[t.sid]&&!hiddenSid(t.sid)).map(t=>Math.abs(t.gr.G-BY[t.sid].m.G)<=.5);
  return{n:new Set(ME.trials.map(t=>t.sid)).size,sev:d.length?r1(mean(d)):null,w10:allD.length?Math.round(100*allD.filter(x=>x<=10).length/allD.length):null,g:gr.length?Math.round(100*gr.filter(Boolean).length/gr.length):null};
 }
 function statsHtml(m){return[[m.n,'samples rated (of 296)'],[m.w10==null?'–':m.w10+'%','CAPE-V ratings within 10 points'],[m.sev==null?'–':m.sev,'average distance on severity'],[m.g==null?'–':m.g+'%','GRBAS grades within half a point']].map(([b,s])=>`<div class="stat"><b>${esc(b)}</b><span>${esc(s)}</span></div>`).join('')}
@@ -279,14 +286,14 @@ function nextGuided(){
  const firsts=ME.trials.filter(t=>!t.retest&&BY[t.sid]);const rated=new Set(ME.trials.map(t=>t.sid));
  if(firsts.length>=6&&ME.trials.length%7===6){
   const done=new Set(ME.trials.filter(t=>t.retest).map(t=>t.sid));
-  const cand=firsts.slice(0,-4).filter(t=>!done.has(t.sid));
+  const cand=firsts.slice(0,-4).filter(t=>!done.has(t.sid)&&!hiddenSid(t.sid));
   if(cand.length){startRate(BY[cand[Math.floor(Math.random()*cand.length)].sid],{mode:'guided',retest:true});return}
  }
  let tier=1;const rec=firsts.filter(t=>t.cv&&t.cv.sev!=null);
  for(const lv of[1,2]){const at=rec.filter(t=>BY[t.sid].diff===lv).slice(-6);if(at.length>=5&&at.filter(t=>Math.abs(t.cv.sev-BY[t.sid].m.sev)<=10).length>=3)tier=lv+1}
- let pool=S.filter(s=>!rated.has(s.id)&&s.diff===tier);
- if(!pool.length)pool=S.filter(s=>!rated.has(s.id));
- if(!pool.length)pool=S;
+ const okS=S.filter(s=>!hiddenSid(s.id));let pool=okS.filter(s=>!rated.has(s.id)&&s.diff===tier);
+ if(!pool.length)pool=okS.filter(s=>!rated.has(s.id));
+ if(!pool.length)pool=okS;
  const rb=rec.slice(-3).map(t=>Math.min(3,Math.floor(BY[t.sid].m.sev/25)));
  const fresh=pool.filter(s=>!rb.includes(Math.min(3,Math.floor(s.m.sev/25))));
  const p=fresh.length?fresh:pool;
@@ -315,7 +322,7 @@ function startRate(s,o){
  const hidden=cur.mode!=='library';
  $('rtitle').textContent=hidden?(cur.mode==='list'?'Assigned sample':'Guided sample'):s.id;
  let tag=cur.mode==='library'?'Library':cur.mode==='list'?'Identity hidden':'Level '+(o.tier||'·')+' · identity hidden';
- if(ACTIVE){const p=progress(ACTIVE,ME.trials);tag=ACTIVE.title+' · '+p.on+'/'+p.need}
+ if(ACTIVE){const p=progress(ACTIVE,ME.trials);tag=ACTIVE.title+' · '+p.on+'/'+p.need+(testHides(ACTIVE)?' · test: answers open after '+fmtDue(ACTIVE.due_at):'')}
  $('rmode').textContent=tag;
  buildForms();applyScale();
  const a=$('aud');a.pause();a.src=s.audio;a.load();PEAKS=null;drawPlayer();checkReady();peaks(s);
@@ -346,7 +353,9 @@ $('rsub').addEventListener('click',()=>{
  if(scale!=='gr'){t.cv={};for(const[k]of CV)if(cur.cv[k]!=null)t.cv[k]=cur.cv[k]}
  if(scale!=='cv'){t.gr={};for(const[k]of GR)if(cur.gr[k]!=null)t.gr[k]=cur.gr[k]}
  ME.trials.push(t);const q=LS.get(obKey(),[]);const{pending,...clean}=t;q.push(clean);LS.set(obKey(),q);flush();
- cur.done=true;cur.trial=t;show('reveal');renderReveal();
+ cur.done=true;cur.trial=t;
+ if(cur.mode==='list'&&testHides(ACTIVE)){const due=fmtDue(ACTIVE.due_at);cur=null;setSync('Saved ✓ · the expert answers open after '+due);setTimeout(()=>setSync(''),4000);nextSample();return}
+ show('reveal');renderReveal();
 });
 
 /* ================= reveal ================= */
@@ -354,7 +363,7 @@ const cat=m=>m<.6?'normal':m<1.6?'mild':m<2.6?'moderate':'severe';
 function renderReveal(){
  const s=BY[cur.sid],t=cur.trial;
  $('vtitle').textContent=(cur.retest?'Hidden re-rating: ':'')+'Sample '+s.id;
- $('vnext').textContent=ACTIVE&&ACTIVE.kind==='list'?'Next assigned sample':'Next sample';
+ $('vnext').textContent=cur.mode==='review'?(REVIEW&&REVIEW.length?'Next answer ('+REVIEW.length+' left)':'Done'):ACTIVE&&ACTIVE.kind==='list'?'Next assigned sample':'Next sample';
  let big='';
  if(t.cv){const ks=CV.map(c=>c[0]).filter(k=>t.cv[k]!=null);const w=ks.filter(k=>Math.abs(t.cv[k]-s.m[k])<=10).length;const d=t.cv.sev-s.m.sev;
   big=`<div class="n">${w} of ${ks.length}</div><p>CAPE-V dimensions within 10 points of the expert mean.</p><p>Overall severity: you said <b>${t.cv.sev}</b>, the experts averaged <b>${Math.round(s.m.sev)}</b> (their ratings ran ${Math.round(s.lo.sev)}–${Math.round(s.hi.sev)}). ${Math.abs(d)<=10?'That is adequate agreement.':d>0?'You heard it as more severe than they did.':'You heard it as milder than they did.'}</p>`}
@@ -386,7 +395,7 @@ function teach(s,t){
  return out.map(x=>`<p style="margin:.3em 0">${x}</p>`).join('');
 }
 $('vreplay').addEventListener('click',()=>{aud.currentTime=0;aud.play().catch(()=>{})});
-$('vnext').addEventListener('click',()=>{aud.pause();const m=cur&&cur.mode;cur=null;if(m==='library')location.hash='library';else nextSample()});
+$('vnext').addEventListener('click',()=>{aud.pause();const m=cur&&cur.mode;cur=null;if(m==='review'){nextReview();return}if(m==='library')location.hash='library';else nextSample()});
 function fft(re,im){const n=re.length;for(let i=1,j=0;i<n;i++){let b=n>>1;for(;j&b;b>>=1)j^=b;j^=b;if(i<j){[re[i],re[j]]=[re[j],re[i]];[im[i],im[j]]=[im[j],im[i]]}}for(let len=2;len<=n;len<<=1){const a=-2*Math.PI/len,wr=Math.cos(a),wi=Math.sin(a);for(let i=0;i<n;i+=len){let cr=1,ci=0;for(let j=0;j<len/2;j++){const ur=re[i+j],ui=im[i+j],vr=re[i+j+len/2]*cr-im[i+j+len/2]*ci,vi=re[i+j+len/2]*ci+im[i+j+len/2]*cr;re[i+j]=ur+vr;im[i+j]=ui+vi;re[i+j+len/2]=ur-vr;im[i+j+len/2]=ui-vi;const t=cr*wr-ci*wi;ci=cr*wi+ci*wr;cr=t}}}}
 async function drawSpec(s){
  const c=$('spec');if(!c.clientWidth)return;specLoading(c);
@@ -507,7 +516,7 @@ function renderGuide(){
 function renderLib(){
  const q=$('fq').value.trim().toUpperCase(),d=$('fd').value,st=$('fs').value,showc=$('fc').value==='1';
  const done=new Set(ME.trials.map(t=>t.sid));
- const L=S.filter(s=>(!q||s.id.includes(q))&&(!d||s.diff==d)&&(!st||(st==='done')===done.has(s.id)));
+ const L=S.filter(s=>!hiddenSid(s.id)&&(!q||s.id.includes(q))&&(!d||s.diff==d)&&(!st||(st==='done')===done.has(s.id)));
  $('lcount').textContent=L.length+' samples';
  $('lgrid').innerHTML=L.map(s=>{const k=done.has(s.id);const info=k||showc?`${s.sex==='F'?'Female':s.sex==='M'?'Male':''}${s.age?', '+s.age:''} · ${esc(s.cat)}`:'Clinical info hidden';return `<button class="smp${k?' done':''}" data-sid="${esc(s.id)}"><b>${esc(s.id)}</b><span class="dots">${'●'.repeat(s.diff)}</span><span>${info}</span>${k?'<span>✓ rated</span>':''}</button>`}).join('');
 }
@@ -516,13 +525,13 @@ $('lgrid').addEventListener('click',e=>{const b=e.target.closest('[data-sid]');i
 /* ================= profile ================= */
 function renderProfile(){
  $('pstats').innerHTML=statsHtml(summary());
- const F=ME.trials.filter(t=>!t.retest&&t.cv&&BY[t.sid]);
+ const F=ME.trials.filter(t=>!t.retest&&t.cv&&BY[t.sid]&&!hiddenSid(t.sid));
  $('pbias').innerHTML=CV.map(([k,n])=>{const d=F.filter(t=>t.cv[k]!=null).map(t=>t.cv[k]-BY[t.sid].m[k]);if(!d.length)return `<div class="brow"><span>${n}</span><div class="bt"><span class="z"></span></div><span class="v mut">no data</span></div>`;const b=mean(d),w=Math.min(50,Math.abs(b)/40*50);return `<div class="brow"><span>${n}</span><div class="bt"><span class="z"></span><span class="b${b<0?' neg':''}" style="${b<0?'right:50%':'left:50%'};width:${w}%"></span></div><span class="v">${b>0?'+':''}${r1(b)} <span class="mut small">n=${d.length}</span></span></div>`}).join('');
  drawTrend(F.filter(t=>t.cv.sev!=null).map(t=>Math.abs(t.cv.sev-BY[t.sid].m.sev)));
  const R=ME.trials.filter(t=>t.retest&&t.cv&&t.cv.sev!=null).map(t=>{const f=ME.trials.find(x=>x.sid===t.sid&&!x.retest&&x.cv&&x.cv.sev!=null);return f?Math.abs(f.cv.sev-t.cv.sev):null}).filter(x=>x!=null);
  $('pretest').innerHTML=R.length?`<b>Your consistency:</b> on ${R.length} hidden re-rating${R.length>1?'s':''}, your severity changed by ${r1(mean(R))} points on average. The PVQD experts changed by ${r1(EXPRT)} points when they re-rated their own samples.`:`<b>Consistency:</b> during guided practice some voices come back later without warning. Your re-rating consistency will appear here after the first one.`;
  const H=[...ME.trials].filter(t=>BY[t.sid]).reverse().slice(0,60);
- $('phist').innerHTML='<thead><tr><th>When</th><th>Sample</th><th>Type</th><th>Severity: you / experts</th><th>G: you / experts</th></tr></thead><tbody>'+H.map(t=>{const s=BY[t.sid];return `<tr><td>${esc(new Date(t.t).toLocaleString('en-GB'))}${t.pending?' · saving':''}</td><td>${esc(t.sid)}</td><td>${t.retest?'Re-rating':t.mode==='guided'?'Guided':t.mode==='list'?'Assigned':'Library'}</td><td>${t.cv&&t.cv.sev!=null?t.cv.sev+' / '+Math.round(s.m.sev):'–'}</td><td>${t.gr&&t.gr.G!=null?t.gr.G+' / '+r1(s.m.G):'–'}</td></tr>`}).join('')+'</tbody>';
+ $('phist').innerHTML='<thead><tr><th>When</th><th>Sample</th><th>Type</th><th>Severity: you / experts</th><th>G: you / experts</th></tr></thead><tbody>'+H.map(t=>{const s=BY[t.sid];if(hiddenSid(t.sid))return `<tr><td>${esc(new Date(t.t).toLocaleString('en-GB'))}${t.pending?' · saving':''}</td><td>Test sample</td><td>Assigned (test)</td><td colspan="2" class="mut">Expert answers open after ${esc(hiddenUntil(t.sid))}</td></tr>`;return `<tr><td>${esc(new Date(t.t).toLocaleString('en-GB'))}${t.pending?' · saving':''}</td><td>${esc(t.sid)}</td><td>${t.retest?'Re-rating':t.mode==='guided'?'Guided':t.mode==='list'?'Assigned':'Library'}</td><td>${t.cv&&t.cv.sev!=null?t.cv.sev+' / '+Math.round(s.m.sev):'–'}</td><td>${t.gr&&t.gr.G!=null?t.gr.G+' / '+r1(s.m.G):'–'}</td></tr>`}).join('')+'</tbody>';
 }
 function drawTrend(d){
  const c=$('trend'),w=c.clientWidth,h=c.clientHeight;if(!w)return;c.width=w*devicePixelRatio;c.height=h*devicePixelRatio;const g=c.getContext('2d');g.scale(devicePixelRatio,devicePixelRatio);
@@ -580,7 +589,7 @@ const Admin=(()=>{
   D=SEC?await arpc('admin_section_data',{p_section:SEC}):{students:[],trials:[],assignments:[]};
   D.assignments=(D.assignments||[]).map(asgIn);
   D.tr=D.trials.map(r=>({...fromRow(r),no:r.no}));
-  renderProg();renderAsgList();renderRoster();renderSettings();
+  renderProg();renderAsgList();renderRoster();renderSettings();fillRef();
   if(typeof MeasureAdmin!=='undefined'){const sc=OV&&OV.sections.find(x=>x.id===SEC);MeasureAdmin.render(D,sc&&sc.name)}
  }
  /* tabs */
@@ -667,15 +676,26 @@ const Admin=(()=>{
  /* assignments */
  const dl=d=>{const z=n=>String(n).padStart(2,'0');return`${d.getFullYear()}-${z(d.getMonth()+1)}-${z(d.getDate())}T${z(d.getHours())}:${z(d.getMinutes())}`};
  function setDefaults(){const o=new Date();o.setSeconds(0,0);const d=new Date(o.getTime()+7*864e5);d.setHours(22,0,0,0);$('aopen').value=dl(o);$('adue').value=dl(d)}
+ /* matched set: for each voice of a reference assignment, the unheard voice with the closest expert severity and agreement */
+ function fillRef(){const L=D.assignments.filter(a=>a.kind==='list'&&a.sample_ids.length);$('amref').innerHTML=L.length?L.map(a=>`<option value="${esc(a.id)}">${esc(a.title)} (${a.sample_ids.length})</option>`).join(''):'<option value="">No earlier assignment with chosen samples</option>'}
+ $('amatch').addEventListener('click',()=>{
+  const ref=D.assignments.find(a=>a.id===$('amref').value);if(!ref){$('amatchmsg').textContent='Choose an earlier assignment that has chosen samples.';return}
+  const heard=new Set(D.tr.map(t=>t.sid));for(const a of D.assignments)if(a.kind==='list')for(const x of a.sample_ids)heard.add(x);
+  const R=ref.sample_ids.filter(x=>BY[x]).map(x=>BY[x]).sort((a,b)=>b.m.sev-a.m.sev),used=new Set(),out=[];
+  for(const r of R){let best=null,bs=1e9;for(const s of S){if(heard.has(s.id)||used.has(s.id))continue;const sc=Math.abs(s.m.sev-r.m.sev)+.5*Math.abs(s.sd-r.sd)+(s.sex!==r.sex?2:0);if(sc<bs){bs=sc;best=s}}if(best){used.add(best.id);out.push(best)}}
+  $('alist').value=out.map(s=>s.id).join(', ');
+  const ms=a=>r1(mean(a.map(s=>s.m.sev))),md=a=>r1(mean(a.map(s=>s.sd)));
+  $('amatchmsg').textContent=`${out.length} voices picked, none rated before in this section. Expert severity: earlier set ${ms(R)}, new set ${ms(out)} (mean). Expert SD: ${md(R)} vs ${md(out)}.`;
+ });
  $('akind').addEventListener('change',()=>{const k=$('akind').value,l=k==='list',m=k==='measure';$('alistw').classList.toggle('hide',!l);$('anw').classList.toggle('hide',l||m);$('ameasw').classList.toggle('hide',!m)});
  $('arand').addEventListener('click',()=>{const n=Math.max(1,Math.min(50,+$('arn').value||10)),d=$('ard').value;const pool=S.filter(s=>!d||s.diff==d).map(s=>s.id).sort(()=>Math.random()-.5).slice(0,n);$('alist').value=pool.join(', ')});
- function clearForm(){EDIT=null;$('aftitle').textContent='New assignment';$('atitle').value=$('anotes').value=$('alist').value='';$('akind').value='guided';$('an').value=15;document.querySelectorAll('#ameasw input').forEach(i=>i.checked=false);$('akind').dispatchEvent(new Event('change'));setDefaults();$('acancel').classList.add('hide')}
+ function clearForm(){EDIT=null;$('atest').checked=false;$('aftitle').textContent='New assignment';$('atitle').value=$('anotes').value=$('alist').value='';$('akind').value='guided';$('an').value=15;document.querySelectorAll('#ameasw input').forEach(i=>i.checked=false);$('akind').dispatchEvent(new Event('change'));setDefaults();$('acancel').classList.add('hide')}
  $('acancel').addEventListener('click',clearForm);
  $('asave').addEventListener('click',async()=>{
   if(!SEC){msg('amsg','Create a section first.');return}
   const kind=$('akind').value,title=$('atitle').value.trim();
   const mt=[...document.querySelectorAll('#ameasw input:checked')].map(i=>i.value);
-  const ids=kind==='measure'?mt:[...new Set($('alist').value.toUpperCase().split(/[\s,;]+/).filter(Boolean))],bad=kind==='measure'?[]:ids.filter(i=>!BY[i]);
+  const ids=kind==='measure'?mt:[...new Set($('alist').value.toUpperCase().split(/[\s,;]+/).filter(Boolean))].filter(x=>x!=='FLAG:TEST'),bad=kind==='measure'?[]:ids.filter(i=>!BY[i]);
   if(kind==='measure'&&!ids.length){msg('amsg','Tick at least one measure students must save.');return}
   if(!title){msg('amsg','Give the assignment a title.');return}
   if(kind==='list'&&!ids.length){msg('amsg','List at least one sample ID, or use “Fill with random samples”.');return}
@@ -683,16 +703,16 @@ const Admin=(()=>{
   if(!$('adue').value){msg('amsg','Set a deadline.');return}
   const due=new Date($('adue').value),open=$('aopen').value?new Date($('aopen').value):new Date();
   if(due<=open){msg('amsg','The deadline must be after the opening time.');return}
-  const p={id:EDIT,section_id:SEC,title,notes:$('anotes').value.trim()||null,kind:kind==='measure'?'list':kind,n_required:kind==='list'||kind==='measure'?ids.length:Math.max(1,Math.min(296,+$('an').value||1)),sample_ids:kind==='measure'?ids.map(k=>'measure:'+k):kind==='list'?ids:[],opens_at:open.toISOString(),due_at:due.toISOString()};
+  const p={id:EDIT,section_id:SEC,title,notes:$('anotes').value.trim()||null,kind:kind==='measure'?'list':kind,n_required:kind==='list'||kind==='measure'?ids.length:Math.max(1,Math.min(296,+$('an').value||1)),sample_ids:kind==='measure'?ids.map(k=>'measure:'+k):kind==='list'?($('atest').checked?[...ids,'flag:test']:ids):[],opens_at:open.toISOString(),due_at:due.toISOString()};
   try{await arpc('admin_save_assignment',{p});msg('amsg',EDIT?'Assignment updated.':'Assignment created. Students see it on their home page.',true);clearForm();await loadSection()}catch(e){msg('amsg',e.message)}
  });
  function renderAsgList(){
   const now=Date.now();
-  $('atab').innerHTML=D.assignments.length?'<thead><tr><th>Title</th><th>What counts</th><th>Opens</th><th>Deadline</th><th>Complete</th><th></th></tr></thead><tbody>'+D.assignments.map(a=>{const R=rowsFor(a.id);const c=R.filter(r=>r.status==='Complete').length;return `<tr><td><b>${esc(a.title)}</b>${a.notes?`<br><span class="small mut">${esc(a.notes)}</span>`:''}</td><td>${a.kind==='measure'?'Measures: '+(a.sample_ids||[]).map(k=>MLAB[k]||k).join(', '):a.kind==='list'?a.sample_ids.length+' chosen samples':a.n_required+(a.kind==='guided'?' guided':' any')+' samples'}</td><td>${esc(fmtShort(a.opens_at))}</td><td>${esc(fmtShort(a.due_at))}${Date.parse(a.due_at)<now?' <span class="chip c-none">closed</span>':''}</td><td>${c} / ${R.length}</td><td style="white-space:nowrap"><button data-ae="${esc(a.id)}">Edit</button> <button data-ad="${esc(a.id)}">Delete</button></td></tr>`}).join('')+'</tbody>':'<tbody><tr><td class="mut">No assignments yet.</td></tr></tbody>';
+  $('atab').innerHTML=D.assignments.length?'<thead><tr><th>Title</th><th>What counts</th><th>Opens</th><th>Deadline</th><th>Complete</th><th></th></tr></thead><tbody>'+D.assignments.map(a=>{const R=rowsFor(a.id);const c=R.filter(r=>r.status==='Complete').length;return `<tr><td><b>${esc(a.title)}</b>${a.notes?`<br><span class="small mut">${esc(a.notes)}</span>`:''}</td><td>${a.kind==='measure'?'Measures: '+(a.sample_ids||[]).map(k=>MLAB[k]||k).join(', '):a.kind==='list'?a.sample_ids.length+' chosen samples'+(a.test?' · <b>test mode</b> (answers hidden until the deadline)':''):a.n_required+(a.kind==='guided'?' guided':' any')+' samples'}</td><td>${esc(fmtShort(a.opens_at))}</td><td>${esc(fmtShort(a.due_at))}${Date.parse(a.due_at)<now?' <span class="chip c-none">closed</span>':''}</td><td>${c} / ${R.length}</td><td style="white-space:nowrap"><button data-ae="${esc(a.id)}">Edit</button> <button data-ad="${esc(a.id)}">Delete</button></td></tr>`}).join('')+'</tbody>':'<tbody><tr><td class="mut">No assignments yet.</td></tr></tbody>';
  }
  $('atab').addEventListener('click',async e=>{
   const ed=e.target.closest('[data-ae]'),de=e.target.closest('[data-ad]');
-  if(ed){const a=D.assignments.find(x=>x.id===ed.dataset.ae);EDIT=a.id;$('aftitle').textContent='Edit assignment';$('atitle').value=a.title;$('anotes').value=a.notes||'';$('akind').value=a.kind;$('akind').dispatchEvent(new Event('change'));$('an').value=a.n_required;$('alist').value=a.kind==='measure'?'':(a.sample_ids||[]).join(', ');document.querySelectorAll('#ameasw input').forEach(i=>i.checked=a.kind==='measure'&&(a.sample_ids||[]).includes(i.value));$('aopen').value=dl(new Date(a.opens_at));$('adue').value=dl(new Date(a.due_at));$('acancel').classList.remove('hide');$('atitle').focus()}
+  if(ed){const a=D.assignments.find(x=>x.id===ed.dataset.ae);EDIT=a.id;$('aftitle').textContent='Edit assignment';$('atitle').value=a.title;$('anotes').value=a.notes||'';$('akind').value=a.kind;$('akind').dispatchEvent(new Event('change'));$('an').value=a.n_required;$('alist').value=a.kind==='measure'?'':(a.sample_ids||[]).join(', ');document.querySelectorAll('#ameasw input').forEach(i=>i.checked=a.kind==='measure'&&(a.sample_ids||[]).includes(i.value));$('aopen').value=dl(new Date(a.opens_at));$('adue').value=dl(new Date(a.due_at));$('atest').checked=!!a.test;$('acancel').classList.remove('hide');$('atitle').focus()}
   if(de){if(de.dataset.sure!=='1'){de.dataset.sure='1';de.textContent='Click again to delete';setTimeout(()=>{de.dataset.sure='';de.textContent='Delete'},4000);return}
    try{await arpc('admin_delete_assignment',{p_id:de.dataset.ad});await loadSection()}catch(err){msg('amsg',err.message)}}
  });
