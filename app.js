@@ -596,34 +596,57 @@ const Admin=(()=>{
  function tab(t){document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));for(const x of['prog','meas','asg','ros','set'])$('t-'+x).classList.toggle('hide',x!==t)}
  document.querySelector('.tabs').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(b)tab(b.dataset.t)});
  /* progress */
+ /* scope: '' = all activity, an assignment id = only the ratings that count for it, ALLASG = ratings that count for any assignment */
+ const ALLASG='__allasg';
+ const KCV0=CV.map(c=>c[0]),KGR0=GR.map(g=>g[0]);
+ /* grade out of 5 (CAPE-V and GRBAS samples only) */
+ const GRADE={acc:[[70,2],[50,1.5],[30,1],[10,.5]],done:[[10,2],[8,1.5],[5,1],[1,.5]],minPlays:2,minSec:30};
+ const band=(x,tab)=>{for(const[t,v]of tab)if(x>=t)return v;return 0};
+ function inScope(aid,t){if(!aid)return true;if(aid===ALLASG)return D.assignments.some(a=>a.kind!=='measure'&&forAsg(a,t));const a=D.assignments.find(x=>x.id===aid);return !!(a&&forAsg(a,t))}
+ function accOf(F){let w=0,n=0,gw=0,gn=0;for(const t of F){const s=BY[t.sid],cv=t.cv||{},gr=t.gr||{};for(const k of KCV0){n++;if(cv[k]!=null&&Math.abs(cv[k]-s.m[k])<=10)w++}for(const k of KGR0){gn++;if(gr[k]!=null&&Math.abs(gr[k]-s.m[k])<=.5)gw++}}
+  return{cv:n?Math.round(100*w/n):null,gr:gn?Math.round(100*gw/gn):null,all:n+gn?Math.round(100*(w+gw)/(n+gn)):null}}
+ function gradeOf(a,T){
+  if(!a||a.kind==='measure')return null;
+  const o=Date.parse(a.opens_at),d=Date.parse(a.due_at),seen=new Set(),F=[];
+  for(const t of T.slice().sort((x,y)=>x.t-y.t))if(forAsg(a,t)==='on time'&&!seen.has(t.sid)){seen.add(t.sid);F.push(t)}
+  const need=a.kind==='list'?a.sample_ids.length:a.n_required,use=F.slice(0,need),n=use.length;
+  const done=band(Math.round(10*n/Math.max(1,need)),GRADE.done);
+  const ac=accOf(use),acc=n?band(ac.all,GRADE.acc):0;
+  const ser=use.filter(t=>(t.plays||0)>=GRADE.minPlays&&(t.sec||0)>=GRADE.minSec).length,sf=need?ser/need:0;
+  const lis=sf>=1?1:sf>=.7?.5:0;
+  return{total:done+acc+lis,done,acc,lis,n,need,ser,accPct:ac.all,cvPct:ac.cv,grPct:ac.gr};
+ }
  function rowsFor(aid){
   const a=D.assignments.find(x=>x.id===aid);
   return D.students.map(st=>{
-   const T=D.tr.filter(t=>t.no===st.no);const F=T.filter(t=>!t.retest&&t.cv&&t.cv.sev!=null&&BY[t.sid]);
-   const dist=F.map(t=>Math.abs(t.cv.sev-BY[t.sid].m.sev));
-   const last=T.length?Math.max(...T.map(t=>t.t)):null;
+   const ALL=D.tr.filter(t=>t.no===st.no),T=ALL.filter(t=>inScope(aid,t));
+   const F=T.filter(t=>!t.retest&&BY[t.sid]),FS=F.filter(t=>t.cv&&t.cv.sev!=null);
+   const dist=FS.map(t=>Math.abs(t.cv.sev-BY[t.sid].m.sev)),ac=accOf(F.filter(t=>t.cv||t.gr));
    const RC=(D.recordings||[]).filter(r=>r.no===st.no);
-   const base={recs:RC.length,recLast:RC.length?Math.max(...RC.map(r=>Date.parse(r.created_at))):null,no:st.no,name:st.name||'',pin:st.pin,n:new Set(T.map(t=>t.sid)).size,w10:dist.length?Math.round(100*dist.filter(x=>x<=10).length/dist.length):null,dist:dist.length?r1(mean(dist)):null,plays:T.length?r1(mean(T.map(t=>t.plays||0))):null,mins:Math.round(T.reduce((x,t)=>x+(t.sec||0),0)/60),last:Math.max(last||0,RC.length?Math.max(...RC.map(r=>Date.parse(r.created_at))):0)||null};
+   const last=Math.max(T.length?Math.max(...T.map(t=>t.t)):0,!aid&&RC.length?Math.max(...RC.map(r=>Date.parse(r.created_at))):0)||null;
+   const base={recs:RC.length,no:st.no,name:st.name||'',pin:st.pin,n:new Set(T.map(t=>t.sid)).size,w10:dist.length?Math.round(100*dist.filter(x=>x<=10).length/dist.length):null,cv10:ac.cv,gr05:ac.gr,dist:dist.length?r1(mean(dist)):null,plays:T.length?r1(mean(T.map(t=>t.plays||0))):null,mins:Math.round(T.reduce((x,t)=>x+(t.sec||0),0)/60),last};
    if(!a)return{...base,status:T.length?'Active':'Not started',cls:T.length?'c-prog':'c-none'};
-   const p=progress(a,T,(D.measures||[]).filter(m=>m.no===st.no));
+   const p=progress(a,ALL,(D.measures||[]).filter(m=>m.no===st.no));
    const st2=p.done?['Complete','c-ok']:p.doneLate?['Complete (late)','c-late']:p.on+p.late>0?['In progress','c-prog']:['Not started','c-none'];
-   return{...base,on:p.on,late:p.late,need:p.need,status:st2[0],cls:st2[1]};
+   return{...base,on:p.on,late:p.late,need:p.need,status:st2[0],cls:st2[1],grade:gradeOf(a,ALL)};
   });
  }
  function renderProg(){
   const sel=$('pasg'),prev=sel.value;
-  sel.innerHTML='<option value="">All activity (no assignment)</option>'+D.assignments.map(a=>`<option value="${esc(a.id)}">${esc(a.title)} · due ${esc(fmtShort(a.due_at))}</option>`).join('');
-  if(prev&&D.assignments.some(a=>a.id===prev))sel.value=prev;else if(D.assignments.length){const now=Date.now();const up=D.assignments.find(a=>Date.parse(a.due_at)>now)||D.assignments[D.assignments.length-1];sel.value=up.id}
+  sel.innerHTML='<option value="">All activity (everything each student did)</option>'+D.assignments.map(a=>`<option value="${esc(a.id)}">${esc(a.title)} · due ${esc(fmtShort(a.due_at))}</option>`).join('')+(D.assignments.length>1?`<option value="${ALLASG}">All assignments together</option>`:'');
+  if(prev&&(prev===ALLASG||D.assignments.some(a=>a.id===prev)))sel.value=prev;else if(D.assignments.length){const now=Date.now();const up=D.assignments.find(a=>Date.parse(a.due_at)>now)||D.assignments[D.assignments.length-1];sel.value=up.id}
   drawProg();
  }
  $('pasg').addEventListener('change',drawProg);
+ const pc=v=>v==null?'–':v+'%';
  function drawProg(){
-  const aid=$('pasg').value,R=rowsFor(aid),a=D.assignments.find(x=>x.id===aid);
+  const aid=$('pasg').value,R=rowsFor(aid),a=D.assignments.find(x=>x.id===aid),g=a&&a.kind!=='measure';
   const cnt={};for(const r of R)cnt[r.status]=(cnt[r.status]||0)+1;
-  $('psum').innerHTML=Object.entries(cnt).map(([k,v])=>`<span class="chip ${R.find(r=>r.status===k).cls}">${v} · ${esc(k)}</span>`).join('')+(a?`<span class="small mut">Deadline ${esc(fmtDue(a.due_at))} · ${a.kind==='list'?a.sample_ids.length+' assigned samples':a.n_required+' samples'+(a.kind==='guided'?' in guided practice':'')}</span>`:'');
-  $('ptab').innerHTML=`<thead><tr><th>#</th><th>Student no.</th><th>Name</th>${a?'<th>Done</th>':''}<th>Status</th><th>Samples rated (all)</th><th>Severity within 10</th><th>Mean distance</th><th>Avg plays</th><th>Minutes</th><th>My voice saves</th><th>Last activity</th></tr></thead><tbody>`+
-   R.map((r,i)=>`<tr><td>${i+1}</td><td><button type="button" class="linkb" data-stu="${esc(r.no)}" title="See every sample this student rated">${esc(r.no)}</button></td><td dir="auto"><button type="button" class="linkb" data-stu="${esc(r.no)}">${esc(r.name)||'–'}</button></td>${a?`<td><b>${r.on}/${r.need}</b>${r.late?` <span class="small mut">+${r.late} late</span>`:''}</td>`:''}<td><span class="chip ${r.cls}">${esc(r.status)}</span>${r.pin?'':'<br><span class="small mut">no PIN yet</span>'}</td><td>${r.n}</td><td>${r.w10==null?'–':r.w10+'%'}</td><td>${r.dist??'–'}</td><td>${r.plays??'–'}</td><td>${r.mins}</td><td>${r.recs?r.recs+' / '+(D.max_recordings??2):'–'}</td><td>${r.last?esc(fmtShort(new Date(r.last).toISOString())):'–'}</td></tr>`).join('')+'</tbody>';
-  const per={};for(const t of D.tr)if(!t.retest&&t.cv&&t.cv.sev!=null&&BY[t.sid])(per[t.sid]=per[t.sid]||[]).push(t.cv.sev-BY[t.sid].m.sev);
+  const scope=!aid?'Numbers use everything each student has rated.':aid===ALLASG?'Numbers use only the ratings that count for an assignment.':'Numbers use only the ratings that count for this assignment (on time and late).';
+  $('psum').innerHTML=Object.entries(cnt).map(([k,v])=>`<span class="chip ${R.find(r=>r.status===k).cls}">${v} · ${esc(k)}</span>`).join('')+(a?`<span class="small mut">Deadline ${esc(fmtDue(a.due_at))} · ${a.kind==='list'?a.sample_ids.length+' assigned samples'+(a.test?' · test mode':''):a.n_required+' samples'+(a.kind==='guided'?' in guided practice':'')}</span>`:'')+`<span class="small mut" style="display:block;width:100%">${scope}${g?' Grade /5: completion 2 (on time) + accuracy 2 (CAPE-V within 10 and GRBAS within 0.5 of the expert mean, together: 70% or more = 2, 50–69 = 1.5, 30–49 = 1, 10–29 = 0.5) + careful listening 1 (each sample played at least twice and at least 30 s: all = 1, 70% or more = 0.5).':''}</span>`;
+  $('ptab').innerHTML=`<thead><tr><th>#</th><th>Student no.</th><th>Name</th>${a?'<th>Done</th>':''}${g?'<th>Grade /5</th>':''}<th>Status</th><th>Samples rated</th><th>CAPE-V within 10</th><th>GRBAS within 0.5</th><th>Severity within 10</th><th>Severity distance</th><th>Avg plays</th><th>Minutes</th>${aid?'':'<th>My voice saves</th>'}<th>Last activity</th></tr></thead><tbody>`+
+   R.map((r,i)=>`<tr><td>${i+1}</td><td><button type="button" class="linkb" data-stu="${esc(r.no)}" title="See every sample this student rated">${esc(r.no)}</button></td><td dir="auto"><button type="button" class="linkb" data-stu="${esc(r.no)}">${esc(r.name)||'–'}</button></td>${a?`<td><b>${r.on}/${r.need}</b>${r.late?` <span class="small mut">+${r.late} late</span>`:''}</td>`:''}${g?`<td><b>${r.grade.total}</b><br><span class="small mut" style="white-space:nowrap">done ${r.grade.done} · acc ${r.grade.acc} · listen ${r.grade.lis}</span></td>`:''}<td><span class="chip ${r.cls}">${esc(r.status)}</span>${r.pin?'':'<br><span class="small mut">no PIN yet</span>'}</td><td>${r.n}</td><td>${pc(r.cv10)}</td><td>${pc(r.gr05)}</td><td>${pc(r.w10)}</td><td>${r.dist??'–'}</td><td>${r.plays??'–'}</td><td>${r.mins}</td>${aid?'':`<td>${r.recs?r.recs+' / '+(D.max_recordings??2):'–'}</td>`}<td>${r.last?esc(fmtShort(new Date(r.last).toISOString())):'–'}</td></tr>`).join('')+'</tbody>';
+  const per={};for(const t of D.tr)if(!t.retest&&t.cv&&t.cv.sev!=null&&BY[t.sid]&&inScope(aid,t))(per[t.sid]=per[t.sid]||[]).push(t.cv.sev-BY[t.sid].m.sev);
   const hard=Object.entries(per).filter(([,v])=>v.length>=2).map(([k,v])=>[k,mean(v),v.length]).sort((x,y)=>Math.abs(y[1])-Math.abs(x[1])).slice(0,10);
   $('phard').innerHTML=hard.length?`<thead><tr><th>Sample</th><th>Section bias</th><th>Students</th><th>Expert mean</th><th>Expert SD</th></tr></thead><tbody>${hard.map(([k,b,n])=>`<tr><td>${esc(k)}</td><td>${b>0?'+':''}${r1(b)}</td><td>${n}</td><td>${Math.round(BY[k].m.sev)}</td><td>${BY[k].sd}</td></tr>`).join('')}</tbody>`:'<tbody><tr><td class="mut">Not enough ratings yet.</td></tr></tbody>';
  }
@@ -631,9 +654,10 @@ const Admin=(()=>{
  const KCV=CV.map(c=>c[0]),KGR=GR.map(g=>g[0]);
  function forAsg(a,t){if(!a||t.retest)return'';if(a.kind==='measure')return'';const o=Date.parse(a.opens_at),d=Date.parse(a.due_at);
   if(t.t<o||(a.kind==='guided'&&t.mode!=='guided')||(a.kind==='list'&&!(a.sample_ids||[]).includes(t.sid)))return'';return t.t<=d?'on time':'late'}
+ let SHOWALL=false;
  function stuDetail(no){
-  const st=D.students.find(x=>x.no===no);if(!st)return;const a=D.assignments.find(x=>x.id===$('pasg').value);
-  const T=D.tr.filter(t=>t.no===no&&BY[t.sid]).sort((x,y)=>y.t-x.t);
+  const st=D.students.find(x=>x.no===no);if(!st)return;const aid=$('pasg').value,a=D.assignments.find(x=>x.id===aid);
+  const ALLT=D.tr.filter(t=>t.no===no&&BY[t.sid]).sort((x,y)=>y.t-x.t),T=SHOWALL?ALLT:ALLT.filter(t=>inScope(aid,t));const gd=gradeOf(a,ALLT);
   const F=T.filter(t=>!t.retest);
   const dimStat=k=>{const d=F.filter(t=>t.cv&&t.cv[k]!=null).map(t=>t.cv[k]-BY[t.sid].m[k]);return d.length?{n:d.length,w:Math.round(100*d.filter(x=>Math.abs(x)<=10).length/d.length),b:r1(mean(d))}:null};
   const g=F.filter(t=>t.gr&&t.gr.G!=null).map(t=>Math.abs(t.gr.G-BY[t.sid].m.G)<=.5);
@@ -643,7 +667,7 @@ const Admin=(()=>{
   const rows=T.map(t=>{const s=BY[t.sid],fa=forAsg(a,t);return`<tr><td>${esc(fmtShort(new Date(t.t).toISOString()))}</td><td><b>${esc(t.sid)}</b>${t.retest?'<br><span class="small mut">hidden re-rating</span>':''}</td><td>${esc(t.mode||'')}</td>${a?`<td>${fa==='on time'?'<span class="chip c-ok">✓ on time</span>':fa==='late'?'<span class="chip c-late">late</span>':'<span class="mut">–</span>'}</td>`:''}${KCV.map(k=>cell(t.cv&&t.cv[k],s.m[k])).join('')}${KGR.map(k=>gcell(t.gr&&t.gr[k],s.m[k])).join('')}<td>${t.plays??'–'}</td><td>${t.sec!=null?Math.round(t.sec)+' s':'–'}</td></tr>`}).join('');
   const stats=CV.map(([k,n])=>{const x=dimStat(k);return x?`<div class="sd1"><b>${n}</b><span>${x.w}% within 10 <span style="display:inline">(${x.n} rating${x.n>1?'s':''})</span></span><span>bias ${x.b>0?'+':''}${x.b} ${x.b>3?'(rates higher)':x.b<-3?'(rates lower)':''}</span></div>`:''}).join('');
   const box=document.createElement('div');box.className='tour-block';box.id='stubox';
-  box.innerHTML=`<div class="stumodal" role="dialog" aria-modal="true" aria-labelledby="stuh"><div class="stuhead"><div><h2 id="stuh" dir="auto">${esc(st.name||st.no)}</h2><p class="mut" style="margin:0">${esc(st.no)} · ${T.length} ratings of ${new Set(T.map(t=>t.sid)).size} samples${a?' · assignment: '+esc(a.title):''}</p></div><div class="stubtns"><button class="dark" data-stucsv="${esc(no)}">Download for Excel</button><button data-stuclose aria-label="Close">✕</button></div></div>
+  box.innerHTML=`<div class="stumodal" role="dialog" aria-modal="true" aria-labelledby="stuh"><div class="stuhead"><div><h2 id="stuh" dir="auto">${esc(st.name||st.no)}</h2><p class="mut" style="margin:0">${esc(st.no)} · ${T.length} ratings of ${new Set(T.map(t=>t.sid)).size} samples${a?' · '+(SHOWALL?'all ratings (rows that count for “'+esc(a.title)+'” are marked)':'only ratings for “'+esc(a.title)+'”'):aid===ALLASG?' · only ratings for assignments':''}${aid?` · <a href="#" data-stuall="${esc(no)}">${SHOWALL?'Show only this scope':'Show all ratings'}</a>`:''}</p>${gd?`<p style="margin:6px 0 0"><b>Grade ${gd.total} / 5</b> <span class="mut small">completion ${gd.done} (${gd.n}/${gd.need} on time) · accuracy ${gd.acc} (${gd.accPct??'–'}% within: CAPE-V ${gd.cvPct??'–'}%, GRBAS ${gd.grPct??'–'}%) · careful listening ${gd.lis} (${gd.ser}/${gd.need} samples played ≥${GRADE.minPlays}× and ≥${GRADE.minSec} s)</span></p>`:''}</div><div class="stubtns"><button class="dark" data-stucsv="${esc(no)}">Download for Excel</button><button data-stuclose aria-label="Close">✕</button></div></div>
    ${T.length?`<div class="sdgrid">${stats}<div class="sd1"><b>GRBAS Grade</b><span>${g.length?Math.round(100*g.filter(Boolean).length/g.length)+'% within 0.5':'–'}</span></div><div class="sd1"><b>Re-rating consistency</b><span>${rt.length?'differs by '+r1(mean(rt))+' on severity ('+rt.length+')':'no re-ratings yet'}</span><span>experts: ${r1(EXPRT)}</span></div></div>
    <p class="small mut">Each cell: the student's rating, then the expert mean and the difference. Green = within 10 points (CAPE-V) or 0.5 (GRBAS). Newest first.</p>
    <div class="scroll"><table class="ctab sdtab"><thead><tr><th>When</th><th>Sample</th><th>Mode</th>${a?'<th>Counts for assignment</th>':''}${CV.map(([,n])=>`<th>${n}</th>`).join('')}${GR.map(([k])=>`<th>${k}</th>`).join('')}<th>Plays</th><th>Time</th></tr></thead><tbody>${rows}</tbody></table></div>`:'<p class="mut">No ratings yet.</p>'}</div>`;
@@ -659,7 +683,8 @@ const Admin=(()=>{
   const u=URL.createObjectURL(new Blob(['\ufeff'+lines.join('\r\n')],{type:'text/csv;charset=utf-8'}));const el=document.createElement('a');el.href=u;el.download=fn;document.body.append(el);el.click();el.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);
  }
  document.addEventListener('click',e=>{
-  const b=e.target.closest('[data-stu]');if(b){stuDetail(b.dataset.stu);return}
+  const b=e.target.closest('[data-stu]');if(b){SHOWALL=false;stuDetail(b.dataset.stu);return}
+  const sa=e.target.closest('[data-stuall]');if(sa){e.preventDefault();SHOWALL=!SHOWALL;const x=$('stubox');x&&x.remove();stuDetail(sa.dataset.stuall);return}
   const c=e.target.closest('[data-stucsv]');if(c){const st=D.students.find(x=>x.no===c.dataset.stucsv);ratingsCsv([c.dataset.stucsv],'ratings of '+(st&&st.name||c.dataset.stucsv));return}
   if(e.target.closest('[data-stuclose]')||e.target.id==='stubox'){const x=$('stubox');x&&x.remove();return}
   if(e.target.closest('#pcsvall'))ratingsCsv(D.students.map(s=>s.no),'all ratings');
@@ -667,10 +692,10 @@ const Admin=(()=>{
  document.addEventListener('keydown',e=>{if(e.key==='Escape'){const x=$('stubox');x&&x.remove()}});
  $('pcsv').addEventListener('click',()=>{
   const aid=$('pasg').value,R=rowsFor(aid),a=D.assignments.find(x=>x.id===aid);
-  const head=['Student no','Name',...(a?['Done (on time)','Required','Late samples']:[]),'Status','Samples rated (all)','Severity within 10 (%)','Mean distance','Avg plays','Minutes','My voice saves','Last activity'];
+  const g=a&&a.kind!=='measure';const head=['Student no','Name',...(a?['Done (on time)','Required','Late samples']:[]),...(g?['Grade /5','Completion /2','Accuracy /2','Careful listening /1','Accuracy (% within)','Samples played ≥2× and ≥30 s']:[]),'Status','Samples rated','CAPE-V within 10 (%)','GRBAS within 0.5 (%)','Severity within 10 (%)','Severity distance','Avg plays','Minutes',...(aid?[]:['My voice saves']),'Last activity'];
   const q=v=>{v=v==null?'':String(v);return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
-  const lines=[head,...R.map(r=>[r.no,r.name,...(a?[r.on,r.need,r.late]:[]),r.status,r.n,r.w10,r.dist,r.plays,r.mins,r.recs,r.last?new Date(r.last).toLocaleString('en-GB'):''])].map(l=>l.map(q).join(','));
-  const sec=OV.sections.find(s=>s.id===SEC);const fn=((sec?sec.name:'section')+(a?' - '+a.title:'')).replace(/[^\p{L}\p{N} _-]+/gu,' ').replace(/\s+/g,' ').trim()+'.csv';
+  const lines=[head,...R.map(r=>[r.no,r.name,...(a?[r.on,r.need,r.late]:[]),...(g?[r.grade.total,r.grade.done,r.grade.acc,r.grade.lis,r.grade.accPct,r.grade.ser]:[]),r.status,r.n,r.cv10,r.gr05,r.w10,r.dist,r.plays,r.mins,...(aid?[]:[r.recs]),r.last?new Date(r.last).toLocaleString('en-GB'):''])].map(l=>l.map(q).join(','));
+  const sec=OV.sections.find(s=>s.id===SEC);const fn=((sec?sec.name:'section')+(a?' - '+a.title:aid===ALLASG?' - all assignments':'')).replace(/[^\p{L}\p{N} _-]+/gu,' ').replace(/\s+/g,' ').trim()+'.csv';
   const u=URL.createObjectURL(new Blob(['\ufeff'+lines.join('\r\n')],{type:'text/csv;charset=utf-8'}));const el=document.createElement('a');el.href=u;el.download=fn;document.body.append(el);el.click();el.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);
  });
  /* assignments */
