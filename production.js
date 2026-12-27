@@ -100,6 +100,8 @@ const HTML = `<div class="wrap">
   </div>
  </section>
 
+ <section class="pl-sec" id="pl-imaging" aria-labelledby="pl-h3"></section>
+
  <details class="pl-more" style="margin-top:44px"><summary>About these models and their limits</summary>
   <ul><li>Folds: the simplified two-mass model of Steinecke and Herzel (1995), with their standard values. Tension scales stiffness up and mass down. The numbers describe the model, not a patient.</li>
   <li>Phonation is explained after van den Berg (1958) and Titze (1980).</li>
@@ -417,7 +419,7 @@ function build() {
   folds(); tune(); vowel('ɑ'); labels();
 }
 return {
-  enter() { if (!ready) build(); live = true; prev = performance.now(); if (!raf) raf = requestAnimationFrame(frame); },
-  leave() { live = false; if (playing) sound(playing); }
+  enter() { if (!ready) build(); live = true; prev = performance.now(); if (!raf) raf = requestAnimationFrame(frame); if (window.ImagingLab) ImagingLab.enter($('pl-imaging')); },
+  leave() { live = false; if (window.ImagingLab) ImagingLab.leave(); if (playing) sound(playing); }
 };
 })();

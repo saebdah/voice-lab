@@ -26,6 +26,9 @@ for every PVQD recording, used by the chart "Your voice among the PVQD voices".
 Opened from the instructor dashboard; the database must list the account as an instructor. Students see no link to it.
 `production-model.js` holds the physics (two-mass vocal fold model after Steinecke & Herzel 1995, and a 43-section vocal tract
 with vowels fitted to Peterson & Barney 1952) and doubles as the audio worklet. `production.js` and `production.css` are the page.
+The section "How we look at the larynx" is `production-imaging.js` (exam steps, examples, ratings) and `imaging-scope.js` (WebGL camera
+view: a real larynx picture moved by the two-mass model). Pictures are in `imaging/`; their authors and licences are in `imaging/README.md`.
+When any of these files changes, raise `V` in the `Production` block of `app.js`.
 To open it to students, change the check in `Production.enter()` in `app.js` and add a link to the menu.
 
 ## Database updates (run in order in the Supabase SQL editor)

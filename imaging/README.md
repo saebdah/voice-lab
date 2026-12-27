@@ -1,0 +1,19 @@
+# Pictures in this folder
+
+Every picture is openly licensed. Keep the credit when you reuse one. CC BY-SA pictures, and versions made from them, stay under the same licence.
+
+| File | Author and source | Licence | Change |
+|---|---|---|---|
+| `larynx-a.jpg`, `larynx-b.jpg`, `loop-normal.jpg`, `strobe-poster.jpg` | James P. Thomas, [stroboscopy video](https://commons.wikimedia.org/wiki/File:Stroboscopy_Normal_Female_Vocal_Cords.webm) | CC BY 3.0 | Frames taken and cropped. In `larynx-a/b` the gap was closed so that the model can open it |
+| `sag.webp`, `sag90.webp`, `sag70.webp` | Patrick J. Lynch, medical illustrator, [head section](https://commons.wikimedia.org/wiki/File:Head_lateral_mouth_anatomy.jpg) | CC BY 2.5 | Background removed. In `sag90/70` the mouth was opened, the tongue moved and the chin raised |
+| `nose.jpg` | Michael Hawke MD, [choanal polyp](https://commons.wikimedia.org/wiki/File:CHOANAL_POLYP_PerfectlyClear.jpg) | CC BY 4.0 | Cropped |
+| `eustachian.jpg` | Teschner 2016, Fig. 4, [doi 10.3205/cto000132](https://doi.org/10.3205/cto000132) | CC BY 4.0 | Cropped |
+| `epiglottis.jpg` | Welleschik, [Larynx normal1a](https://commons.wikimedia.org/wiki/File:Larynx_normal1a.jpg) | CC BY-SA 3.0 | Cropped, turned 180 degrees |
+| `polyp-theatre.jpg` | Welleschik, [Stimmbandpolyp1](https://commons.wikimedia.org/wiki/File:Stimmbandpolyp1.jpg) | CC BY-SA 3.0 | Cropped |
+| `breathing.jpg`, `voicing.jpg` | melvil, [breathing](https://commons.wikimedia.org/wiki/File:Vocal_folds-201611.jpg), [speaking](https://commons.wikimedia.org/wiki/File:Vocal_folds-speaking_201611.jpg) | CC BY-SA 4.0 | Turned 180 degrees |
+| `granuloma.jpg` | James P. Thomas, [Vocal cord granuloma](https://commons.wikimedia.org/wiki/File:Vocal_cord_granuloma.jpg) | CC BY-SA 3.0 | Turned 180 degrees |
+| `nodule*.jpg`, `cyst.jpg`, `polyp.jpg`, `loop-nodule/cyst/polyp.jpg` | Chou, Chen & Chen 2024, [doi 10.3390/diagnostics14030270](https://doi.org/10.3390/diagnostics14030270) | CC BY 4.0 | Cropped, strobe frames put in one strip |
+| `reinke-*.jpg` | Cardoso Lopez et al. 2026, Fig. 1, [doi 10.3390/jpm16030133](https://doi.org/10.3390/jpm16030133) | CC BY 4.0 | Cropped |
+| `leuk-*.jpg` | Klimza et al. 2021, Fig. 3, [doi 10.3389/fonc.2021.772255](https://doi.org/10.3389/fonc.2021.772255) | CC BY 4.0 | Cropped |
+| `paralysis.jpg` | Kamarudin et al. 2022, Fig. 1, [doi 10.7759/cureus.27801](https://doi.org/10.7759/cureus.27801) | CC BY 4.0 | Cropped |
+| `uvfp-pre.jpg`, `uvfp-post.jpg` and the two films (played from Wikimedia Commons) | Wang et al. 2011, [doi 10.1371/journal.pone.0019128](https://doi.org/10.1371/journal.pone.0019128) | CC BY 2.5 | Frames |

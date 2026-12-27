@@ -800,11 +800,11 @@ const Admin=(()=>{
 
 /* ================= voice production lab: instructors only, files load on demand ================= */
 const Production=(()=>{
- const V='1';let files=null;
+ const V='2';let files=null;
  const add=(tag,o)=>new Promise((ok,no)=>{const e=Object.assign(document.createElement(tag),o);e.onload=ok;e.onerror=no;document.head.append(e)});
  async function enter(){
   if(!(await Admin.isInstructor())){if(location.hash==='#production'){Admin.next='production';show('instructor');Admin.enter()}return}
-  try{await(files=files||(async()=>{await add('link',{rel:'stylesheet',href:'production.css?v='+V});await add('script',{src:'production-model.js?v='+V});await add('script',{src:'production.js?v='+V})})())}
+  try{await(files=files||(async()=>{await add('link',{rel:'stylesheet',href:'production.css?v='+V});await add('script',{src:'production-model.js?v='+V});for(const f of['imaging-scope.js','production-imaging.js','production.js'])await add('script',{src:f+'?v='+V})})())}
   catch(e){files=null;setSync('Could not load the page. Check the connection and try again.');return}
   if(location.hash!=='#production')return;
   show('production');window.ProductionLab.enter();
