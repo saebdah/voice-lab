@@ -30,8 +30,8 @@ The lab is built around power, source and filter. Each tab has its own address, 
 |---|---|
 | `production.js` | Shell, tabs, shared voice and sound, Overview, Source, Filter |
 | `production-power.js` | Power: one breath of speech, and lung pressure from /pi pi pi/ |
-| `production-strobe.js`, `.css` | Examine: how the stroboscope makes slow motion |
-| `production-imaging.js`, `imaging-scope.js` | Examine: exam steps, examples and ratings; WebGL camera view of a real larynx picture |
+| `production-strobe.js`, `.css` | The stroboscope part of Examine, opened by `production-imaging.js` |
+| `production-imaging.js`, `imaging-scope.js` | Examine, in six parts shown one at a time: ways to see the larynx, the exam step by step (mirror, 70°, 90°, flexible), comparison, stroboscope, what to judge, clinical examples; WebGL camera view of a real larynx picture |
 | `production-cases.js` | Find the problem: practice patients |
 | `production-model.js` | The physics: two-mass vocal fold model (Steinecke & Herzel 1995), vocal tract in 43 sections with vowels fitted to Peterson & Barney (1952), and speaker scaling. Also the audio worklet |
 | `production.css` | Styles for the lab |

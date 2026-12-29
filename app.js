@@ -800,7 +800,7 @@ const Admin=(()=>{
 
 /* ================= voice production lab: instructors only, files load on demand ================= */
 const Production=(()=>{
- const V='3';let files=null;
+ const V='4';let files=null;
  const add=(tag,o)=>new Promise((ok,no)=>{const e=Object.assign(document.createElement(tag),o);e.onload=ok;e.onerror=no;document.head.append(e)});
  async function enter(){
   if(!(await Admin.isInstructor())){if(/^#production(\/|$)/.test(location.hash)){Admin.next='production';show('instructor');Admin.enter()}return}

@@ -15,19 +15,27 @@ const WHO = {
 const MIC = { good: [172, 192, 'On the thyroid cartilage'], high: [150, 92, 'Too high'], side: [232, 205, 'Too far to the side'] };
 const seg = (k, o, on) => `<div class="pl-seg" role="group">${Object.entries(o).map(([v, t]) => `<button data-st-${k}="${v}" aria-pressed="${v === on}">${t}</button>`).join('')}</div>`;
 
+const PG = { why: 'Why use it', try: 'Try it', steps: 'Fast becomes slow', film: 'Pictures to movement', talbot: 'Old explanation', brain: 'What really happens', three: 'Three voices' };
 const HTML = `
-<h2>How the stroboscope makes slow motion</h2>
+<h3 class="ex-t">How the stroboscope makes slow motion</h3>
+<div class="pl-chips ex-row">${Object.entries(PG).map(([k, n]) => `<button data-st-pg="${k}" aria-pressed="${k === 'why'}">${n}</button>`).join('')}</div>
+<section data-pg="why">
+<div class="im-two"><div><b>Steady light is enough for</b><ul><li>Opening and closing of the folds (sniff and /i/)</li><li>Colour, swelling, mucus, masses</li><li>Squeezing above the folds</li><li>Nose, palate, throat and airway</li></ul></div>
+<div><b>You need the stroboscope for</b><ul><li>Anything inside one cycle: the folds move over 100 times a second and steady light only shows a blur</li><li>The mucosal wave, amplitude and closure pattern</li><li>Telling a cyst from a nodule, or finding a stiff scar</li></ul></div></div>
+<p class="im-note">The flash fires slightly off the voice’s own pitch, so each flash catches a slightly later moment. The eye joins the moments into slow motion. It is a sample of many cycles, not a film of one, so it works only when the voice is regular and lasts a few seconds. It works the same way on a flexible or a rigid scope.</p>
+</section>
+<section data-pg="try" data-only="mic" hidden>
 <p>The stroboscope does not slow the folds down. It lights one instant of each cycle, a little later every time, and your brain joins the pictures.</p>
 <div class="pl-stage st-stage">
  <div class="pl-bar st-top">${seg('light', { steady: 'Steady light', strobe: 'Stroboscope' }, 'strobe')}${seg('who', { man: 'Man', woman: 'Woman', child: 'Child' }, 'man')}<span class="sp"></span><button class="pl-hear" data-st-hear="voice" aria-pressed="false">Hear the voice</button><button data-st-hear="beat" aria-pressed="false">Hear voice and flash as two tones</button></div>
  <div class="st-views">
-  <figure><figcaption>What the camera shows</figcaption><div class="st-eye"><canvas id="st-eye" role="img" aria-label="Simulated camera view of the vocal folds"></canvas><span style="left:50%;top:3%">Back</span><span style="left:50%;top:92%">Front</span><span style="left:37%;top:50%">Right fold</span><span style="left:63%;top:50%">Left fold</span></div><p class="st-hud" id="st-hud" aria-live="polite"></p></figure>
-  <figure><figcaption>Where the neck microphone sits<span>Drag it. It tells the stroboscope the pitch.</span></figcaption><canvas id="st-neck" role="img" aria-label="Front of the neck with the microphone"></canvas><div class="pl-bar">${seg('mic', { good: 'On the thyroid cartilage', high: 'Too high', side: 'Too far to the side' }, 'good')}</div></figure>
+  <figure><figcaption>What the camera shows</figcaption><div class="st-eye"><canvas id="st-eye" role="img" aria-label="Simulated camera view of the vocal folds"></canvas><span style="left:50%;top:3%">Back</span><span style="left:50%;top:92%">Front</span><span style="left:37%;top:50%">Right fold</span><span style="left:63%;top:50%">Left fold</span></div><p class="st-hud" id="st-hud" aria-live="polite"></p><div class="st-pick pl-seg" role="group" aria-label="Show below the camera"><button data-st-ph="mic" aria-pressed="true">Microphone</button><button data-st-ph="flash" aria-pressed="false">Flashes</button><button data-st-ph="voice" aria-pressed="false">Voice</button></div></figure>
+  <figure data-ph="mic"><figcaption>Where the neck microphone sits<span>Drag the ring. The microphone tells the stroboscope the pitch.</span></figcaption><div class="st-neckbox"><canvas id="st-neck" role="img" aria-label="Front of the neck with the microphone"></canvas><button id="st-mic" aria-label="Neck microphone. Drag it, or move it with the arrow keys"></button></div><div class="pl-bar">${seg('mic', { good: 'On the thyroid cartilage', high: 'Too high', side: 'Too far to the side' }, 'good')}</div></figure>
  </div>
- <canvas id="st-trace" role="img" aria-label="Fifty milliseconds of the voice with the moments of the flashes"></canvas>
- <div class="pl-bar"><span class="st-lb">Picture</span>${seg('pre', { back: 'Backwards', still: 'Still', slow: 'Slow motion' }, 'slow')}<label class="st-sl" id="st-dl"><span id="st-dt">Flash slower than the voice by</span><input type="range" id="st-diff" min="-2" max="2" step=".1" value="1"><output id="st-do"></output></label><label class="st-sl" id="st-pl" hidden>Moment in the cycle<input type="range" id="st-ph" min="0" max="1" step=".01" value="0"></label></div>
+ <canvas id="st-trace" data-ph="flash" role="img" aria-label="Fifty milliseconds of the voice with the moments of the flashes"></canvas>
+ <div class="pl-bar" data-ph="flash"><span class="st-lb">Picture</span>${seg('pre', { back: 'Backwards', still: 'Still', slow: 'Slow motion' }, 'slow')}<label class="st-sl" id="st-dl"><span id="st-dt">Flash slower than the voice by</span><input type="range" id="st-diff" min="-2" max="2" step=".1" value="1"><output id="st-do"></output></label><label class="st-sl" id="st-pl" hidden>Moment in the cycle<input type="range" id="st-ph" min="0" max="1" step=".01" value="0"></label></div>
 </div>
-<div class="pl-ctl">
+<div class="pl-ctl" data-ph="voice">
  <div>
   <h3>Change the voice</h3>
   <div class="pl-chips"><button data-st-pitch="low">Low pitch</button><button data-st-pitch="f" aria-pressed="true">Comfortable</button><button data-st-pitch="high">High pitch</button><button data-st-pitch="glide">Glide up</button></div>
@@ -47,12 +55,14 @@ const HTML = `
  <li data-t="lost"><b>Move the microphone until the picture jumps.</b> <span>Without a clear pitch the flashes land at random. In the clinic, check the microphone first.</span></li>
  <li data-t="high"><b>Raise the pitch above 250 Hz and watch the flashes.</b> <span>There are more cycles and more flashes, but the slow motion keeps its speed.</span></li>
 </ol></div>
+</section>
 
-<h3 class="st-h">Thirteen fast cycles become one slow one</h3>
+<section data-pg="steps" hidden><h3 class="st-h">Thirteen fast cycles become one slow one</h3>
 <p class="st-p">Follow the dots. Each flash catches the folds a little later than the one before. The steps are enlarged here to one twelfth of a cycle so that you can see them. In the exam above they are about ten times smaller.</p>
 <div class="pl-stage"><canvas id="st-steps" role="img" aria-label="Twelve flashes across thirteen cycles, the picture each one catches, and the slow cycle they form"></canvas></div>
 
-<h3 class="st-h">When do still pictures become movement?</h3>
+</section>
+<section data-pg="film" hidden><h3 class="st-h">When do still pictures become movement?</h3>
 <p class="st-p">Flip books and cartoons use the same trick. Every picture is still, and the brain supplies the movement. Start slowly and speed up.</p>
 <div class="pl-stage st-stage"><div class="pl-bar st-top">${seg('src', { horse: 'Horse, 1887', toon: 'Cartoon', folds: 'Flashes from above', real: 'Real stroboscopy' }, 'horse')}<span class="sp"></span><button id="st-play" aria-pressed="true">Pause</button></div>
  <canvas id="st-book" role="img" aria-label="A flip book showing the chosen pictures"></canvas>
@@ -60,17 +70,21 @@ const HTML = `
 <div class="st-scale" id="st-sc1"></div>
 <p class="st-p" id="st-fsay"></p>
 
-<h3 class="st-h">Why it works: the old explanation and the better one</h3>
+</section>
+<section data-pg="talbot" hidden><h3 class="st-h">Why it works: the old explanation and the better one</h3>
 <p class="st-p">Many textbooks explain stroboscopy with Talbot’s law and with an image that lingers on the retina. Both effects are real. A 2010 review showed that neither one explains the slow motion.</p>
 <div class="pl-stage st-toys"><figure><figcaption>Talbot’s law is about brightness</figcaption><canvas id="st-disc" role="img" aria-label="A black and white disc, still or spinning"></canvas><div class="pl-bar"><button id="st-spin">Spin the disc</button><label class="st-sl">White part<input type="range" id="st-duty" min="10" max="90" value="50"><output id="st-dutyo"></output></label></div><p>A fast disc looks evenly grey, and as bright as its share of white. This tells you how bright a flashing light looks. It says nothing about movement.</p></figure>
 <figure><figcaption>Persistence of vision merges pictures</figcaption><canvas id="st-toy" role="img" aria-label="A card with a bird on one side and a cage on the other"></canvas><div class="pl-bar"><button id="st-twirl">Twirl the card</button></div><p>The bird and the cage merge into one picture. If this happened in stroboscopy, the edges would smear. The often quoted 0.2 second “retinal lag” goes back to experiments of the 1800s.</p></figure></div>
-<h3 class="st-h">What really happens</h3>
+</section>
+<section data-pg="brain" hidden><h3 class="st-h">What really happens</h3>
 <div class="st-real"><div><h4>1. Fast flashes look like steady light</h4><p>Above about 50 flashes a second you stop seeing flicker. The flash follows the voice, so it is faster than that.</p></div><div class="st-scale" id="st-sc2"></div></div>
 <div class="st-real"><div><h4>2. The brain sees movement between samples</h4><p>This is apparent motion. It works best near 60 milliseconds between pictures, about 17 a second. There is no exact number of pictures that a person can see.</p></div><div class="st-scale" id="st-sc3"></div></div>
 
-<h3 class="st-h">The same 50 milliseconds in three voices</h3>
+</section>
+<section data-pg="three" hidden><h3 class="st-h">The same 50 milliseconds in three voices</h3>
 <p class="st-p">A higher voice packs more cycles into the same time, so the stroboscope must flash more often to keep up.</p>
 <div class="pl-stage"><canvas id="st-three" role="img" aria-label="Fifty milliseconds of a man, a woman and a child, with a flash in every cycle"></canvas><div class="pl-bar">${Object.entries(WHO).map(([k, w]) => `<button data-st-one="${k}" aria-pressed="false">Hear the ${w.n.toLowerCase()}, ${w.f} Hz</button>`).join('')}</div></div>
+</section>
 
 <details class="pl-more"><summary>What is real, what is simulated, and sources</summary>
 <p>The larynx is one real picture, moved by the lab’s two-mass model. It is the same woman’s larynx for all three speakers, resized to suggest a smaller larynx and not to scale. The neck is a computer-made model and the cartoon is a drawing. The voices are synthetic. Low and high pitches, and the loss of signal as the microphone moves, are teaching estimates. Real systems may behave differently when they lose the pitch.</p>
@@ -136,7 +150,7 @@ function eye() {
 /* ---------- 2: neck ---------- */
 let fit = { s: 1, x: 0, y: 0 };
 function neck(g, w, h) {
-  const s = Math.max(w / 470, h / 345), ox = w / 2 - 150 * s, oy = -4 * s, k = WHO[who].k, m = pic('strobe-neck.webp'); fit = { s, x: ox, y: oy };
+  const s = Math.max(w / 470, h / 345), ox = w / 2 - 150 * s, oy = -4 * s, k = WHO[who].k, m = pic('strobe-neck.webp'); fit = { s, x: ox, y: oy }; $('st-mic').style.transform = `translate(${ox + mic[0] * s}px,${oy + mic[1] * s}px) translate(-50%,-50%)`;
   if (m.complete && m.width) g.drawImage(m, ox - 110 * s, oy - 10 * s, 520 * s, 390 * s);
   g.save(); g.translate(ox + 150 * s, oy + 192 * s); g.scale(s * k, s * k); g.translate(-150, -192);
   const fill = (d, y0, y1, a = .9) => { const p = new Path2D(d), l = g.createLinearGradient(112, y0, 188, y1); l.addColorStop(0, `rgba(255,252,244,${a})`); l.addColorStop(.45, `rgba(238,228,208,${a * .92})`); l.addColorStop(1, `rgba(186,166,142,${a * .9})`); g.shadowColor = 'rgba(70,25,10,.45)'; g.shadowBlur = 7 * s; g.shadowOffsetY = 2 * s; g.fillStyle = l; g.fill(p); g.shadowColor = 'transparent'; g.strokeStyle = 'rgba(255,255,250,.5)'; g.lineWidth = .8; g.stroke(p); };
@@ -280,11 +294,13 @@ function tick(dt) {
   if (tt - rndAt > .09) { rndAt = tt; rnd = Math.random() - .5; if (irr) tuneSound(); } if (!irr) tuneSound();
   if (play) pos = (pos + dt * fps) % (SRC[src].n * 1000);
   const e = 1 - Math.exp(-dt * 5); spin = still ? spinTo : spin + (spinTo - spin) * e; tw = still ? twTo : tw + (twTo - tw) * e;
-  const vis = c => { const r = c.getBoundingClientRect(); return r.bottom > 0 && r.top < innerHeight; };
+  const vis = c => { const r = c.getBoundingClientRect(); return r.width > 0 && r.bottom > 0 && r.top < innerHeight; };
   if (vis($('st-eye'))) eye();
   for (const b of boards) if (b.w && vis(b.c)) { b.g.setTransform(b.r, 0, 0, b.r, 0, 0); b.g.clearRect(0, 0, b.w, b.h); b.d(b.g, b.w, b.h); }
   words();
 }
+
+function page(k) { root.querySelectorAll('[data-st-pg]').forEach(b => b.setAttribute('aria-pressed', b.dataset.stPg === k)); root.querySelectorAll('[data-pg]').forEach(e => { e.hidden = e.dataset.pg !== k; }); if (hear) sound(hear); }
 
 function build(el) {
   root = el; root.innerHTML = HTML; ready = true;
@@ -293,7 +309,7 @@ function build(el) {
   const ro = new ResizeObserver(es => es.forEach(e => { const b = boards.find(b => b.c === e.target); b.r = Math.min(2, devicePixelRatio || 1); b.w = b.c.clientWidth; b.h = b.c.clientHeight; b.c.width = b.w * b.r; b.c.height = b.h * b.r; }));
   for (const [id, d] of [['st-neck', neck], ['st-trace', trace], ['st-steps', steps], ['st-book', book], ['st-disc', disc], ['st-toy', toy], ['st-three', three]]) { const c = $(id); boards.push({ c, g: c.getContext('2d'), d, w: 0, h: 0, r: 1 }); ro.observe(c); }
   root.addEventListener('click', e => {
-    const b = e.target.closest('button'); if (!b) return; const at = n => b.getAttribute('data-st-' + n), v = n => b.hasAttribute('data-st-' + n);
+    const b = e.target.closest('button'); if (!b || b.id === 'st-mic') return; if (b.dataset.stPg) return page(b.dataset.stPg); if (b.dataset.stPh) { b.closest('section').dataset.only = b.dataset.stPh; root.querySelectorAll('[data-st-ph]').forEach(x => x.setAttribute('aria-pressed', x === b)); return; } const at = n => b.getAttribute('data-st-' + n), v = n => b.hasAttribute('data-st-' + n);
     if (v('light')) light = at('light'); else if (v('who')) speaker(at('who')); else if (v('hear')) sound(at('hear'));
     else if (v('one')) { const k = at('one'), on = hear === 'voice' && who === k && f0 === WHO[k].f; if (hear) sound(hear); if (!on) { speaker(k); sound('voice'); } }
     else if (v('pre')) { const p = at('pre'); if (p === 'still') $('st-ph').value = ph; diff = p === 'still' ? 0 : p === 'back' ? -1 : 1; light = 'strobe'; }
@@ -305,7 +321,12 @@ function build(el) {
   });
   root.addEventListener('input', e => { const v = +e.target.value, i = e.target.id; if (i === 'st-f0') { glide = 0; setF(v); } else if (i === 'st-diff') { diff = v; if (!diff) $('st-ph').value = ph; } else if (i === 'st-fps') { fps = v; bookWords(); } else if (i === 'st-duty') { duty = v / 100; set('st-dutyo', `${v}%`); } marks(); });
   const n = $('st-neck'), move = e => { const r = n.getBoundingClientRect(); mic = [clamp((e.clientX - r.left - fit.x) / fit.s, -20, 320), clamp((e.clientY - r.top - fit.y) / fit.s, 20, 350)]; marks(); };
-  n.addEventListener('pointerdown', e => { drag = true; n.setPointerCapture(e.pointerId); move(e); }); n.addEventListener('pointermove', e => { if (drag) move(e); }); for (const t of ['pointerup', 'pointercancel']) n.addEventListener(t, () => { drag = false; });
+  // only the ring drags, so a finger anywhere else on the picture scrolls the page. A tap or click moves the microphone there
+  const k = $('st-mic'); let grab = [0, 0];
+  k.addEventListener('pointerdown', e => { drag = true; const r = k.getBoundingClientRect(); grab = [e.clientX - r.left - r.width / 2, e.clientY - r.top - r.height / 2]; k.setPointerCapture(e.pointerId); });
+  k.addEventListener('pointermove', e => { if (drag) move({ clientX: e.clientX - grab[0], clientY: e.clientY - grab[1] }); }); for (const t of ['pointerup', 'pointercancel']) k.addEventListener(t, () => { drag = false; });
+  k.addEventListener('keydown', e => { const d = { ArrowLeft: [-8, 0], ArrowRight: [8, 0], ArrowUp: [0, -8], ArrowDown: [0, 8] }[e.key]; if (!d) return; e.preventDefault(); mic = [clamp(mic[0] + d[0], -20, 320), clamp(mic[1] + d[1], 20, 350)]; marks(); });
+  n.addEventListener('click', move);
   $('st-play').textContent = play ? 'Pause' : 'Play'; set('st-dutyo', '50%'); bookWords(); bar('st-sc3', 30, [[5, 'Separate pictures', ''], [17, 'Jerky', 'st-mid'], [30, 'Smooth', 'st-ok']], 17, 'about 17 pictures per second');
 }
 return {

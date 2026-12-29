@@ -5,7 +5,8 @@ Every picture is openly licensed. Keep the credit when you reuse one. CC BY-SA p
 | File | Author and source | Licence | Change |
 |---|---|---|---|
 | `larynx-a.jpg`, `larynx-b.jpg`, `loop-normal.jpg`, `strobe-poster.jpg` | James P. Thomas, [stroboscopy video](https://commons.wikimedia.org/wiki/File:Stroboscopy_Normal_Female_Vocal_Cords.webm) | CC BY 3.0 | Frames taken and cropped. In `larynx-a/b` the gap was closed so that the model can open it |
-| `sag.webp`, `sag90.webp`, `sag70.webp` | Patrick J. Lynch, medical illustrator, [head section](https://commons.wikimedia.org/wiki/File:Head_lateral_mouth_anatomy.jpg) | CC BY 2.5 | Background removed. In `sag90/70` the mouth was opened, the tongue moved and the chin raised |
+| `sag.webp`, `sag-open.webp`, `sag-tongue.webp` | Patrick J. Lynch, medical illustrator, [head section](https://commons.wikimedia.org/wiki/File:Head_lateral_mouth_anatomy.jpg) | CC BY 2.5 | Background removed. In `sag-open` the mouth was opened. `sag-tongue` holds 15 steps of the tongue, and the epiglottis with it, coming forward |
+| `sag-hand.webp` | Computer-rendered for this lab | Own work | none |
 | `nose.jpg` | Michael Hawke MD, [choanal polyp](https://commons.wikimedia.org/wiki/File:CHOANAL_POLYP_PerfectlyClear.jpg) | CC BY 4.0 | Cropped |
 | `eustachian.jpg` | Teschner 2016, Fig. 4, [doi 10.3205/cto000132](https://doi.org/10.3205/cto000132) | CC BY 4.0 | Cropped |
 | `epiglottis.jpg` | Welleschik, [Larynx normal1a](https://commons.wikimedia.org/wiki/File:Larynx_normal1a.jpg) | CC BY-SA 3.0 | Cropped, turned 180 degrees |

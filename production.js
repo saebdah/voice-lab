@@ -3,7 +3,7 @@
    production-power.js: breathing. production-cases.js: find the problem. production-imaging.js: looking at the larynx.
    production-strobe.js (optional): how the stroboscope makes slow motion. */
 window.ProductionLab = (() => {
-const M = window.VoiceModel, V = '3', $ = i => document.getElementById(i);
+const M = window.VoiceModel, V = '4', $ = i => document.getElementById(i);
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), lerp = (a, b, t) => a + (b - a) * t;
 /* one colour for each part of the voice, used on graphs, labels and controls */
@@ -184,7 +184,7 @@ const HTML = `
  </section>
  </div>
 
- <div data-panel="examine" hidden><section class="pl-sec first" id="lab-strobe" hidden></section><section class="pl-sec first" id="pl-imaging"></section></div>
+ <div data-panel="examine" hidden><section class="pl-sec first" id="pl-imaging"></section></div>
  <div data-panel="problem" id="lab-problem" hidden></div>
 
  <details class="pl-more" style="margin-top:56px"><summary>About these models, pictures and sources</summary>
@@ -593,7 +593,7 @@ function go(k, top = true) {
   host.querySelectorAll('audio').forEach(a => a.pause());
   try { history.replaceState(null, '', hashBase() + k); } catch (e) {}
   const I = window.ImagingLab, S = window.StrobeLab;
-  if (k === 'examine') { if (S) { $('lab-strobe').hidden = false; $('pl-imaging').classList.remove('first'); S.enter($('lab-strobe')); } if (I) I.enter($('pl-imaging')); } else { if (I) I.leave(); if (S) S.leave(); }
+  if (k === 'examine') { if (I) I.enter($('pl-imaging')); } else { if (I) I.leave(); if (S) S.leave(); }
   if (window.PowerLab) PowerLab[k === 'power' ? 'enter' : 'leave']();
   if (top) scrollTo({ top: k === 'overview' ? 0 : host.querySelector('.lab-tabs').offsetTop, behavior: 'instant' });
 }
