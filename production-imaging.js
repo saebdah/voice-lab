@@ -6,14 +6,18 @@ const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), lerp = (a, b, t)
 
 /* ---------- the exam, step by step ---------- */
 const TOOLS = { mirror: 'Mirror', r70: 'Rigid 70°', r90: 'Rigid 90°', flex: 'Flexible' };
+const ROUTES = `<figure class="ex-route"><svg viewBox="0 0 600 560" role="img" aria-label="The nose cut across and seen from the front, with two ways for the scope"><image href="${B}nose-front.webp" width="600" height="560"/><g class="ln"><path d="M168 72L234 104M150 206L220 226M128 452L176 440"/></g><g class="rt"><circle cx="356" cy="478" r="18"/><circle cx="365" cy="325" r="18"/></g><g class="rn"><text x="356" y="485">1</text><text x="365" y="332">2</text></g><g class="lb"><text x="300" y="26">Septum</text><text x="118" y="62">Superior turbinate</text><text x="106" y="196">Middle turbinate</text><text x="112" y="476">Inferior turbinate</text><text x="300" y="550">Floor of the nose</text></g></svg><figcaption><b>Two ways past the turbinates</b><ol><li>Low: along the floor, between the septum and the inferior turbinate.</li><li>Higher: between the inferior and the middle turbinate.</li></ol><p>Choose the space that is open. In a trial with 111 patients, both ways worked at the first try about equally often (55% low, 53% higher). The low way left the lining unharmed more often (57% against 36%). If the floor is blocked by a spur or a swollen turbinate, use the higher way.</p><p class="im-note">Drawing, seen from the front, as if you face the patient. Sizes are approximate.</p></figcaption></figure>`;
 const FLEX = [
- { at: 0, t: 'Get ready', d: ['Seat the patient upright, head slightly forward.', 'Ask about nose surgery, nosebleeds, blood thinners and allergy to anaesthetic.', 'Compare the two nostrils and choose the wider one. Decongestant and topical anaesthetic follow your clinic’s protocol.', 'Defog the tip and check focus, light and which way is up.'], s: '“You will feel pressure, not sharp pain. Breathe gently through your nose.”', l: ['Which nostril is wider when the patient sniffs?'] },
- { at: .30, t: 'Along the floor of the nose', d: ['Pass low, between the septum and the inferior turbinate.', 'Move only when you can see open space. If it is tight, try above the inferior turbinate, or the other side.'], s: '“Keep breathing through your nose. Tell me if you want me to stop.”', l: ['Septum: straight, or with a spur?', 'Inferior turbinate: size and colour', 'Mucus, polyps, crusts'], ph: 'nose' },
- { at: .50, t: 'Nasopharynx: find the Eustachian tube', d: ['Stop at the back of the nose and turn the tip to the side wall.', 'Then look up and back for the adenoid.'], s: '“Swallow once for me.” The tube opening moves and can open.', l: ['Opening of the Eustachian tube', 'Torus tubarius, the ridge behind and above it', 'Fossa of Rosenmüller, the recess behind the torus. A mass here needs an ENT opinion.'], ph: 'et' },
- { at: .605, t: 'Above the soft palate', d: ['Rest the tip above the soft palate and look down.', 'Test speech now. The rigid scope can never show you this.'], s: '“Say sss … say pa-pa-pa … say 60, 61, 62.”', l: ['Does the palate touch the back wall?', 'Do the side walls move in?', 'Bubbles or a gap during /s/ and /p/'], ph: 'velum' },
- { at: .73, t: 'Behind the tongue', d: ['Ask for nose breathing, so the palate drops and the way opens.', 'Bend the tip down and pass behind the soft palate. Stay off the back wall to avoid a gag.'], s: '“Breathe in through your nose, like smelling a flower.”', l: ['Tongue base and valleculae', 'Epiglottis: shape, and does it cover the view?', 'Pooled saliva'], ph: 'epi' },
+ { at: 0, t: 'Get ready', d: ['Seat the patient upright, head slightly forward, shoulders relaxed, legs not crossed.', 'Ask about nose surgery, nosebleeds, blood thinners and allergy to anaesthetic.', 'Compare the two nostrils and choose the more open one. It can be the right or the left. Ask the patient too.', 'Decongestant and topical anaesthetic follow your clinic’s protocol. Give them time to work, often 5 to 15 minutes.', 'Defog the tip and check focus, light and which way is up.'], s: '“You will feel pressure, not sharp pain. Breathe gently through your nose.”', l: ['Which nostril is wider when the patient sniffs?'] },
+ { at: .275, t: 'At the turbinates', d: ['Enter gently and keep the tip level with the floor of the nose, not pointing up.', 'Find three landmarks: the septum on one side, the inferior turbinate on the other, and the middle turbinate above it.', 'Pass beside the turbinates. Never push into one.'], s: '“Keep breathing through your nose. Tell me if you want me to stop.”', l: ['Septum: straight, or with a spur?', 'Inferior turbinate: the long, low shelf. Size and colour?', 'Middle turbinate: higher and further back', 'Mucus, polyps, crusts'], fig: ROUTES },
+ { at: .42, t: 'The back of the nose', d: ['Follow the open space backward. Move only when you can see it.', 'The dark opening at the end is the choana, the door to the nasopharynx.'], s: '“You are doing well. Keep breathing through your nose.”', l: ['Back end of the inferior turbinate', 'Choana: open, or filled by swelling or a polyp?'], fig: `<figure class="ex-route one"><img src="${B}nose.jpg" alt="A large polyp fills the back of the left nose" loading="lazy"><figcaption><b>When the way is blocked</b><p>Here a large polyp fills the choana. Do not push past it. Stop, and refer to ENT.</p><p class="im-note">Real picture, left nose. <a href="https://commons.wikimedia.org/wiki/File:CHOANAL_POLYP_PerfectlyClear.jpg" target="_blank" rel="noopener">Michael Hawke MD</a>, CC BY 4.0</p></figcaption></figure>` },
+ { at: .53, t: 'Nasopharynx: find the Eustachian tube', d: ['Stop at the back of the nose and turn the tip to the side wall.', 'Then look up and back for the adenoid.'], s: '“Swallow once for me.” The tube opening moves and can open.', l: ['Opening of the Eustachian tube', 'Torus tubarius, the ridge behind and above it', 'Fossa of Rosenmüller, the recess behind the torus. A mass here needs an ENT opinion.'] },
+ { at: .605, t: 'The velopharyngeal valve', d: ['Rest the tip above the soft palate and look down. Four walls meet here: the soft palate in front, the back wall behind, and the two side walls.', 'Press “Say /i/” and watch the soft palate rise and meet the back wall. Press “Breathe” and it drops.', 'Test speech now. The rigid scope can never show you this.'], s: '“Say sss … say pa-pa-pa … say 60, 61, 62.”', l: ['Does the palate touch the back wall?', 'Do the side walls move in?', 'Shape of closure: mostly the palate (coronal), or the side walls too (circular)', 'Bubbles or a gap during /s/ and /p/'] },
+ { at: .665, t: 'Through the open valve', d: ['Ask for nose breathing, so the palate drops and the way opens.', 'Bend the tip down with the thumb lever and pass behind the soft palate.', 'Then straighten the tip, so that it does not curl into the uvula. Stay off the back wall to avoid a gag.'], s: '“Breathe in through your nose, like smelling a flower.”', l: ['An open dark space between the soft palate and the back wall', 'If it closes, wait. Ask for another breath through the nose.'] },
+ { at: .72, t: 'First look down the throat', d: ['Hold still and get your bearings. The front is at the bottom of the picture.', 'Keep the tip in the middle, between the tonsils.'], s: '“Relax your shoulders and keep breathing.”', l: ['Tonsils and side walls', 'Epiglottis: the curved edge in the lower half', 'The larynx, still far away'] },
+ { at: .775, t: 'Behind the tongue', d: ['Move down slowly, above the epiglottis.', 'If the tongue base covers the view, ask the patient to put out the tongue.'], s: '“Put out your tongue, please. Good.”', l: ['Tongue base and valleculae', 'Epiglottis: shape, and does it cover the view?', 'Pooled saliva'] },
  { at: .88, t: 'Home position, above the epiglottis', d: ['Hold here first and look at the whole larynx in steady light.', 'Alternate sniff and /i/ several times to test how the folds open and close.'], s: '“Sniff … say eee … sniff … say eee.”', l: ['Both arytenoids: same speed, same range?', 'Colour, swelling, mucus, masses', 'False folds squeezing in, or front-to-back squeeze'] },
- { at: 1, t: 'Close view of the folds', d: ['Pass over the epiglottis and stop above the folds. Do not touch them.', 'Switch on the stroboscope and ask for a steady /i/.', 'Then test connected speech and singing. This is the strength of the flexible scope.'], s: '“Say eee at your comfortable pitch and hold it. Now higher. Now louder. Now count to ten.”', l: ['Edges, closure and mucosal wave', 'What changes between a held vowel and speech'] }
+ { at: 1, t: 'Close view of the folds', d: ['Pass over the epiglottis and stop above the folds. Do not touch them, and do not pass between them.', 'Switch on the stroboscope and ask for a steady /i/.', 'Then test connected speech and singing. This is the strength of the flexible scope.', 'When you finish, withdraw slowly along the same way.'], s: '“Say eee at your comfortable pitch and hold it. Now higher. Now louder. Now count to ten.”', l: ['Edges, closure and mucosal wave', 'What changes between a held vowel and speech'] }
 ];
 const HOLD = { at: .02, t: 'Hold the tongue forward', d: ['Wrap the tip of the tongue in gauze. The gauze stops it slipping and protects it from the lower teeth.', 'Pull it forward gently with your free hand, not down onto the teeth.', 'The tongue base and the epiglottis move forward with it, and the way to the larynx opens.'], s: '“Put out your tongue. I will hold it. Breathe through your mouth.”', l: ['Space behind the tongue: watch it open in the side view', 'Lower teeth not cutting into the tongue'] };
 const MIRROR = [
@@ -39,6 +43,7 @@ const src = {
  wang: ['Wang et al. 2011, PLoS ONE 6:e19128', 'CC BY 2.5', 'https://doi.org/10.1371/journal.pone.0019128'], kama: ['Kamarudin et al. 2022, Cureus 14:e27801', 'CC BY 4.0', 'https://doi.org/10.7759/cureus.27801'],
  gran: ['James P. Thomas', 'CC BY-SA 3.0', 'https://commons.wikimedia.org/wiki/File:Vocal_cord_granuloma.jpg'], wel: ['Welleschik', 'CC BY-SA 3.0', 'https://commons.wikimedia.org/wiki/File:Stimmbandpolyp1.jpg'], wel1: ['Welleschik', 'CC BY-SA 3.0', 'https://commons.wikimedia.org/wiki/File:Larynx_normal1a.jpg'],
  mel: ['melvil', 'CC BY-SA 4.0', 'https://commons.wikimedia.org/wiki/File:Vocal_folds-201611.jpg'], mel2: ['melvil', 'CC BY-SA 4.0', 'https://commons.wikimedia.org/wiki/File:Vocal_folds-speaking_201611.jpg'],
+ amo: ['Bani-Ata et al. 2026, Front Surg 13:1882855', 'CC BY 4.0', 'https://doi.org/10.3389/fsurg.2026.1882855'], bidkar: ['Bidkar et al. 2024, J Rhinol 31:156', 'CC BY-NC 4.0', 'https://doi.org/10.18787/jr.2024.00032'], vpv: ['El-Anwar et al. 2018, Iran J Otorhinolaryngol 30:27', 'CC BY 3.0', 'https://pmc.ncbi.nlm.nih.gov/articles/PMC5787652/'], dise: ['Viana, Estevão & Zhao 2022, Ann Med 54:2909', 'CC BY 4.0', 'https://doi.org/10.1080/07853890.2022.2134586'],
  hawke: ['Michael Hawke MD', 'CC BY 4.0', 'https://commons.wikimedia.org/wiki/File:CHOANAL_POLYP_PerfectlyClear.jpg'], schr: ['Teschner 2016, GMS Curr Top Otorhinolaryngol 15:Doc05', 'CC BY 4.0', 'https://doi.org/10.3205/cto000132'], lynch: ['Patrick J. Lynch, medical illustrator', 'CC BY 2.5', 'https://commons.wikimedia.org/wiki/File:Head_lateral_mouth_anatomy.jpg']
 };
 const W = 'https://upload.wikimedia.org/wikipedia/commons/transcoded/', PL = 'Laryngeal-Reinnervation-Using-Ansa-Cervicalis-for-Thyroid-Surgery-Related-Unilateral-Vocal-Fold-pone.0019128.';
@@ -127,7 +132,7 @@ const HTML = `<h2 id="pl-h3">Examine the larynx</h2>
 
 <section data-chp="exam" hidden><h3 class="ex-t">${CH.exam[1]}</h3>
 <p class="ex-p">Choose a tool, then go one step at a time.</p>
-<div data-slot="exam"></div><div id="im-card" aria-live="polite"></div><p class="im-note">The camera picture is simulated: a photograph of a real larynx, moved by the lab’s two-mass model.</p></section>
+<div data-slot="exam"></div><div id="im-card" aria-live="polite"></div><p class="im-note">The moving larynx is simulated: a photograph of a real larynx, moved by the lab’s two-mass model. On the way through the nose you see real pictures from different patients.</p></section>
 
 <section data-chp="tools" hidden><h3 class="ex-t">${CH.tools[1]}</h3>
 <div class="ex-pick">${seg('col', TOOLS, 'mirror')}</div>
@@ -166,10 +171,10 @@ ${TABLE.map(([h, sm, ...c]) => `<tr><th>${h}${sm ? `<small>${sm}</small>` : ''}<
 
 <details class="pl-more"><summary>Sources, picture credits and limits</summary>
 <ul><li>The moving picture is a warped frame of one healthy larynx (J. P. Thomas). Lesions are drawn on it. The photographs and films under each example are real patients.</li>
-<li>The side view is P. J. Lynch’s medical illustration. For the mirror and the rigid telescopes, his picture was reshaped to open the mouth and bring the tongue and epiglottis forward. The gloved hand, gauze, mirror and scopes were drawn for this lab. Sizes are approximate. The telescope is drawn in one position for both lenses so that you can compare them. In a real exam you adjust the position until the folds are in view.</li>
+<li>The side view is P. J. Lynch’s medical illustration. For the mirror and the rigid telescopes, his picture was reshaped to open the mouth and bring the tongue and epiglottis forward. For the flexible scope, the septum was taken away and the turbinates and the moving soft palate were painted in, so that you can see the way. The gloved hand, gauze, mirror and scopes were drawn for this lab. Sizes are approximate. The telescope is drawn in one position for both lenses so that you can compare them. In a real exam you adjust the position until the folds are in view.</li>
 <li>On a real scope the front of the larynx is at the bottom and the patient’s right is on the left, as here. A mirror, and the operating microscope, show the front at the top.</li>
 <li>This page teaches how to look. It does not replace supervised training or a medical diagnosis.</li></ul>
-<p class="small mut">Mirror: <a href="https://www.merckmanuals.com/professional/ear-nose-and-throat-disorders/how-to-do-throat-procedures/how-to-do-mirror-laryngoscopy">Merck Manual, How to do mirror laryngoscopy</a>; <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC3828097">Ponka &amp; Baddar 2013, Can Fam Physician</a>. Views by angle: <a href="https://jamanetwork.com/journals/jamaotolaryngology/fullarticle/482999">Clinical evaluation of 70° and 90° laryngeal telescopes</a>. A trial with 582 patients found the same direction: <a href="https://jmedsci.com/Jmedsci/article/view/1207">Junaid et al. 2021, J Med Sci</a>. Closure by scope: <a href="https://karger.com/fpl/article/75/5/324/836696/Differences-in-Glottal-Closure-and-Visibility-of">Folia Phoniatr Logop 2023</a>. Ratings: <a href="https://www.sciencedirect.com/science/article/abs/pii/S0892199716303605">Poburka, Patel &amp; Bless 2017, J Voice</a>. How strobe sampling works: Mehta, Deliyski &amp; Hillman 2010, JSLHR.</p>
+<p class="small mut">Mirror: <a href="https://www.merckmanuals.com/professional/ear-nose-and-throat-disorders/how-to-do-throat-procedures/how-to-do-mirror-laryngoscopy">Merck Manual, How to do mirror laryngoscopy</a>; <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC3828097">Ponka &amp; Baddar 2013, Can Fam Physician</a>. Flexible scope: <a href="https://www.msdmanuals.com/en-gb/professional/ear,-nose,-and-throat-disorders/how-to-do-throat-procedures/how-to-do-flexible-laryngoscopy">MSD Manual, How to do flexible laryngoscopy</a>; <a href="https://www.olympusprofed.com/ent/laryngoscopy/809/">Olympus Professional Education</a>. The two ways through the nose: <a href="https://doi.org/10.18787/jr.2024.00032">Bidkar et al. 2024, J Rhinol</a>. Views by angle: <a href="https://jamanetwork.com/journals/jamaotolaryngology/fullarticle/482999">Clinical evaluation of 70° and 90° laryngeal telescopes</a>. A trial with 582 patients found the same direction: <a href="https://jmedsci.com/Jmedsci/article/view/1207">Junaid et al. 2021, J Med Sci</a>. Closure by scope: <a href="https://karger.com/fpl/article/75/5/324/836696/Differences-in-Glottal-Closure-and-Visibility-of">Folia Phoniatr Logop 2023</a>. Ratings: <a href="https://www.sciencedirect.com/science/article/abs/pii/S0892199716303605">Poburka, Patel &amp; Bless 2017, J Voice</a>. How strobe sampling works: Mehta, Deliyski &amp; Hillman 2010, JSLHR.</p>
 <ul class="small mut" id="im-cred"></ul></details>`;
 
 /* ---------- state ---------- */
@@ -195,10 +200,10 @@ function camera() {
 }
 
 /* ---------- drawing ---------- */
-const img = {}; const pic = n => img[n] || (img[n] = Object.assign(new Image(), { src: B + n + (/^sag/.test(n) ? '.webp' : '.jpg') }));
+const img = {}; const pic = n => img[n] || (img[n] = Object.assign(new Image(), { src: B + n + (/^sag|front$/.test(n) ? '.webp' : '.jpg') }));
 const text = (g, s, x, y, o = {}) => { g.font = `${o.w || 600} ${o.s || 13.5}px Inter, sans-serif`; g.textAlign = o.a || 'left'; g.textBaseline = 'middle'; g.lineJoin = 'round'; g.lineWidth = 4; g.strokeStyle = o.k || 'rgba(20,8,34,.82)'; g.strokeText(s, x, y); g.fillStyle = o.c || '#fff'; g.fillText(s, x, y); };
 const SAG = { w: 1428, h: 1834 };
-const PATH = [[-90, 905], [40, 790], [170, 700], [330, 632], [600, 616], [850, 612], [1010, 612], [1125, 672], [1196, 790], [1212, 950], [1192, 1160], [1150, 1330], [1112, 1452]];
+const PATH = [[-90, 905], [40, 790], [170, 700], [330, 648], [600, 630], [850, 624], [1010, 618], [1125, 672], [1196, 790], [1212, 950], [1192, 1160], [1150, 1330], [1112, 1452]];
 /* One shaft in one place for both telescopes. Only `look`, the angle at which the light leaves the lens, is different */
 const SHAFT = { x: 1176, y: 1135, ang: 14 };
 const RIG = { r90: { ...SHAFT, look: 90 }, r70: { ...SHAFT, look: 70 }, mirror: { x: 1078, y: 953, ang: 0, look: 90 } };
@@ -251,9 +256,19 @@ function lensInset(g, w) {
   g.strokeStyle = '#ffd166'; g.lineWidth = 2; g.setLineDash([5, 4]); g.beginPath(); g.moveTo(ox, 0); g.lineTo(60, 0); g.moveTo(ox, 0); g.lineTo(ox + Math.cos(l) * 84, Math.sin(l) * 84); g.stroke(); g.setLineDash([]); g.beginPath(); g.arc(ox, 0, 42, 0, l); g.stroke(); g.restore();
   text(g, Math.round(rig.look) + '°', w - R - 9 + 36 * z, R + 9 + 16 * z, { a: 'center', c: '#ffd166', s: w < 460 ? 14 : 18 });
 }
+/* the soft palate rises and meets the back wall when the patient speaks */
+const PAL = { x: 600, y: 410, w: 300, h: 270, n: 9, k: 1.428 };
+function palate(g) { const im = pic('sag-palate'), i = Math.round(ease(vel) * (PAL.n - 1)); if (i && im.naturalWidth) g.drawImage(im, 0, i * PAL.h + 1, PAL.w, PAL.h - 2, PAL.x * PAL.k, (PAL.y + 1) * PAL.k, PAL.w * PAL.k, (PAL.h - 2) * PAL.k); }
+/* the nose from the front: where the tip lies between the turbinates */
+const inNose = () => tool === 'flex' && p >= .17 && p < .475;
+function noseInset(g, w) {
+  const im = pic('nose-front'); if (!im.naturalWidth) return; const R = w < 460 ? 52 : 84, u = R / 25.5, dot = (X, Y, c, f) => { g.beginPath(); g.arc(X * u, (22.5 - Y) * u, 1.9 * u, 0, 7); if (f) { g.fillStyle = f; g.fill(); } g.strokeStyle = c; g.stroke(); };
+  g.save(); g.globalAlpha = clamp((p - .17) * 30) * clamp((.475 - p) * 60); g.translate(w - R - 9, R + 9); g.beginPath(); g.arc(0, 0, R, 0, 7); g.save(); g.clip(); g.drawImage(im, -30 * u, (22.5 - 52) * u, 60 * u, 56 * u); g.lineWidth = 1.6; g.setLineDash([3, 3]); dot(6.5, 19.5, '#ffffffcc'); g.setLineDash([]); g.lineWidth = 2; dot(5.6, 4.2, '#fff', '#ffd166'); g.restore(); g.strokeStyle = '#ffffffdd'; g.lineWidth = 2; g.stroke();
+  text(g, 'From the front', 0, R + 14, { a: 'center', w: 500, s: 12 }); g.restore();
+}
 function sagittal(g, w, h) {
-  const r = tool !== 'flex', im = pic(r ? 'sag-open' : 'sag'), s = Math.max(Math.min(w / 1560, h / 1690), h / 1774), ox = w - SAG.w * s + 40 * s, oy = h - SAG.h * s + 60 * s, mini = w < 230; if (!im.complete || !im.naturalWidth) return false;
-  g.save(); g.translate(ox, oy); g.scale(s, s); g.drawImage(im, 0, 0, SAG.w, SAG.h); if (r) tongue(g);
+  const r = tool !== 'flex', im = pic(r ? 'sag-open' : 'sag-turb'), s = Math.max(Math.min(w / 1560, h / 1690), h / 1774), ox = w - SAG.w * s + 40 * s, oy = h - SAG.h * s + 60 * s, mini = w < 230; if (!im.complete || !im.naturalWidth) return false;
+  g.save(); g.translate(ox, oy); g.scale(s, s); g.drawImage(im, 0, 0, SAG.w, SAG.h); if (r) tongue(g); else palate(g);
   // level of the vocal folds
   g.lineCap = 'round'; g.strokeStyle = '#fff6ec'; g.lineWidth = 17; g.beginPath(); g.moveTo(1000, 1606); g.lineTo(1158, 1628); g.stroke(); g.strokeStyle = '#d9b8a8'; g.lineWidth = 3; g.beginPath(); g.moveTo(1004, 1617); g.lineTo(1156, 1639); g.stroke();
   const fl = light === 'strobe'; let arc = null;
@@ -281,10 +296,10 @@ function sagittal(g, w, h) {
   }
   g.restore();
   if (arc) text(g, Math.round(rig.look) + '°', ox + arc[0] * s, oy + arc[1] * s, { a: 'center', c: '#ffd166', s: mini ? 15 : 17 });
-  if (r && tool !== 'mirror' && !mini) lensInset(g, w);
+  if (r && tool !== 'mirror' && !mini) lensInset(g, w); if (!mini && inNose()) noseInset(g, w);
   if (labels && !mini) {
     const M = r ? [['Soft palate', 1370, 640, 1130, 830], ['Epiglottis', 1370, 1370, 1090, 1260], ['Vocal folds', 1370, 1690, 1165, 1630], [out > .8 && w > 420 ? 'Tongue, pulled forward' : 'Tongue', 760, 1330, 760, 1330], ...(out > .95 ? [['Gauze', 130, 1410, 160, 1290]] : [])]
-      : [['Septum', 640, 360, 640, 440], ['Eustachian tube', 1370, 470, 1104, 604], ['Adenoid', 1370, 330, 1225, 560], ['Soft palate', 780, 860, 1080, 760], ['Epiglottis', 1370, 1130, 1130, 1200], ['Vocal folds', 1370, 1690, 1165, 1630]];
+      : [['Middle turbinate', 640, 415, 640, 415], ['Inferior turbinate', 610, 570, 610, 570], ...(inNose() ? [] : [['Eustachian tube', 1370, 470, 1104, 604], ['Adenoid', 1370, 330, 1225, 560]]), ['Soft palate', 780, 860, 1080, lerp(760, 690, vel)], ['Epiglottis', 1370, 1130, 1130, 1200], ['Vocal folds', 1370, 1690, 1165, 1630]];
     g.font = '600 13.5px Inter, sans-serif';
     for (const [n, x, y, tx, ty] of M) { const X = Math.min(w - 8, ox + x * s), Y = oy + y * s, right = x > 1200; if (x !== tx || y !== ty) { g.strokeStyle = '#ffffffcc'; g.lineWidth = 1.6; g.beginPath(); g.moveTo(X - (right ? g.measureText(n).width * .5 : 0), Y); g.lineTo(ox + tx * s, oy + ty * s); g.stroke(); } text(g, n, X, Y, { a: right ? 'right' : 'center' }); }
   }
@@ -302,23 +317,30 @@ function minis() {
 }
 /* labels on the photographs, in shares of the picture */
 const PHOTO = {
- nose: { im: 'nose', by: 'hawke', note: 'Real picture, left nose. Here a large polyp fills the way to the back.', l: [['Septum', .17, .52], ['Inferior turbinate', .76, .2], ['Polyp in the choana', .47, .4], ['Floor of the nose', .47, .86]] },
- et: { im: 'eustachian', by: 'schr', note: 'Real picture, right side, 70° nasal telescope.', l: [['Eustachian tube opening', .27, .56], ['Torus tubarius', .56, .42], ['Fossa of Rosenmüller', .80, .13]] },
- epi: { im: 'epiglottis', by: 'wel1', note: 'Real picture, turned so that the front is at the bottom.', l: [['Epiglottis', .62, .68], ['Vocal folds', .57, .38], ['Arytenoids', .72, .17], ['Vallecula', .42, .77]] }
+ turb: { im: 'pass-turbinates', by: 'amo', f: [.45, .84], z: 1.3, note: 'Real picture, left nose, flexible scope. An arrow was removed.', l: [['Septum', .19, .42], ['Middle turbinate', .54, .52], ['Inferior turbinate', .84, .80], ['Way along the floor', .46, .93]] },
+ choana: { im: 'pass-choana', by: 'bidkar', f: [.57, .42], z: 1.35, note: 'Real picture, flexible scope. Mirrored to match the left nose, letters removed.', l: [['Septum', .22, .56], ['Nasopharynx', .57, .38], ['Inferior turbinate', .90, .57], ['Floor of the nose', .58, .82]] },
+ et: { im: 'eustachian', by: 'schr', f: [.4, .4], z: 1.2, note: 'Real picture, right side, 70° nasal telescope. Arrows removed.', l: [['Eustachian tube opening', .27, .56], ['Torus tubarius', .56, .42], ['Fossa of Rosenmüller', .64, .17]] },
+ pass: { im: 'pass-valve-adult', by: 'dise', f: [.3, .36], z: 1.9, note: 'Real picture, quiet breathing during sleep endoscopy.', l: [['Back wall of the throat', .55, .13], ['Way down', .30, .36], ['Soft palate', .45, .72]] },
+ oro: { im: 'pass-oropharynx', by: 'dise', f: [.47, .52], z: 1.25, note: 'Real picture, quiet breathing during sleep endoscopy.', l: [['Back wall of the throat', .5, .12], ['Larynx', .47, .45], ['Epiglottis', .5, .77], ['Tonsil', .10, .70], ['Tonsil', .90, .70]] },
+ tongue: { im: 'pass-tongue', by: 'dise', f: [.46, .42], z: 1.3, note: 'Real picture, quiet breathing during sleep endoscopy.', l: [['Back wall of the throat', .5, .12], ['Way to the larynx', .46, .40], ['Epiglottis', .46, .59], ['Vallecula', .68, .74], ['Tongue base', .47, .90]] },
+ epi: { im: 'epiglottis', by: 'wel1', f: [.6, .4], z: 1.15, note: 'Real picture, turned so that the front is at the bottom.', l: [['Epiglottis', .62, .68], ['Vocal folds', .57, .38], ['Arytenoids', .72, .17], ['Vallecula', .42, .77]] }
 };
-function flesh(g, R, a, b) { const gr = g.createRadialGradient(0, 0, R * .1, 0, 0, R); gr.addColorStop(0, a); gr.addColorStop(1, b); return gr; }
-function velum(g, R, labels) { // looking down from the nasopharynx: back wall on top, soft palate below
-  const shut = voicing() ? 1 : task === 'talk' ? .3 : 0; vel += (shut - vel) * .16;
-  const cy = lerp(-R * .10, -R * .30, vel), ry = lerp(R * .40, R * .035, vel), rx = lerp(R * .56, R * .40, vel);
-  g.fillStyle = '#c97b70'; g.fillRect(-R, -R, 2 * R, 2 * R);
-  let gr = g.createLinearGradient(0, -R, 0, R); gr.addColorStop(0, '#a9544d'); gr.addColorStop(.35, '#c4736a'); gr.addColorStop(.62, '#e6a092'); gr.addColorStop(1, '#b9625a'); g.fillStyle = gr; g.fillRect(-R, -R, 2 * R, 2 * R);
-  g.strokeStyle = 'rgba(150,38,40,.32)'; g.lineWidth = 1.5; for (let i = 0; i < 9; i++) { const x = (i - 4) * R * .2, up = i % 2; g.beginPath(); g.moveTo(x, up ? -R * .95 : R * .95); g.bezierCurveTo(x + 18, up ? -R * .82 : R * .8, x - 14, up ? -R * .72 : R * .66, x * .9 + 6, up ? -R * .6 : R * .52); g.stroke(); }
-  g.save(); g.translate(0, cy); g.scale(1, ry / rx); gr = g.createRadialGradient(0, 0, rx * .2, 0, 0, rx * 1.9); gr.addColorStop(0, 'rgba(24,6,6,1)'); gr.addColorStop(.36, 'rgba(44,14,13,1)'); gr.addColorStop(.52, 'rgba(96,36,33,.95)'); gr.addColorStop(.72, 'rgba(150,72,66,.45)'); gr.addColorStop(1, 'rgba(180,90,82,0)'); g.fillStyle = gr; g.beginPath(); g.arc(0, 0, rx * 1.9, 0, 7); g.fill(); g.restore();
-  // the free edge of the palate and the muscle ridge that lifts when it closes
-  const e = cy + ry * .95, my = e + R * (.24 - .05 * vel); g.save(); g.translate(0, my); g.scale(1, .42); gr = g.createRadialGradient(0, -R * .3, R * .05, 0, 0, R * .78); gr.addColorStop(0, '#f6bfb1'); gr.addColorStop(.45, '#e39c8e'); gr.addColorStop(.8, 'rgba(214,136,124,.6)'); gr.addColorStop(1, 'rgba(206,128,118,0)'); g.fillStyle = gr; g.beginPath(); g.arc(0, 0, R * .78, 0, 7); g.fill(); g.restore();
-  g.fillStyle = 'rgba(255,244,238,.55)'; for (const [x, y, a, b] of [[-.16, .10, .10, .016], [.10, .15, .05, .012], [.2, .08, .03, .01], [-.05, .22, .07, .012]]) { g.beginPath(); g.ellipse(x * R, e + y * R, a * R, b * R, x * .4, 0, 7); g.fill(); }
-  if (labels) { text(g, 'Back wall of the throat', 0, -R * .72, { a: 'center' }); text(g, 'Soft palate', 0, e + R * .34, { a: 'center' }); if (vel < .5) text(g, 'Way down to the larynx', 0, cy, { a: 'center', w: 500 }); else text(g, 'Closed', 0, cy - R * .1, { a: 'center', w: 500 }); }
+/* where along the way each picture is seen */
+const WAY = { flex: [[.17, .335, 'turb'], [.335, .475, 'choana'], [.475, .565, 'et'], [.565, .64, 'valve'], [.64, .69, 'pass'], [.69, .75, 'oro'], [.75, .795, 'tongue'], [.795, .825, 'epi']], mouth: [[.08, .60, 'mouth']] };
+const place = () => WAY[tool === 'flex' ? 'flex' : 'mouth'].find(a => p >= a[0] && p < a[1]);
+/* one photograph. It grows toward the opening as the tip moves on */
+function photo(g, R, o, t, lab) {
+  const im = pic(o.im); if (!im.complete || !im.naturalWidth) return; const a = im.naturalWidth / im.naturalHeight, H = 2 * R * 1.03, Wd = H * a, z = lerp(1, o.z, ease(t)), [fx, fy] = o.f, k = 1 - 1 / z, cx = lerp(.5, fx, k), cy = lerp(.5, fy, k);
+  const at2 = (x, y) => [(x - cx) * Wd * z, (y - cy) * H * z]; g.drawImage(im, ...at2(0, 0), Wd * z, H * z);
+  if (lab) for (const [n, x, y] of o.l) { const [X, Y] = at2(x, y); if (Math.abs(Y) > R * .87) continue; g.font = '600 13.5px Inter, sans-serif'; const tw = g.measureText(n).width / 2 + 6, lim = Math.max(0, Math.sqrt(Math.max(0, R * R - Y * Y)) - tw); text(g, n, clamp(X, -lim, lim), Y, { a: 'center' }); }
 }
+/* the velopharyngeal valve: the same patient at rest and during speech */
+function valve(g, R, t, lab) {
+  const a = pic('pass-valve-open'), b = pic('pass-valve-closed'); if (!a.naturalWidth || !b.naturalWidth) return; const z = 2 * R * 1.07, al = g.globalAlpha, e = ease(vel);
+  g.save(); g.translate(0, -e * R * .03); g.drawImage(a, -z / 2, -z / 2, z, z); g.globalAlpha = al * e; g.drawImage(b, -z / 2, -z / 2, z, z); g.restore();
+  if (lab) { text(g, 'Back wall and adenoid', 0, -R * .5, { a: 'center' }); text(g, 'Soft palate', 0, R * .72, { a: 'center' }); text(g, vel < .5 ? 'Open' : 'Closed', 0, lerp(R * .16, R * .1, e), { a: 'center', c: '#ffd166', s: 15 }); text(g, 'Side wall', -R * .72, R * .1, { a: 'center', w: 500 }); text(g, 'Side wall', R * .72, R * .1, { a: 'center', w: 500 }); }
+}
+function flesh(g, R, a, b) { const gr = g.createRadialGradient(0, 0, R * .1, 0, 0, R); gr.addColorStop(0, a); gr.addColorStop(1, b); return gr; }
 function mouth(g, R, labels) { // tongue below, palate above, uvula ahead
   g.fillStyle = flesh(g, R, '#2a0d0c', '#5a2220'); g.fillRect(-R, -R, 2 * R, 2 * R); const z = lerp(.7, 1.25, ease((p - .15) / .4));
   let gr = g.createLinearGradient(0, -R, 0, -R * .1); gr.addColorStop(0, '#d98b7e'); gr.addColorStop(1, '#9a4641'); g.fillStyle = gr; g.beginPath(); g.moveTo(-R, -R); g.lineTo(R, -R); g.lineTo(R, R * .1); g.bezierCurveTo(R * .72, -R * .42 * z, R * .3, -R * .46 * z, R * .1, -R * .34 * z); g.quadraticCurveTo(R * .07, -R * .02, 0, 0); g.quadraticCurveTo(-R * .07, -R * .02, -R * .1, -R * .34 * z); g.bezierCurveTo(-R * .3, -R * .46 * z, -R * .72, -R * .42 * z, -R, R * .1); g.fill();
@@ -329,13 +351,12 @@ function mouth(g, R, labels) { // tongue below, palate above, uvula ahead
 let vel = 0;
 function over(g, w, h, cam) {
   const R = Math.min(w, h) / 2, mir = tool === 'mirror', labels = show && w > 230; g.save(); g.translate(w / 2, h / 2); g.beginPath(); g.arc(0, 0, R, 0, 7); g.save(); g.clip();
-  const st = tool === 'flex' ? [[.10, .42, 'nose'], [.42, .555, 'et'], [.555, .665, 'velum'], [.665, .81, 'epi']] : [[.08, .60, 'mouth']];
-  const cur = st.find(a => p >= a[0] && p < a[1]);
+  const st = WAY[tool === 'flex' ? 'flex' : 'mouth'], cur = place();
   if (p < (st[0][0])) { g.fillStyle = '#000'; g.fillRect(-R, -R, 2 * R, 2 * R); if (w > 230) { text(g, tool === 'flex' ? 'Tip outside the nose' : mir ? 'Mirror outside the mouth' : 'Tip outside the mouth', 0, -8, { a: 'center', k: '#000' }); text(g, 'Press “Next step”', 0, 18, { a: 'center', w: 500, s: 13, k: '#000' }); } }
   else if (cur) {
-    const t = (p - cur[0]) / (cur[1] - cur[0]), fade = Math.min(1, t * 6, (1 - t) * 7 + .15); g.fillStyle = '#0a0305'; g.fillRect(-R, -R, 2 * R, 2 * R); g.globalAlpha = clamp(fade);
-    if (PHOTO[cur[2]]) { const o = PHOTO[cur[2]], im = pic(o.im); if (im.complete && im.naturalWidth) { const z = lerp(1.0, 1.22, t), a = im.naturalWidth / im.naturalHeight, H = 2 * R * z * (a < 1.1 ? 1.02 : 1), Wd = H * a; g.drawImage(im, -Wd / 2, -H / 2, Wd, H); if (labels) for (const [n, x, y] of o.l) { g.font = '600 13.5px Inter, sans-serif'; const X = clamp((x - .5) * Wd, -R * .93, R * .93), Y = (y - .5) * H; const tw = g.measureText(n).width / 2 + 6, lim = Math.sqrt(Math.max(0, R * R - Y * Y)) - tw; text(g, n, clamp(X, -Math.max(0, lim), Math.max(0, lim)), Y, { a: 'center' }); } } }
-    else (cur[2] === 'velum' ? velum : mouth)(g, R, labels);
+    const t = (p - cur[0]) / (cur[1] - cur[0]), nx = st[st.indexOf(cur) + 1], last = nx ? 0 : clamp((t - .75) * 4), mix = nx ? ease(clamp((t - .84) / .16)) : 0; g.fillStyle = '#0a0305'; g.fillRect(-R, -R, 2 * R, 2 * R);
+    const one = (k, u, a, l) => { if (a <= 0) return; g.globalAlpha = a; if (k === 'mouth') mouth(g, R, l); else if (k === 'valve') valve(g, R, u, l); else photo(g, R, PHOTO[k], u, l); };
+    one(cur[2], t, (cur === st[0] ? Math.min(1, t * 8) : 1) * (1 - last * .85), labels && mix < .4); if (mix) one(nx[2], 0, mix, labels && mix > .6);
     g.globalAlpha = 1;
   } else if (labels && cam.vis > .5) {
     const T = S.TEX[cam.tex], M = T.marks, f = ([x, y]) => [(x - cam.C[0]) / cam.Z * R, (y - cam.C[1]) / cam.Z * R * (mir ? -1 : 1)], c = sim(), o = ab * 105; g.globalAlpha = (cam.vis - .5) * 2;
@@ -350,9 +371,10 @@ function over(g, w, h, cam) {
   g.restore();
 }
 function hud() {
-  const inside = tool === 'flex' ? p >= .81 : p >= .6, cur = tool === 'flex' ? (p < .10 ? '' : p < .42 ? 'nose' : p < .555 ? 'et' : p < .665 ? '' : p < .81 ? 'epi' : '') : ''; let s;
-  if (cur) { const o = PHOTO[cur], c = src[o.by]; s = `${o.note} <a href="${c[2]}" target="_blank" rel="noopener">${c[0]}</a>, ${c[1]}`; }
-  else if (!inside) s = tool === 'flex' ? (p < .10 ? 'The camera is outside.' : 'Drawing. The palate closes on /i/ and on speech sounds, and drops for nose breathing.') : (p < .08 ? (tool === 'mirror' ? 'The mirror is outside.' : 'The telescope is outside.') : `Drawing. The ${tool === 'mirror' ? 'mirror' : 'telescope'} slides over the tongue without touching it.`);
+  const at1 = place(), cur = tool === 'flex' && at1 ? at1[2] : '', inside = tool === 'flex' ? p >= .825 : p >= .6; let s;
+  if (cur === 'valve') s = `Real pictures of one child, at rest and during speech. The bulge at the back is typical of a child’s adenoid. Letters cropped. ${cite('vpv')}`;
+  else if (cur) { const o = PHOTO[cur]; s = `${o.note} ${cite(o.by)}`; }
+  else if (!inside) s = tool === 'flex' ? 'The camera is outside.' : (p < .08 ? (tool === 'mirror' ? 'The mirror is outside.' : 'The telescope is outside.') : `Drawing. The ${tool === 'mirror' ? 'mirror' : 'telescope'} slides over the tongue without touching it.`);
   const v = voicing() || task === 'talk', f = rec && rec.vib ? Math.round(rec.f0) : 0; if (!cur && inside) { const irr = sim().irr;
     s = !v ? 'No voice. ' + (light === 'strobe' ? 'Without a pitch to follow, the stroboscope gives steady light.' : 'Steady light: judge colour and movement.') : light === 'white' ? `Voice at ${f} Hz in steady light. The edges are only a blur.` : irr > .15 ? `About ${f} Hz, but irregular. The flash cannot follow the pitch, so the picture jumps.` : flash === 'lock' ? `Flash locked at ${f} Hz. The picture stands still.` : `Voice at ${f} Hz, shown as about 1 cycle per second.`;
     if (task === 'talk' && light === 'strobe') s = 'Short words are too brief for the stroboscope. Use a held vowel.'; }
@@ -369,6 +391,7 @@ function frame(now) {
   const e = 1 - Math.exp(-dt * 5), R0 = RIG[tool]; if (R0) for (const k in R0) rig[k] = still ? R0[k] : lerp(rig[k], R0[k], e);
   const wantOut = tool !== 'flex' && goal > .01 ? 1 : 0; out = still ? wantOut : clamp(out + (wantOut ? dt : -dt) / 1.5);
   const aim = tool !== 'flex' && out < .97 ? Math.min(goal, .02) : goal; p += (aim - p) * (1 - Math.exp(-dt * 2.6)); if (Math.abs(goal - p) < .0012) p = goal; if (document.activeElement !== $('im-p')) $('im-p').value = p;
+  { const shut = task === 'ee' ? 1 : task === 'talk' ? .62 + .38 * Math.sin(tt * 6.1) : 0; vel += (shut - vel) * (1 - Math.exp(-dt * 7)); }
   const c = sim(), v = voicing(), want = v ? 0 : task === 'sniff' ? ((tt * .55 % 1) < .5 ? 1.45 : .28) : .86 + .12 * Math.sin(tt * 1.7);
   ab += (want - ab) * (1 - Math.exp(-dt * (task === 'sniff' ? 9 : 8))); voice += ((v && ab < .12 ? 1 : 0) - voice) * (1 - Math.exp(-dt * 16)); sq += ((v ? 1 : 0) - sq) * (1 - Math.exp(-dt * 6));
   const cam = camera(), wantC = tool === 'r90' ? (v ? 0 : 46) : tool === 'flex' ? lerp(64, v ? 0 : 14, cam.near) : v ? 0 : 10; cov += (wantC + (c.cov || 0) * sq - cov) * .12;
@@ -393,7 +416,7 @@ function loops(now) { if (still) return; root.querySelectorAll('.im-loop').forEa
 function card() {
   const a = STEPS[tool], s = a[step], li = x => `<ul>${x.map(t => `<li>${t}</li>`).join('')}</ul>`;
   $('im-n').textContent = `Step ${step + 1} of ${a.length}`;
-  $('im-card').innerHTML = `<h3>${s.t}</h3><div class="im-3"><div><b>What you do</b>${li(s.d)}</div><div><b>What you say</b><p>${s.s}</p></div><div><b>What you look for</b>${li(s.l)}</div></div>`;
+  $('im-card').innerHTML = `<h3>${s.t}</h3><div class="im-3"><div><b>What you do</b>${li(s.d)}</div><div><b>What you say</b><p>${s.s}</p></div><div><b>What you look for</b>${li(s.l)}</div></div>${s.fig || ''}`;
   $('im-back').disabled = step === 0; $('im-next').disabled = step === a.length - 1; bars();
 }
 /* controls appear only when they can do something */
@@ -467,8 +490,8 @@ function build(el) {
   $('im-p').addEventListener('input', e => { goal = p = +e.target.value; const a = STEPS[tool]; let i = 0; a.forEach((s, k) => { if (p >= s.at - .06) i = k; }); if (i !== step) go(i, false); });
   $('im-pitch').addEventListener('input', e => { pitch = +e.target.value; tune(); }); $('im-loud').addEventListener('input', e => { loud = +e.target.value; tune(); });
   const F = $('im-form'); F.addEventListener('submit', compare); F.addEventListener('input', e => { if (e.target.type === 'range') e.target.parentElement.querySelector('output').textContent = e.target.value + '%'; });
-  $('im-cred').innerHTML = [['Side view of the head', 'lynch'], ['Moving larynx and normal stroboscopy', 'thomas'], ['Nose', 'hawke'], ['Eustachian tube', 'schr'], ['Epiglottis', 'wel1'], ['Breathing', 'mel'], ['Voicing', 'mel2'], ['Nodule, cyst, polyp', 'chou'], ['Polyp in theatre', 'wel'], ['Reinke’s edema', 'cardoso'], ['Paralysis films', 'wang'], ['Bowed left fold', 'kama'], ['Granuloma', 'gran'], ['White patches and cancer', 'klimza']].map(([n, k]) => `<li>${n}: ${cite(k)}. ${/^(lynch|thomas)$/.test(k) ? 'Adapted.' : 'Cropped, some turned.'}</li>`).join('');
-  setTool('mirror'); setLight('white'); setFlash('slow'); setCase('normal'); chapter('ways', false); new ResizeObserver(() => { mini = false; }).observe(root); for (const n of ['sag', 'sag-open', 'sag-tongue', 'sag-hand', 'nose', 'eustachian', 'epiglottis']) pic(n);
+  $('im-cred').innerHTML = [['Side view of the head', 'lynch'], ['Moving larynx and normal stroboscopy', 'thomas'], ['Turbinates', 'amo'], ['Back of the nose', 'bidkar'], ['Velopharyngeal valve', 'vpv'], ['Open valve, throat and tongue base', 'dise'], ['Polyp in the nose', 'hawke'], ['Eustachian tube', 'schr'], ['Epiglottis', 'wel1'], ['Breathing', 'mel'], ['Voicing', 'mel2'], ['Nodule, cyst, polyp', 'chou'], ['Polyp in theatre', 'wel'], ['Reinke’s edema', 'cardoso'], ['Paralysis films', 'wang'], ['Bowed left fold', 'kama'], ['Granuloma', 'gran'], ['White patches and cancer', 'klimza']].map(([n, k]) => `<li>${n}: ${cite(k)}. ${/^(lynch|thomas)$/.test(k) ? 'Adapted.' : 'Cropped, some turned.'}</li>`).join('');
+  setTool('mirror'); setLight('white'); setFlash('slow'); setCase('normal'); chapter('ways', false); new ResizeObserver(() => { mini = false; }).observe(root); for (const n of ['sag-turb', 'sag-palate', 'nose-front', 'pass-turbinates', 'pass-choana', 'pass-valve-open', 'pass-valve-closed', 'pass-valve-adult', 'pass-oropharynx', 'pass-tongue', 'sag-open', 'sag-tongue', 'sag-hand', 'eustachian', 'epiglottis']) pic(n);
 }
 return {
   enter(el) { if (!ready) build(el); live = true; prev = performance.now(); if (!raf) raf = requestAnimationFrame(frame); if (ch === 'strobe' && window.StrobeLab) StrobeLab.enter($('lab-strobe')); },
