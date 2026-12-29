@@ -111,11 +111,11 @@ const TABLE = [
  ['What the patient can do', '', 'Breathing and held vowels', 'Held vowels, mostly /i/. No natural speech.', 'Held vowels, mostly /i/. No natural speech.', 'Speech, singing, swallowing, breathing tasks'],
  ['Picture', '', 'Small and reflected: the front is at the top. No recording.', 'Large, bright and sharp. Best for edges and the mucosal wave.', 'Large, bright and sharp. Best for edges and the mucosal wave.', 'Smaller and wider. Chip-tip scopes are much sharper than fibre scopes.'],
  ['Good for', '', 'A first look at colour, masses and movement', 'Edges and wave, including the front of the folds', 'Edges and wave. Zoom helps with fine detail.', 'Nose, Eustachian tube, soft palate, movement of the folds, muscle tension'],
- ['Anterior commissure seen', '121 patients, both telescopes', 'Not studied', '92.6%', '82.6%', 'Not studied'],
- ['Area below the folds seen', 'same study', 'Not studied', '91.7%', '85.1%', 'Not studied'],
- ['Laryngeal side of the epiglottis seen', 'same study', 'Not studied', '94.2%', '84.3%', 'Not studied'],
- ['Pyriform sinuses seen', 'same study, no clear difference', 'Not studied', '95.0%', '92.6%', 'Not studied'],
- ['Complete closure recorded', '21 healthy speakers, low pitch, loud voice', 'Not studied', '47.6%', '47.6%', '81.0%. The tool itself changes what you see.'],
+ ['Anterior commissure seen', '121 patients, both telescopes', 'Not in this study', '92.6%', '82.6%', 'Not in this study'],
+ ['Area below the folds seen', 'same study', 'Not in this study', '91.7%', '85.1%', 'Not in this study'],
+ ['Laryngeal side of the epiglottis seen', 'same study', 'Not in this study', '94.2%', '84.3%', 'Not in this study'],
+ ['Pyriform sinuses seen', 'same study, no clear difference', 'Not in this study', '95.0%', '92.6%', 'Not in this study'],
+ ['Complete closure recorded', '21 healthy speakers, low pitch, loud voice', 'Not in this study', '47.6%', '47.6%', '81.0%. The tool itself changes what you see.'],
  ['Hard when', '', 'Strong gag, small mouth opening, noisy breathing', 'Strong gag, small mouth opening, young children', 'Strong gag, small mouth opening, young children', 'Narrow nose, bleeding risk']
 ];
 const HTML = `<h2 id="pl-h3">Examine the larynx</h2>
