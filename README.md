@@ -24,12 +24,22 @@ for every PVQD recording, used by the chart "Your voice among the PVQD voices".
 ## Voice production lab (`#production`, instructors only for now)
 
 Opened from the instructor dashboard; the database must list the account as an instructor. Students see no link to it.
-`production-model.js` holds the physics (two-mass vocal fold model after Steinecke & Herzel 1995, and a 43-section vocal tract
-with vowels fitted to Peterson & Barney 1952) and doubles as the audio worklet. `production.js` and `production.css` are the page.
-The section "How we look at the larynx" is `production-imaging.js` (exam steps, examples, ratings) and `imaging-scope.js` (WebGL camera
-view: a real larynx picture moved by the two-mass model). Pictures are in `imaging/`; their authors and licences are in `imaging/README.md`.
-When any of these files changes, raise `V` in the `Production` block of `app.js`.
+The lab is built around power, source and filter. Each tab has its own address, such as `#production/source`.
+
+| File | Part |
+|---|---|
+| `production.js` | Shell, tabs, shared voice and sound, Overview, Source, Filter |
+| `production-power.js` | Power: one breath of speech, and lung pressure from /pi pi pi/ |
+| `production-strobe.js`, `.css` | Examine: how the stroboscope makes slow motion |
+| `production-imaging.js`, `imaging-scope.js` | Examine: exam steps, examples and ratings; WebGL camera view of a real larynx picture |
+| `production-cases.js` | Find the problem: practice patients |
+| `production-model.js` | The physics: two-mass vocal fold model (Steinecke & Herzel 1995), vocal tract in 43 sections with vowels fitted to Peterson & Barney (1952), and speaker scaling. Also the audio worklet |
+| `production.css` | Styles for the lab |
+
+Pictures: `imaging/README.md` and `stages/README.md` list authors and licences.
+When any of these files changes, raise `V` in the `Production` block of `app.js` (and in `production.js` when the model changes).
 To open it to students, change the check in `Production.enter()` in `app.js` and add a link to the menu.
+To move it to its own site, copy the files above with `imaging/`, `stages/` and the few recordings named in `production-cases.js`; it needs only an element with the id `v-production`, the base styles of `index.html`, and a call to `ProductionLab.enter()`.
 
 ## Database updates (run in order in the Supabase SQL editor)
 

@@ -17,3 +17,5 @@ Every picture is openly licensed. Keep the credit when you reuse one. CC BY-SA p
 | `leuk-*.jpg` | Klimza et al. 2021, Fig. 3, [doi 10.3389/fonc.2021.772255](https://doi.org/10.3389/fonc.2021.772255) | CC BY 4.0 | Cropped |
 | `paralysis.jpg` | Kamarudin et al. 2022, Fig. 1, [doi 10.7759/cureus.27801](https://doi.org/10.7759/cureus.27801) | CC BY 4.0 | Cropped |
 | `uvfp-pre.jpg`, `uvfp-post.jpg` and the two films (played from Wikimedia Commons) | Wang et al. 2011, [doi 10.1371/journal.pone.0019128](https://doi.org/10.1371/journal.pone.0019128) | CC BY 2.5 | Frames |
+| `strobe-horse.jpg` | Eadweard Muybridge, *Animal Locomotion*, plate 626 (1887), via Wikimedia Commons | Public domain | 15 frames in one strip |
+| `strobe-neck.webp` | Computer-rendered for this lab | Own work | none |

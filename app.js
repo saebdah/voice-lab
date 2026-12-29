@@ -175,7 +175,7 @@ function header(){
 function route(){
  const h=location.hash.slice(1)||'home';
  if(h==='instructor'){header();show('instructor');Admin.enter();return}
- if(h==='production'){header();Production.enter();return}
+ if(/^production(\/|$)/.test(h)){header();Production.enter();return}
  if(h==='guide'){header();renderGuide();show('guide');return}
  header();
  if(!SESSION){show('login');return}
@@ -187,7 +187,7 @@ function route(){
  if(h==='profile'){show('profile');renderProfile();return}
  renderHome();show('home');
 }
-addEventListener('hashchange',()=>{if(location.hash!=='#production'){Production.leave();Admin.next=null}if(location.hash!=='#voice')Voice.stopIfRecording();if(location.hash!=='#measure'&&typeof Measure!=='undefined')Measure.stopAc&&Measure.stopAc();if(location.hash!=='#measure'&&typeof Measure!=='undefined')Measure.stopIfRecording();route()});
+addEventListener('hashchange',()=>{if(!/^#production(\/|$)/.test(location.hash)){Production.leave();Admin.next=null}if(location.hash!=='#voice')Voice.stopIfRecording();if(location.hash!=='#measure'&&typeof Measure!=='undefined')Measure.stopAc&&Measure.stopAc();if(location.hash!=='#measure'&&typeof Measure!=='undefined')Measure.stopIfRecording();route()});
 document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g){if(g.dataset.go==='practice'){cur=null;ACTIVE=null}location.hash=g.dataset.go;if(location.hash==='#'+g.dataset.go)route()}});
 
 /* ================= student sign in ================= */
@@ -800,13 +800,13 @@ const Admin=(()=>{
 
 /* ================= voice production lab: instructors only, files load on demand ================= */
 const Production=(()=>{
- const V='2';let files=null;
+ const V='3';let files=null;
  const add=(tag,o)=>new Promise((ok,no)=>{const e=Object.assign(document.createElement(tag),o);e.onload=ok;e.onerror=no;document.head.append(e)});
  async function enter(){
-  if(!(await Admin.isInstructor())){if(location.hash==='#production'){Admin.next='production';show('instructor');Admin.enter()}return}
-  try{await(files=files||(async()=>{await add('link',{rel:'stylesheet',href:'production.css?v='+V});await add('script',{src:'production-model.js?v='+V});for(const f of['imaging-scope.js','production-imaging.js','production.js'])await add('script',{src:f+'?v='+V})})())}
+  if(!(await Admin.isInstructor())){if(/^#production(\/|$)/.test(location.hash)){Admin.next='production';show('instructor');Admin.enter()}return}
+  try{await(files=files||(async()=>{for(const f of['production.css','production-strobe.css'])await add('link',{rel:'stylesheet',href:f+'?v='+V});await add('script',{src:'production-model.js?v='+V});for(const f of['imaging-scope.js','production-imaging.js','production-strobe.js','production-power.js','production-cases.js','production.js'])await add('script',{src:f+'?v='+V})})())}
   catch(e){files=null;setSync('Could not load the page. Check the connection and try again.');return}
-  if(location.hash!=='#production')return;
+  if(!/^#production(\/|$)/.test(location.hash))return;
   show('production');window.ProductionLab.enter();
  }
  return{enter,leave(){if(window.ProductionLab)window.ProductionLab.leave()}};
