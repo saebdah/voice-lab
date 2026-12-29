@@ -24,10 +24,10 @@ const MIRROR = [
  { at: 1, t: 'Look, at rest and with voice', d: ['Move the mirror as little as possible. Turn it a little to each side to see the side walls.', 'Compare quiet breathing with a held /i/.', 'If it fogs, take it out, warm it and try again.'], s: '“Breathe in … say eee … breathe in … say eee.”', l: ['Tongue base, valleculae and epiglottis', 'Arytenoids: do both move?', 'Folds: colour, swelling, masses. Only you see this, and nothing is recorded.'] }
 ];
 const rigid = a => [
- { at: 0, t: 'Get ready', d: ['Seat the patient upright, leaning slightly forward. The head stays the same for both telescopes: 70° and 90° are angles of the lens, not of the head.', 'Take out loose dentures. Warm or defog the lens.', 'Use topical anaesthetic only if the gag reflex needs it, following your clinic’s protocol.'], s: '“Open wide. I will rest this over your tongue. It will not go down your throat.”', l: ['How far does the mouth open?', 'Tonsil size and tongue height: they decide how easy this will be'] },
+ { at: 0, t: 'Get ready', d: ['Seat the patient upright, leaning slightly forward. 70° and 90° are angles of the lens, not of the shaft and not of the head.', 'Take out loose dentures. Warm or defog the lens.', 'Use topical anaesthetic only if the gag reflex needs it, following your clinic’s protocol.'], s: '“Open wide. I will rest this over your tongue. It will not go down your throat.”', l: ['How far does the mouth open?', 'Tonsil size and tongue height: they decide how easy this will be'] },
  HOLD,
  { at: .4, t: 'Over the tongue', d: ['Slide the telescope in along the midline.', 'Keep off the tongue base, the uvula and the back wall.'], s: '“Pant softly, like a dog.” Light panting calms the gag.', l: ['Uvula in the midline', 'A clear path below the soft palate'], ph: 'mouth' },
- { at: .78, t: a === 70 ? 'Raise the handle until the folds appear' : 'Keep the telescope level and look down', d: a === 70 ? ['The lens looks 70° away from the shaft, so a level telescope would look at the back wall. Raise the handle a little and the view turns down the throat.', 'Raise it a little more to bring the front of the folds into view.'] : ['The lens looks 90° away from the shaft, which is straight down when the telescope is level.', 'If the epiglottis hides the front, ask for /i/ or lift the lens slightly.'], s: '“Say eee.” The /i/ lifts the palate and brings the epiglottis forward.', l: ['Arytenoids at the top of the picture', 'Anterior commissure at the bottom. ' + (a === 70 ? 'This angle usually shows it.' : 'It is more often hidden at this angle.')] },
+ { at: .78, t: 'Let the lens look down', d: ['Bring the tip just under the uvula and past the tip of the epiglottis, without touching either.', `The shaft does not bend. The light leaves the lens at ${a}° to it and turns down to the folds.`, 'Switch between 70° and 90° above: the shaft stays where it is, and only the lens and its light change.', 'If the epiglottis hides the front of the folds, ask for /i/.'], s: '“Say eee.” The /i/ brings the epiglottis forward.', l: ['Arytenoids at the top of the picture', 'Anterior commissure at the bottom. ' + (a === 70 ? 'In one study it was seen in 92.6% of patients with this lens, and in 82.6% with 90°.' : 'In one study it was seen in 82.6% of patients with this lens, and in 92.6% with 70°.')] },
  { at: 1, t: 'Hold still and record', d: ['Come closer until the folds fill the picture, then focus.', 'Record sniff and /i/ in steady light first. Then switch to the stroboscope.', 'Ask for at least two to three seconds of steady voice on each task.'], s: '“Say eee, comfortable and steady. Again, higher. Again, louder. Now slide up.”', l: ['Sharp edges and wave detail: the strength of the rigid telescope', 'Remember: the tongue is held, so this is not natural speech'] }
 ];
 const STEPS = { mirror: MIRROR, flex: FLEX, r70: rigid(70), r90: rigid(90) };
@@ -99,20 +99,23 @@ const seg = (k, o, v) => `<div class="pl-seg" role="group">${Object.entries(o).m
 const CH = { ways: ['Ways to see it', 'Ways to see the larynx'], exam: ['Do the exam', 'Do the exam yourself'], tools: ['Compare the tools', 'Which tool, and when?'], strobe: ['Stroboscope', 'The stroboscope'], judge: ['What to judge', 'What to judge in slow motion'], cases: ['Clinical examples', 'Clinical examples'] };
 const WAYS = [
  ['mirror', 'Mirror', 'A small mirror at the back of the throat reflects light down and the picture back.', 'A quick first look, with no camera'],
- ['r70', 'Rigid telescope, 70°', 'Lies over the tongue. Its lens looks 70° away from the shaft.', 'Sharp detail, up to the front of the folds'],
- ['r90', 'Rigid telescope, 90°', 'Lies over the tongue. Its lens looks 90° away from the shaft.', 'Sharp detail, from straight above'],
+ ['r70', 'Rigid telescope, 70°', 'Lies over the tongue. Its lens looks 70° away from the shaft.', 'Sharp detail. Shows the front of the folds more often'],
+ ['r90', 'Rigid telescope, 90°', 'Lies over the tongue. Its lens looks 90° away from the shaft.', 'Sharp detail. The same shaft, a different lens'],
  ['flex', 'Flexible scope', 'Goes through the nose, and its tip bends down behind the palate.', 'Natural speech, singing and swallowing']
 ];
 /* rows of the comparison: mirror, 70, 90, flexible */
 const TABLE = [
  ['Way in', '', 'Mouth', 'Mouth', 'Mouth', 'Nose'],
- ['Patient', '', 'Upright, leaning slightly forward, tongue held', 'Upright, leaning slightly forward, tongue held', 'The same position as for 70°', 'Sits naturally, mouth free'],
- ['How it is held', '', 'Glass side down, its back against the uvula', 'Handle slightly raised, so that the lens looks down', 'Shaft level, so that the lens looks straight down', 'Thumb lever bends the tip'],
+ ['Patient', '', 'Upright, leaning slightly forward, tongue held', 'Upright, leaning slightly forward, tongue held', 'Upright, leaning slightly forward, tongue held', 'Sits naturally, mouth free'],
+ ['How it is held', '', 'Glass side down, its back against the uvula', 'Shaft over the tongue. The light leaves the lens at 70° to the shaft.', 'The same shaft in the same place. The light leaves the lens at 90° to it.', 'Thumb lever bends the tip'],
  ['What the patient can do', '', 'Breathing and held vowels', 'Held vowels, mostly /i/. No natural speech.', 'Held vowels, mostly /i/. No natural speech.', 'Speech, singing, swallowing, breathing tasks'],
  ['Picture', '', 'Small and reflected: the front is at the top. No recording.', 'Large, bright and sharp. Best for edges and the mucosal wave.', 'Large, bright and sharp. Best for edges and the mucosal wave.', 'Smaller and wider. Chip-tip scopes are much sharper than fibre scopes.'],
- ['Best view of', '', 'A first look at colour, masses and movement', 'Anterior commissure, below the folds, laryngeal side of the epiglottis', 'Back of the larynx and the folds from straight above', 'Nose, Eustachian tube, soft palate, movement of the folds, muscle tension'],
- ['Anterior commissure seen', 'one clinic study of both telescopes', 'Not part of that study', '92.6% of patients', '82.6% of patients', 'Not part of that study'],
- ['Complete closure recorded', 'same speakers, quiet voice', 'Not part of that study', '47.6%. Scope and posture change what you see.', '47.6%. Scope and posture change what you see.', '81%'],
+ ['Good for', '', 'A first look at colour, masses and movement', 'Edges and wave, including the front of the folds', 'Edges and wave. Zoom helps with fine detail.', 'Nose, Eustachian tube, soft palate, movement of the folds, muscle tension'],
+ ['Anterior commissure seen', '121 patients, both telescopes', 'Not studied', '92.6%', '82.6%', 'Not studied'],
+ ['Area below the folds seen', 'same study', 'Not studied', '91.7%', '85.1%', 'Not studied'],
+ ['Laryngeal side of the epiglottis seen', 'same study', 'Not studied', '94.2%', '84.3%', 'Not studied'],
+ ['Pyriform sinuses seen', 'same study, no clear difference', 'Not studied', '95.0%', '92.6%', 'Not studied'],
+ ['Complete closure recorded', '21 healthy speakers, low pitch, loud voice', 'Not studied', '47.6%', '47.6%', '81.0%. The tool itself changes what you see.'],
  ['Hard when', '', 'Strong gag, small mouth opening, noisy breathing', 'Strong gag, small mouth opening, young children', 'Strong gag, small mouth opening, young children', 'Narrow nose, bleeding risk']
 ];
 const HTML = `<h2 id="pl-h3">Examine the larynx</h2>
@@ -163,10 +166,10 @@ ${TABLE.map(([h, sm, ...c]) => `<tr><th>${h}${sm ? `<small>${sm}</small>` : ''}<
 
 <details class="pl-more"><summary>Sources, picture credits and limits</summary>
 <ul><li>The moving picture is a warped frame of one healthy larynx (J. P. Thomas). Lesions are drawn on it. The photographs and films under each example are real patients.</li>
-<li>The side view is P. J. Lynch’s medical illustration. For the mirror and the rigid telescopes, his picture was reshaped to open the mouth and bring the tongue and epiglottis forward. The gloved hand, gauze, mirror and scopes were drawn for this lab. Sizes and angles are approximate.</li>
+<li>The side view is P. J. Lynch’s medical illustration. For the mirror and the rigid telescopes, his picture was reshaped to open the mouth and bring the tongue and epiglottis forward. The gloved hand, gauze, mirror and scopes were drawn for this lab. Sizes are approximate. The telescope is drawn in one position for both lenses so that you can compare them. In a real exam you adjust the position until the folds are in view.</li>
 <li>On a real scope the front of the larynx is at the bottom and the patient’s right is on the left, as here. A mirror, and the operating microscope, show the front at the top.</li>
 <li>This page teaches how to look. It does not replace supervised training or a medical diagnosis.</li></ul>
-<p class="small mut">Mirror: <a href="https://www.merckmanuals.com/professional/ear-nose-and-throat-disorders/how-to-do-throat-procedures/how-to-do-mirror-laryngoscopy">Merck Manual, How to do mirror laryngoscopy</a>; <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC3828097">Ponka &amp; Baddar 2013, Can Fam Physician</a>. Views by angle: <a href="https://jamanetwork.com/journals/jamaotolaryngology/fullarticle/482999">Clinical evaluation of 70° and 90° laryngeal telescopes</a>. Closure by scope: <a href="https://pubmed.ncbi.nlm.nih.gov/37004509/">Folia Phoniatr Logop 2023</a>. Ratings: <a href="https://www.sciencedirect.com/science/article/abs/pii/S0892199716303605">Poburka, Patel &amp; Bless 2017, J Voice</a>. How strobe sampling works: Mehta, Deliyski &amp; Hillman 2010, JSLHR.</p>
+<p class="small mut">Mirror: <a href="https://www.merckmanuals.com/professional/ear-nose-and-throat-disorders/how-to-do-throat-procedures/how-to-do-mirror-laryngoscopy">Merck Manual, How to do mirror laryngoscopy</a>; <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC3828097">Ponka &amp; Baddar 2013, Can Fam Physician</a>. Views by angle: <a href="https://jamanetwork.com/journals/jamaotolaryngology/fullarticle/482999">Clinical evaluation of 70° and 90° laryngeal telescopes</a>. A trial with 582 patients found the same direction: <a href="https://jmedsci.com/Jmedsci/article/view/1207">Junaid et al. 2021, J Med Sci</a>. Closure by scope: <a href="https://karger.com/fpl/article/75/5/324/836696/Differences-in-Glottal-Closure-and-Visibility-of">Folia Phoniatr Logop 2023</a>. Ratings: <a href="https://www.sciencedirect.com/science/article/abs/pii/S0892199716303605">Poburka, Patel &amp; Bless 2017, J Voice</a>. How strobe sampling works: Mehta, Deliyski &amp; Hillman 2010, JSLHR.</p>
 <ul class="small mut" id="im-cred"></ul></details>`;
 
 /* ---------- state ---------- */
@@ -185,9 +188,9 @@ const at = (c, ph, lag) => { const a = rec.at(c, ((ph % 1) + 1) % 1); if (!lag) 
 /* where the camera is and what it can show */
 function camera() {
   const r = tool !== 'flex', near = r ? ease((p - .62) / .38) : ease((p - .86) / .14);
-  const tex = tool === 'r90' ? 'a' : 'b', mir = tool === 'mirror';
+  const tex = 'b', mir = tool === 'mirror';
   const sway = still ? 0 : 1, dx = sway * (Math.sin(tt * .7) * 5 + Math.sin(tt * 1.9) * 2), dy = sway * (Math.cos(tt * .55) * 4 + Math.sin(tt * 2.3) * 1.6);
-  const Z = r ? lerp(mir ? 560 : 430, mir ? 400 : tool === 'r70' ? 285 : 300, near) : lerp(470, 335, near), cy = tex === 'a' ? 345 : 345;
+  const Z = r ? lerp(mir ? 560 : 430, mir ? 400 : 285, near) : lerp(470, 335, near), cy = tex === 'a' ? 345 : 345;
   return { tex, Z, C: [lerp(630, tex === 'a' ? 680 : 666, near) + dx, cy + dy], near, vis: r ? ease((p - .56) / .12) : ease((p - .785) / .055), size: r ? Math.round(clamp(ov.w * Math.min(2, devicePixelRatio || 1), 320, 860) / 20) * 20 : 330 };
 }
 
@@ -196,8 +199,13 @@ const img = {}; const pic = n => img[n] || (img[n] = Object.assign(new Image(), 
 const text = (g, s, x, y, o = {}) => { g.font = `${o.w || 600} ${o.s || 13.5}px Inter, sans-serif`; g.textAlign = o.a || 'left'; g.textBaseline = 'middle'; g.lineJoin = 'round'; g.lineWidth = 4; g.strokeStyle = o.k || 'rgba(20,8,34,.82)'; g.strokeText(s, x, y); g.fillStyle = o.c || '#fff'; g.fillText(s, x, y); };
 const SAG = { w: 1428, h: 1834 };
 const PATH = [[-90, 905], [40, 790], [170, 700], [330, 632], [600, 616], [850, 612], [1010, 612], [1125, 672], [1196, 790], [1212, 950], [1192, 1160], [1150, 1330], [1112, 1452]];
-/* the two telescopes: tip of the lens, tilt of the shaft and view of the lens, in degrees. The head is the same for both */
-const RIG = { r90: { x: 1071, y: 928, ang: -2, look: 90 }, r70: { x: 1057, y: 1080, ang: 12, look: 70 }, mirror: { x: 1078, y: 953, ang: 0, look: 90 } };
+/* One shaft in one place for both telescopes. Only `look`, the angle at which the light leaves the lens, is different */
+const SHAFT = { x: 1176, y: 1135, ang: 14 };
+const RIG = { r90: { ...SHAFT, look: 90 }, r70: { ...SHAFT, look: 70 }, mirror: { x: 1078, y: 953, ang: 0, look: 90 } };
+const FIELD = Math.PI / 6; // half of the field of view, an estimate
+/* what stops the light, with the tongue held forward: back of the epiglottis, front of the airway, back wall, arytenoid region, and last the folds */
+const EDGE = [[600, 1030], [764, 1058], [878, 1107], [953, 1171], [990, 1239], [981, 1304], [1028, 1290], [1064, 1189], [1070, 1189], [1079, 1229], [1084, 1264], [1081, 1328], [1066, 1421], [1034, 1500], [998, 1564], [990, 1600]], WALL = [[1253, 880], [1253, 1400], [1262, 1700]], ARY = [[1190, 1700], [1166, 1610], [1166, 1520], [1175, 1497], [1190, 1510], [1215, 1700]], FOLD = [[996, 1606], [1168, 1630]];
+const SEG = [[EDGE, 0], [WALL, 0], [ARY, 0], [FOLD, 1]].flatMap(([q, f]) => q.slice(1).map((b, i) => [q[i], b, f]));
 let rig = { ...RIG.r70 };
 const OPEN = { x: 71.4, y: 842.5, w: 1185.2, h: 771.1, n: 15, pw: 830, ph: 540 }, HAND = { x: -821, y: 942.5, w: 1113.8, h: 685.4 };
 let LEN = null;
@@ -216,9 +224,32 @@ function tongue(g) {
   if (i > 0) g.drawImage(im, m, i * OPEN.ph + m, OPEN.pw - 2 * m, OPEN.ph - 2 * m, OPEN.x + m * q, OPEN.y + m * q, OPEN.w - 2 * m * q, OPEN.h - 2 * m * q);
   const k = ease((out - .45) / .5); if (k > 0 && hd.naturalWidth) g.drawImage(hd, HAND.x - (1 - k) * 700, HAND.y + (1 - k) * 160, HAND.w, HAND.h);
 }
-function tubeOf(g, x, y, a, len, r) {
-  g.save(); g.translate(x, y); g.rotate(a); const m = g.createLinearGradient(0, -r, 0, r); m.addColorStop(0, '#dfe4ec'); m.addColorStop(.3, '#f7f9fc'); m.addColorStop(.55, '#aab3c2'); m.addColorStop(1, '#5d6678'); g.fillStyle = m; g.strokeStyle = '#2b3140'; g.lineWidth = 3;
-  g.beginPath(); g.roundRect(-len, -r, len + 6, r * 2, [0, 9, 9, 0]); g.fill(); g.stroke(); g.restore();
+/* the end of a telescope, drawn along +x with the tip at 0. The face of the lens turns with the angle, the shaft does not */
+const face = look => ({ d: 46 * Math.tan((90 - look) * Math.PI / 180), t: (look - 90) * Math.PI / 180 });
+function telescope(g, look, len, r) {
+  const { d, t } = face(look), m = g.createLinearGradient(0, -r, 0, r); m.addColorStop(0, '#dfe4ec'); m.addColorStop(.3, '#f7f9fc'); m.addColorStop(.55, '#aab3c2'); m.addColorStop(1, '#5d6678'); g.fillStyle = m; g.strokeStyle = '#2b3140'; g.lineWidth = 3; g.lineJoin = 'round';
+  g.beginPath(); g.moveTo(-len, -r); g.lineTo(-8, -r); g.quadraticCurveTo(2, -r, 2, -r + 9); g.lineTo(2, r - d); g.lineTo(-44, r); g.lineTo(-len, r); g.closePath(); g.fill(); g.stroke();
+  g.save(); g.translate(-21, r - d / 2); g.rotate(t); g.fillStyle = '#fffbe0'; g.strokeStyle = '#7f8a9b'; g.lineWidth = 2; g.beginPath(); g.ellipse(0, -1, 19, 6, 0, 0, 7); g.fill(); g.stroke(); g.restore();
+}
+/* light from the lens, stopped by the tissue it meets. The part of the folds that it reaches is lit */
+function shine(g, x, y, va, strobe, k) {
+  const N = 72, pts = [], hit = [];
+  for (let i = 0; i <= N; i++) {
+    const a = va - FIELD + 2 * FIELD * i / N, dx = Math.cos(a), dy = Math.sin(a); let best = 900, f = 0;
+    for (const [p1, p2, fold] of SEG) { const ex = p2[0] - p1[0], ey = p2[1] - p1[1], D = dx * ey - dy * ex; if (Math.abs(D) < 1e-6) continue; const t = ((p1[0] - x) * ey - (p1[1] - y) * ex) / D, u = ((p1[0] - x) * dy - (p1[1] - y) * dx) / D; if (t > 4 && t < best && u >= 0 && u <= 1) { best = t; f = fold; } }
+    pts.push([x + dx * best, y + dy * best]); if (f) hit.push(pts[i]);
+  }
+  const c = strobe ? '190,215,255' : '255,238,180', q = g.createRadialGradient(x, y, 0, x, y, 640); q.addColorStop(0, `rgba(${c},.9)`); q.addColorStop(.35, `rgba(${c},.5)`); q.addColorStop(1, `rgba(${c},.3)`);
+  g.save(); g.globalAlpha = k; g.fillStyle = q; g.beginPath(); g.moveTo(x, y); for (const v of pts) g.lineTo(...v); g.closePath(); g.fill();
+  if (hit.length > 1) { g.lineCap = 'round'; g.lineWidth = 17; g.strokeStyle = strobe ? '#dcebff' : '#ffe27a'; g.shadowColor = `rgb(${c})`; g.shadowBlur = 26; g.beginPath(); g.moveTo(...hit[0]); g.lineTo(...hit[hit.length - 1]); g.stroke(); } g.restore();
+  return hit.length;
+}
+/* the tip, enlarged, so that the angle of the lens is easy to see */
+function lensInset(g, w) {
+  const R = w < 460 ? 43 : 68, z = R / 68, a = rig.ang * Math.PI / 180, l = rig.look * Math.PI / 180, r = 21, { d } = face(rig.look); g.save(); g.translate(w - R - 9, R + 9); g.fillStyle = '#0b1a1f'; g.strokeStyle = '#ffffffcc'; g.lineWidth = 2; g.beginPath(); g.arc(0, 0, R, 0, 7); g.fill(); g.stroke(); g.clip(); g.scale(z, z); g.translate(6, -24); g.rotate(a);
+  const ox = -21, oy = r - d / 2, q = g.createRadialGradient(ox, oy, 0, ox, oy, 95); q.addColorStop(0, 'rgba(255,238,180,.95)'); q.addColorStop(1, 'rgba(255,238,180,.06)'); g.fillStyle = q; g.beginPath(); g.moveTo(ox, oy); g.arc(ox, oy, 95, l - FIELD, l + FIELD); g.fill(); telescope(g, rig.look, 120, r);
+  g.strokeStyle = '#ffd166'; g.lineWidth = 2; g.setLineDash([5, 4]); g.beginPath(); g.moveTo(ox, 0); g.lineTo(60, 0); g.moveTo(ox, 0); g.lineTo(ox + Math.cos(l) * 84, Math.sin(l) * 84); g.stroke(); g.setLineDash([]); g.beginPath(); g.arc(ox, 0, 42, 0, l); g.stroke(); g.restore();
+  text(g, Math.round(rig.look) + '°', w - R - 9 + 36 * z, R + 9 + 16 * z, { a: 'center', c: '#ffd166', s: w < 460 ? 14 : 18 });
 }
 function sagittal(g, w, h) {
   const r = tool !== 'flex', im = pic(r ? 'sag-open' : 'sag'), s = Math.max(Math.min(w / 1560, h / 1690), h / 1774), ox = w - SAG.w * s + 40 * s, oy = h - SAG.h * s + 60 * s, mini = w < 230; if (!im.complete || !im.naturalWidth) return false;
@@ -242,14 +273,15 @@ function sagittal(g, w, h) {
       const hx = X - 66, hy = Y - 66; g.save(); g.translate(hx, hy); g.rotate(-.115); g.lineCap = 'round'; for (const [c, lw] of [['#2b3140', 21], ['#b4bdca', 15], ['#f4f7fb', 5]]) { g.strokeStyle = c; g.lineWidth = lw; g.beginPath(); g.moveTo(0, 0); g.lineTo(-1700, 0); g.stroke(); } g.restore();
       g.save(); g.translate(X, Y); g.rotate(D); g.fillStyle = '#4a5364'; g.beginPath(); g.ellipse(0, -7, 103, 19, 0, 0, 7); g.fill(); const m = g.createLinearGradient(-100, 0, 100, 0); m.addColorStop(0, '#f6fbff'); m.addColorStop(.45, '#b9d3df'); m.addColorStop(1, '#eaf5fa'); g.fillStyle = m; g.strokeStyle = '#8b95a5'; g.lineWidth = 5; g.beginPath(); g.ellipse(0, 4, 100, 15, 0, 0, 7); g.fill(); g.stroke(); g.restore();
     } else {
-      const a = rig.ang * Math.PI / 180, X = rig.x - Math.cos(a) * back, Y = rig.y - Math.sin(a) * back, va = a + rig.look * Math.PI / 180;
-      if (p > .03) cone(g, X - Math.cos(a) * 16, Y + 16, va, lerp(420, 800, k), .27, fl); tubeOf(g, X, Y, a, 1700, 28);
-      g.save(); g.translate(X, Y); g.rotate(a); g.fillStyle = '#fffbe0'; g.beginPath(); g.ellipse(-20, 27, 15, 7, 0, 0, 7); g.fill(); g.restore();
-      if (k > .5) { g.globalAlpha = (k - .5) * 2; g.strokeStyle = '#ffd166'; g.lineWidth = 5; g.setLineDash([16, 12]); g.beginPath(); g.moveTo(X, Y); g.lineTo(X + Math.cos(a) * 170, Y + Math.sin(a) * 170); g.moveTo(X, Y); g.lineTo(X + Math.cos(va) * 500, Y + Math.sin(va) * 500); g.stroke(); g.setLineDash([]); g.beginPath(); g.arc(X, Y, 105, a, va); g.stroke(); g.globalAlpha = 1; const m = a + rig.look * Math.PI / 360; arc = [X + Math.cos(m) * 160, Y + Math.sin(m) * 160]; }
+      const a = rig.ang * Math.PI / 180, X = rig.x - Math.cos(a) * back, Y = rig.y - Math.sin(a) * back, va = a + rig.look * Math.PI / 180, oy2 = 28 - face(rig.look).d / 2, lx = X - Math.cos(a) * 21 - Math.sin(a) * oy2, ly = Y - Math.sin(a) * 21 + Math.cos(a) * oy2;
+      if (k > .9) shine(g, lx, ly, va, fl, (k - .9) * 10); if (p > .03 && k < 1) { g.globalAlpha = clamp((1 - k) * 10); cone(g, lx, ly, va, 420, .4, fl); g.globalAlpha = 1; }
+      g.save(); g.translate(X, Y); g.rotate(a); telescope(g, rig.look, 1700, 28); g.restore();
+      if (k > .5) { g.globalAlpha = (k - .5) * 2; g.strokeStyle = '#ffd166'; g.lineWidth = 5; g.setLineDash([14, 10]); g.beginPath(); g.moveTo(X, Y); g.lineTo(X + Math.cos(a) * 120, Y + Math.sin(a) * 120); g.moveTo(lx, ly); g.lineTo(lx + Math.cos(va) * 250, ly + Math.sin(va) * 250); g.stroke(); g.setLineDash([]); g.beginPath(); g.arc(lx, ly, 92, a, va); g.stroke(); g.globalAlpha = 1; if (mini) arc = [lx - 130, ly + 130]; }
     }
   }
   g.restore();
   if (arc) text(g, Math.round(rig.look) + '°', ox + arc[0] * s, oy + arc[1] * s, { a: 'center', c: '#ffd166', s: mini ? 15 : 17 });
+  if (r && tool !== 'mirror' && !mini) lensInset(g, w);
   if (labels && !mini) {
     const M = r ? [['Soft palate', 1370, 640, 1130, 830], ['Epiglottis', 1370, 1370, 1090, 1260], ['Vocal folds', 1370, 1690, 1165, 1630], [out > .8 && w > 420 ? 'Tongue, pulled forward' : 'Tongue', 760, 1330, 760, 1330], ...(out > .95 ? [['Gauze', 130, 1410, 160, 1290]] : [])]
       : [['Septum', 640, 360, 640, 440], ['Eustachian tube', 1370, 470, 1104, 604], ['Adenoid', 1370, 330, 1225, 560], ['Soft palate', 780, 860, 1080, 760], ['Epiglottis', 1370, 1130, 1130, 1200], ['Vocal folds', 1370, 1690, 1165, 1630]];
@@ -310,7 +342,7 @@ function over(g, w, h, cam) {
     const put = (n, q, o2) => { const [x, y] = f(q); if (Math.hypot(x, y) < R * .9) { g.font = '600 13.5px Inter, sans-serif'; const tw = g.measureText(n).width / 2 + 6, lim = Math.sqrt(Math.max(0, R * R - y * y)) - tw; text(g, n, clamp(x, -lim, lim), y, { a: 'center', ...o2 }); } };
     put('Right arytenoid', [M.ary[0][0] - o * .5, M.ary[0][1]]); put('Left arytenoid', [M.ary[1][0] + o * .5, M.ary[1][1]]); if (c.fv < .1) { put('False fold', M.ff[0], { w: 500 }); put('False fold', M.ff[1], { w: 500 }); }
     const r = T.P0[1] + (T.P1[1] - T.P0[1]) * .56, x = T.P0[0]; put('Right vocal fold', [x - 78 - o * .5, r + 14]); put('Left vocal fold', [x + 88 + o * .5, r + 40]);
-    if (mir) ; else if (M.ac && tool !== 'flex' || cam.near > .8 && M.ac) put('Anterior commissure', [M.ac[0], M.ac[1] - 26], { c: '#ffd166' }); else if (tool === 'r90') put('Epiglottis hides the front', [M.epi[0], M.epi[1] - 20], { c: '#ffd166' });
+    if (!mir && (tool === 'r90' ? cov < 20 : true) && (M.ac && tool !== 'flex' || cam.near > .8 && M.ac)) put('Anterior commissure', [M.ac[0], M.ac[1] - 26], { c: '#ffd166' }); 
     if (ab > .5) put('Trachea', [T.P0[0], T.P0[1] + 90], { w: 500 });
   }
   g.restore(); g.globalAlpha = 1; g.strokeStyle = mir ? '#c3ccd8' : '#000'; g.lineWidth = mir ? Math.max(4, R * .045) : 3; g.beginPath(); g.arc(0, 0, R - g.lineWidth / 2, 0, 7); g.stroke();
@@ -339,7 +371,7 @@ function frame(now) {
   const aim = tool !== 'flex' && out < .97 ? Math.min(goal, .02) : goal; p += (aim - p) * (1 - Math.exp(-dt * 2.6)); if (Math.abs(goal - p) < .0012) p = goal; if (document.activeElement !== $('im-p')) $('im-p').value = p;
   const c = sim(), v = voicing(), want = v ? 0 : task === 'sniff' ? ((tt * .55 % 1) < .5 ? 1.45 : .28) : .86 + .12 * Math.sin(tt * 1.7);
   ab += (want - ab) * (1 - Math.exp(-dt * (task === 'sniff' ? 9 : 8))); voice += ((v && ab < .12 ? 1 : 0) - voice) * (1 - Math.exp(-dt * 16)); sq += ((v ? 1 : 0) - sq) * (1 - Math.exp(-dt * 6));
-  const cam = camera(), wantC = tool === 'r90' ? (v ? 0 : 74) : tool === 'flex' ? lerp(64, v ? 0 : 14, cam.near) : v ? 0 : 10; cov += (wantC + (c.cov || 0) * sq - cov) * .12;
+  const cam = camera(), wantC = tool === 'r90' ? (v ? 0 : 46) : tool === 'flex' ? lerp(64, v ? 0 : 14, cam.near) : v ? 0 : 10; cov += (wantC + (c.cov || 0) * sq - cov) * .12;
   if (gl && cam.vis > 0 && gl.ready()) {
     let smp; const strobe = light === 'strobe' && v && task !== 'talk', on = voice > .5 && rec && rec.vib;
     if (!on) smp = [[0, 0, 0, 0, 0].map((x, i) => i < 4 ? (ab > .12 ? 0 : -3) : 0)];
