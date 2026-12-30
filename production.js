@@ -1,9 +1,11 @@
 /* Voice production lab, built around power, source and filter. Opened only through the instructor sign-in (see route() in app.js).
+   Two halves. How voice works: larynx, power, source, filter. Assessment: one tab for each kind of test.
    This file: the shell, the shared voice, the overview, the source and the filter.
-   production-larynx.js: the larynx in 3D. production-power.js: breathing. production-cases.js: find the problem. production-imaging.js: looking at the larynx.
+   production-larynx.js: the larynx in 3D. production-power.js: breathing. production-cases.js: find the problem. production-imaging.js: endoscopy.
+   production-assess.js: all tests on one voice. production-acoustics.js, production-aero.js, production-electro.js (EGG and EMG): one test each. production-signals.js: the numbers behind them.
    production-strobe.js (optional): how the stroboscope makes slow motion. */
 window.ProductionLab = (() => {
-const M = window.VoiceModel, V = '5', $ = i => document.getElementById(i);
+const M = window.VoiceModel, V = '6', $ = i => document.getElementById(i);
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), lerp = (a, b, t) => a + (b - a) * t;
 /* one colour for each part of the voice, used on graphs, labels and controls */
@@ -13,7 +15,15 @@ const INK = { deep: C.bg, air: C.power, cover: '#ffc4b0', lig: '#f7e3d4', mus: '
 const SPK = {
  man: { n: 'Man', rate: .88, vol: 1, scale: 1, vc: 4.8 }, woman: { n: 'Woman', rate: 1.47, vol: .83, scale: .85, vc: 3.5 }, child: { n: 'Child', rate: 2.06, vol: .5, scale: .67, vc: 1.4 }
 };
-const TABS = [['overview', 'Overview'], ['larynx', '3D larynx'], ['power', 'Power'], ['source', 'Source'], ['filter', 'Filter'], ['examine', 'Examine'], ['problem', 'Find the problem']];
+const GROUPS = [
+ ['overview', 'Overview', [['overview', 'Overview']]],
+ ['how', 'How voice works', [['larynx', '3D larynx'], ['power', 'Power'], ['source', 'Source'], ['filter', 'Filter']]],
+ ['tests', 'Assessment', [['assess', 'All tests together'], ['examine', 'Endoscopy'], ['acoustics', 'Acoustics'], ['aero', 'Aerodynamics'], ['egg', 'EGG'], ['emg', 'EMG']]],
+ ['problem', 'Find the problem', [['problem', 'Find the problem']]]
+];
+const TABS = GROUPS.flatMap(g => g[2]), groupOf = k => GROUPS.find(g => g[2].some(t => t[0] === k)), lastIn = {};
+/* parts built by other files: tab, file's object, element */
+const MODS = [['larynx', 'LarynxLab'], ['power', 'PowerLab'], ['problem', 'CasesLab'], ['assess', 'AssessLab'], ['acoustics', 'AcousticsLab'], ['aero', 'AeroLab'], ['egg', 'EggLab'], ['emg', 'EmgLab']];
 
 const PHASES = [
  ['Closed', 'Lung pressure builds under the closed folds.', 'The folds are pressed against each other. The squeezed tissue begins to spring back.'],
@@ -63,18 +73,26 @@ const HTML = `
  </div>
  <canvas id="lab-hero" role="img" aria-label="Head and chest. Air rises from the lungs, the vocal folds chop it into pulses, and the vocal tract shapes the sound. Three graphs show the pressure, the airflow and the sound."></canvas>
 </div></div>
-<nav class="lab-tabs" aria-label="Parts of the lab"><div class="wrap">${TABS.map(([k, n]) => `<button data-tab="${k}">${n}</button>`).join('')}</div></nav>
+<nav class="lab-tabs" aria-label="Parts of the lab"><div class="wrap lab-top">${GROUPS.map(([k, n]) => `<button data-group="${k}">${n}</button>`).join('')}</div>${GROUPS.filter(g => g[2].length > 1).map(g => `<div class="wrap lab-sub" data-of="${g[0]}" role="group" aria-label="${g[1]}" hidden>${g[2].map(([k, n]) => `<button data-tab="${k}">${n}</button>`).join('')}</div>`).join('')}</nav>
 <div class="wrap">
  <p class="lab-lock">Hidden from students. Only instructor accounts can open this page. <a href="#instructor">Back to the dashboard</a></p>
 
  <div data-panel="overview">
+  <section class="pl-sec"><h2>Two halves of the lab</h2>
+   <div class="lab-halves">
+    <div><h3>How voice works</h3><p>Take the voice apart and see what each part does.</p><ul>
+     <li><button class="lab-link" data-tab="larynx">3D larynx</button><span>cartilages, muscles and nerves that move</span></li><li><button class="lab-link" data-tab="power">Power</button><span>breath and pressure</span></li><li><button class="lab-link" data-tab="source">Source</button><span>vocal fold vibration</span></li><li><button class="lab-link" data-tab="filter">Filter</button><span>throat, mouth and nose</span></li></ul></div>
+    <div><h3>Assessment</h3><p>Find out which part is failing, one test at a time.</p><ul>
+     <li><button class="lab-link" data-tab="assess">All tests together</button><span>one voice on every instrument</span></li><li><button class="lab-link" data-tab="examine">Endoscopy</button><span>mirror, rigid, flexible through the nose, stroboscopy</span></li><li><button class="lab-link" data-tab="acoustics">Acoustics</button><span>F0, jitter, shimmer, HNR, CPPS</span></li><li><button class="lab-link" data-tab="aero">Aerodynamics</button><span>pressure, airflow, phonation time</span></li><li><button class="lab-link" data-tab="egg">EGG</button><span>contact between the folds</span></li><li><button class="lab-link" data-tab="emg">EMG</button><span>muscles and their nerves</span></li></ul></div>
+   </div>
+  </section>
   <section class="pl-sec"><h2>One question for every patient</h2>
    <p>Which part is failing? The same complaint, such as a weak voice, can start in any of the three. The tests, and the treatment, follow from the answer.</p>
    <div class="im-scroll"><table class="im-tab lab-three"><thead><tr><th></th><th><button data-tab="power" class="b-power">Power</button></th><th><button data-tab="source" class="b-source">Source</button></th><th><button data-tab="filter" class="b-filter">Filter</button></th></tr></thead><tbody>
     <tr><th>Where</th><td>Lungs, rib cage, diaphragm and abdomen</td><td>Vocal folds in the larynx</td><td>Throat, mouth and nose, from the folds to the lips</td></tr>
     <tr><th>What it makes</th><td>Steady air pressure under the folds</td><td>Pulses of air, heard as a buzz with many harmonics</td><td>Peaks and valleys that give each vowel its sound</td></tr>
     <tr><th>You mainly hear it as</th><td>Loudness and length of phrase</td><td>Pitch, and breathy, rough or strained quality</td><td>Vowel identity and resonance: nasal, muffled, bright</td></tr>
-    <tr><th>You measure it with</th><td>Estimated subglottal pressure, airflow, phonation time, spirometry</td><td>Laryngoscopy with stroboscopy, F0, CPP, electroglottography</td><td>Formants, nasometry, oral examination, nasal endoscopy</td></tr>
+    <tr><th>You measure it with</th><td>Estimated subglottal pressure, airflow, phonation time, spirometry. <button class="lab-link" data-tab="aero">Aerodynamics</button></td><td>Laryngoscopy with stroboscopy, F0, CPP, electroglottography. <button class="lab-link" data-tab="examine">Endoscopy</button> · <button class="lab-link" data-tab="acoustics">Acoustics</button> · <button class="lab-link" data-tab="egg">EGG</button></td><td>Formants, nasometry, oral examination, nasal endoscopy</td></tr>
     <tr><th>When it fails</th><td>Soft voice, short phrases, breaths in the wrong place</td><td>Hoarseness, wrong pitch, voice breaks, no voice</td><td>Hypernasal, hyponasal or muffled speech</td></tr>
    </tbody></table></div>
   </section>
@@ -137,9 +155,9 @@ const HTML = `
    <p>The delay between the lower and upper edges does this. While the folds open, the gap is convergent and the pressure on the tissue is high. While they close, it is divergent and the pressure is low. Each cycle therefore gains a little energy from the air, enough to replace what the tissue loses.</p></details>
  </section>
  <section class="pl-sec"><h2>How you examine the source</h2>
- ${exam([['Laryngoscopy and stroboscopy', 'Pass the scope, ask for sniff and a held /i/, then switch on the strobe. <button class="lab-link" data-tab="examine">Open Examine</button>', 'The folds, their edges, and slow motion of the vibration.', 'Movement, closure, amplitude, mucosal wave, symmetry and regularity.'],
-  ['Acoustic recording', 'Record a held /a/ and a read passage at a fixed microphone distance in a quiet room.', 'A waveform and spectrogram, with F0, intensity and cepstral peak (CPP).', 'Pitch and its range, loudness, and overall quality. A low CPP goes with a more disordered voice.'],
-  ['Electroglottography', 'Place two electrodes on the neck over the thyroid cartilage and ask for a held vowel.', 'A curve that rises as the folds touch.', 'How long the folds stay in contact in each cycle.'],
+ ${exam([['Laryngoscopy and stroboscopy', 'Pass the scope, ask for sniff and a held /i/, then switch on the strobe. <button class="lab-link" data-tab="examine">Open Endoscopy</button>', 'The folds, their edges, and slow motion of the vibration.', 'Movement, closure, amplitude, mucosal wave, symmetry and regularity.'],
+  ['Acoustic recording', 'Record a held /a/ and a read passage at a fixed microphone distance in a quiet room. <button class="lab-link" data-tab="acoustics">Open Acoustics</button>', 'A waveform and spectrogram, with F0, intensity and cepstral peak (CPP).', 'Pitch and its range, loudness, and overall quality. A low CPP goes with a more disordered voice.'],
+  ['Electroglottography', 'Place two electrodes on the neck over the thyroid cartilage and ask for a held vowel. <button class="lab-link" data-tab="egg">Open EGG</button>', 'A curve that rises as the folds touch.', 'How long the folds stay in contact in each cycle.'],
   ['Listening', 'Rate a held vowel, sentences and conversation with CAPE-V or GRBAS.', 'Your ratings on each scale.', 'Roughness, breathiness, strain, pitch and loudness.']])}
  </section>
  </div>
@@ -179,13 +197,14 @@ const HTML = `
  ${exam([['Nose pinch', 'Ask for a sentence with no nasal sounds, then repeat it with the nostrils closed.', 'Fingers on the nostrils and, if air escapes, a mirror that fogs under the nose.', 'If the sound changes, air is leaking through the nose. Think of a palate that does not close.'],
   ['Oral examination', 'Look at rest and on a repeated “ah”.', 'Lift of the palate, tonsil size, tongue shape and movement.', 'Anything that narrows, blocks or leaks along the tract.'],
   ['Nasometry', 'Fit the headset. The patient reads one passage with nasal sounds and one without.', 'Nasalance: the share of sound that comes from the nose.', 'Hypernasal or hyponasal resonance, compared with norms for the same language and passage.'],
-  ['Nasal endoscopy', 'Rest the scope above the palate and test speech sounds. <button class="lab-link" data-tab="examine">Open Examine</button>', 'The palate and throat walls during speech.', 'The size and shape of any gap.'],
+  ['Nasal endoscopy', 'Rest the scope above the palate and test speech sounds. <button class="lab-link" data-tab="examine">Open Endoscopy</button>', 'The palate and throat walls during speech.', 'The size and shape of any gap.'],
   ['Formant analysis', 'Record vowels and mark F1 and F2 on the spectrogram.', 'Dark bands that move with the tongue and lips.', 'Vowel space, and change after treatment.']])}
  ${plate('head', 'Labelled side section of the nose, mouth, throat and larynx', 'The filter runs from the vocal folds to the lips and nostrils.')}
  </section>
  </div>
 
  <div data-panel="examine" hidden><section class="pl-sec first" id="pl-imaging"></section></div>
+ ${['assess', 'acoustics', 'aero', 'egg', 'emg'].map(k => `<div data-panel="${k}" id="lab-${k}" hidden></div>`).join('')}
  <div data-panel="problem" id="lab-problem" hidden></div>
 
  <details class="pl-more" style="margin-top:56px"><summary>About these models, pictures and sources</summary>
@@ -211,7 +230,7 @@ const PLAY = {
 const WORD = { folds: 'Hear this voice', vowel: 'Hear this vowel', hero: 'Hear this voice' };
 async function sound(which) {
   if (playing === which) which = null;
-  playing = which;
+  if (which && cp) clip(); playing = which;
   if (which && !node) try {
     ac = ac || new (window.AudioContext || window.webkitAudioContext)();
     await ac.resume();
@@ -225,6 +244,23 @@ async function sound(which) {
   host.querySelectorAll('[data-hear]').forEach(b => { const on = b.dataset.hear === playing; b.setAttribute('aria-pressed', on); b.textContent = on ? 'Stop the sound' : WORD[b.dataset.hear]; });
 }
 function send() { if (!node) return; const s = playing && PLAY[playing](); node.port.postMessage(s ? { whisper: false, ...s, on: !s.mute } : { on: false }); }
+
+/* a recorded or computed sound, given as samples. Only one sound plays at a time. onend runs when it stops for any reason */
+let cp = null;
+async function clip(id, x, sr, o = {}) {
+  const was = cp; if (cp) { cp = null; try { was.src.onended = null; was.src.stop(); } catch (e) {} if (was.o.onend) was.o.onend(); }
+  if (!id || was && was.id === id && !o.force) return false;
+  if (playing) sound(playing); host.querySelectorAll('audio').forEach(a => a.pause());
+  try {
+    ac = ac || new (window.AudioContext || window.webkitAudioContext)(); await ac.resume();
+    const b = ac.createBuffer(1, x.length, sr); b.copyToChannel(x, 0); const src = ac.createBufferSource(), g = ac.createGain(); src.buffer = b; src.loop = !!o.loop; g.gain.value = o.gain || 1; src.connect(g).connect(ac.destination);
+    const me = cp = { id, src, o, t0: ac.currentTime + .03, len: x.length / sr }; src.start(me.t0, o.from || 0); src.onended = () => { if (cp === me) { cp = null; if (o.onend) o.onend(); } }; return true;
+  } catch (e) { cp = null; if (o.onend) o.onend(); return false; }
+}
+/* seconds into the clip, or -1 */
+const clipAt = id => { if (!cp || id && cp.id !== id) return -1; const t = Math.max(0, ac.currentTime - cp.t0) + (cp.o.from || 0); return cp.o.loop ? t % cp.len : t; };
+async function decode(url) { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); const b = await ac.decodeAudioData(await (await fetch(url)).arrayBuffer()); return { x: Float32Array.from(b.getChannelData(0)), sr: b.sampleRate }; }
+const audio = () => (ac = ac || new (window.AudioContext || window.webkitAudioContext)());
 
 /* ---------- the shared voice: numbers and words ---------- */
 /* start the picture again from a settled vibration, with a clean trace */
@@ -275,7 +311,7 @@ function heroSay() {
     : off === 'filter' ? 'The buzz straight from the folds. It has pitch, but you cannot tell which vowel it is.'
     : info && info.vib ? `All three are working: ${P.ps.toFixed(0)} cmH₂O of pressure, folds at ${Math.round(info.f0)} Hz, and the tract shaped for a vowel.` : 'The folds are not vibrating. Go to Source and choose Comfortable.';
 }
-function setSpeaker(k) { spk = k; T.scale = SPK[k].scale; key = ''; trail = []; tune(); press('spk', k); folds(); inert(); for (const l of [window.PowerLab]) if (l && l.speaker) l.speaker(k); }
+function setSpeaker(k) { spk = k; T.scale = SPK[k].scale; key = ''; trail = []; tune(); press('spk', k); folds(); inert(); for (const [, m] of MODS) if (window[m] && window[m].speaker) window[m].speaker(k); }
 const press = (k, v) => host.querySelectorAll(`[data-${k}]`).forEach(b => b.setAttribute('aria-pressed', b.dataset[k] === v));
 const phaseOf = f => f.a1 <= 0 && f.a2 <= 0 ? 0 : f.a2 <= 0 ? 1 : f.a1 <= 0 ? 4 : f.a1 >= f.a2 ? 2 : 3;
 function run(on) { running = on; if (on) stopAt = -1; $('pl-run').textContent = on ? 'Pause' : 'Play'; }
@@ -588,14 +624,17 @@ function frame(now) {
 const hashBase = () => /^#production/.test(location.hash) ? '#production/' : '#';
 const fromHash = () => { const k = location.hash.replace(/^#(production\/?)?/, ''); return TABS.some(t => t[0] === k) ? k : null; };
 function go(k, top = true) {
-  if (playing) sound(playing);
+  if (playing) sound(playing); clip();
   tab = k; host.querySelectorAll('[data-panel]').forEach(p => { p.hidden = p.dataset.panel !== k; });
-  host.querySelectorAll('.lab-tabs button').forEach(b => { if (b.dataset.tab === k) { b.setAttribute('aria-current', 'page'); const w = b.parentElement; w.scrollLeft = b.offsetLeft - w.offsetLeft - (w.clientWidth - b.offsetWidth) / 2; } else b.removeAttribute('aria-current'); });
+  const gr = groupOf(k)[0]; lastIn[gr] = k;
+  host.querySelectorAll('[data-of]').forEach(d => { d.hidden = d.dataset.of !== gr; });
+  host.querySelectorAll('[data-group]').forEach(b => { b.setAttribute('aria-expanded', b.dataset.group === gr); b.toggleAttribute('data-on', b.dataset.group === gr); if (b.dataset.group === gr) { const w = b.parentElement; w.scrollLeft = b.offsetLeft - w.offsetLeft - (w.clientWidth - b.offsetWidth) / 2; } });
+  host.querySelectorAll('.lab-sub button').forEach(b => { if (b.dataset.tab === k) { b.setAttribute('aria-current', 'page'); const w = b.parentElement; w.scrollLeft = b.offsetLeft - w.offsetLeft - (w.clientWidth - b.offsetWidth) / 2; } else b.removeAttribute('aria-current'); });
   host.querySelectorAll('audio').forEach(a => a.pause());
   try { history.replaceState(null, '', hashBase() + k); } catch (e) {}
   const I = window.ImagingLab, S = window.StrobeLab;
   if (k === 'examine') { if (I) I.enter($('pl-imaging')); } else { if (I) I.leave(); if (S) S.leave(); }
-  if (window.PowerLab) PowerLab[k === 'power' ? 'enter' : 'leave'](); if (window.LarynxLab) LarynxLab[k === 'larynx' ? 'enter' : 'leave']();
+  for (const [t, m] of MODS) { const l = window[m], f = l && l[t === k ? 'enter' : 'leave']; if (f) f(); }
   if (top) scrollTo({ top: k === 'overview' ? 0 : host.querySelector('.lab-tabs').offsetTop, behavior: 'instant' });
 }
 
@@ -604,6 +643,7 @@ function build() {
   host.addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
     if (d.tab) go(d.tab);
+    else if (d.group) { const g = GROUPS.find(x => x[0] === d.group); go(lastIn[d.group] || g[2][0][0]); }
     else if (d.spk) setSpeaker(d.spk);
     else if ('off' in d) { off = d.off; press('off', off); signals(); heroSay(); send(); }
     else if (d.hear) sound(d.hear);
@@ -626,17 +666,17 @@ function build() {
   c.addEventListener('touchstart', e => { const [x, y] = at(e.touches[0]); if (Math.hypot(x - hot[0], y - hot[1]) <= 60) e.preventDefault(); }, { passive: false });
   const hc = $('lab-hero'), hit = e => { const r = hc.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top; return zones.find(z => x > z[1] && x < z[1] + z[3] && y > z[2] && y < z[2] + z[4]); };
   hc.addEventListener('click', e => { const z = hit(e); if (z) go(z[0]); }); hc.addEventListener('pointermove', e => { hc.style.cursor = hit(e) ? 'pointer' : ''; });
-  document.addEventListener('visibilitychange', () => { if (document.hidden && playing) sound(playing); });
+  document.addEventListener('visibilitychange', () => { if (document.hidden) { if (playing) sound(playing); clip(); } });
   board('lab-hero', hero); board('pl-front', front); board('pl-area', area); board('lab-src', buzz); board('pl-tract', tract); board('pl-chart', chart); board('lab-sum', sum);
   try { gl = window.ImagingScope && ImagingScope.make($('lab-gl'), 'imaging/'); } catch (e) { console.error(e); }
   if (!gl) $('lab-gl').parentElement.innerHTML = '<img src="imaging/voicing.jpg" alt="Vocal folds during voice">';
-  if (window.PowerLab) PowerLab.build($('lab-power'), LAB); if (window.CasesLab) CasesLab.build($('lab-problem'), LAB); if (window.LarynxLab) LarynxLab.build($('lab-larynx'), LAB);
+  for (const [t, m] of MODS) if (window[m]) try { window[m].build($('lab-' + t), LAB); } catch (e) { console.error(m, e); }
   renew(); tune(); folds(); vowel('ɑ'); labels(); inert();
   addEventListener('hashchange', () => { const k = fromHash(); if (live && k && k !== tab) go(k); });
 }
-const LAB = { M, C, SPK, VOW, P, T, PLAY, WORD, exam, plate, speakers, board, text, arrow, body, clamp, lerp, sound, send, go, still, track, LOW, speaker: () => spk, playing: () => playing };
+const LAB = { clip, clipAt, decode, audio, M, C, SPK, VOW, P, T, PLAY, WORD, exam, plate, speakers, board, text, arrow, body, clamp, lerp, sound, send, go, still, track, LOW, speaker: () => spk, playing: () => playing };
 return {
   enter() { const first = !ready; if (first) build(); live = true; prev = performance.now(); if (!raf) raf = requestAnimationFrame(frame); go(fromHash() || (first ? 'overview' : tab), false); },
-  leave() { live = false; for (const l of [window.ImagingLab, window.StrobeLab, window.PowerLab, window.LarynxLab]) if (l) l.leave(); if (playing) sound(playing); }
+  leave() { live = false; for (const l of [window.ImagingLab, window.StrobeLab, ...MODS.map(m => window[m[1]])]) if (l && l.leave) l.leave(); if (playing) sound(playing); clip(); }
 };
 })();

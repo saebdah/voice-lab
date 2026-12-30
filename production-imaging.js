@@ -122,7 +122,7 @@ const TABLE = [
  ['Complete closure recorded', '21 healthy speakers, low pitch, loud voice', 'Not in this study', '47.6%', '47.6%', '81.0%. The tool itself changes what you see.'],
  ['Hard when', '', 'Strong gag, small mouth opening, noisy breathing', 'Strong gag, small mouth opening, young children', 'Strong gag, small mouth opening, young children', 'Narrow nose, bleeding risk']
 ];
-const HTML = `<h2 id="pl-h3">Examine the larynx</h2>
+const HTML = `<h2 id="pl-h3">Endoscopy: look at the larynx</h2>
 <ol class="ex-nav" aria-label="Parts of this section">${Object.entries(CH).map(([k, c], i) => `<li><button data-ch="${k}"><i>${i + 1}</i>${c[0]}</button></li>`).join('')}</ol>
 
 <section data-chp="ways"><h3 class="ex-t">${CH.ways[1]}</h3>

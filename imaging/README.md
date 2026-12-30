@@ -20,3 +20,5 @@ Every picture is openly licensed. Keep the credit when you reuse one. CC BY-SA p
 | `uvfp-pre.jpg`, `uvfp-post.jpg` and the two films (played from Wikimedia Commons) | Wang et al. 2011, [doi 10.1371/journal.pone.0019128](https://doi.org/10.1371/journal.pone.0019128) | CC BY 2.5 | Frames |
 | `strobe-horse.jpg` | Eadweard Muybridge, *Animal Locomotion*, plate 626 (1887), via Wikimedia Commons | Public domain | 15 frames in one strip |
 | `strobe-neck.webp` | Computer-rendered for this lab | Own work | none |
+| `sag-lips.webp` | Patrick J. Lynch, the same head section | CC BY 2.5 | 6 steps of the lips opening, laid over `sag-turb` at (140, 490) |
+| `lemg-needle.webp`, `lemg-real.webp` | Smith et al. 2025, *Muscle & Nerve* 71:833, [doi 10.1002/mus.28207](https://doi.org/10.1002/mus.28207) | **CC BY-NC 4.0**: teaching use only, not in a paid product | none |

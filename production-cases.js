@@ -50,7 +50,7 @@ function show() {
   if (done) {
     const want = c.a.length ? c.a : ['none'], ok = want.length === pick.size && want.every(k => pick.has(k)), part = !ok && want.some(k => pick.has(k));
     $('cs-res').textContent = ok ? 'Correct.' : part ? 'Partly right.' : 'Not this time.'; $('cs-ans').innerHTML = `<b>${c.a.length ? c.a.map(k => PART[k]).join(' and ') : 'No part is failing'}.</b> ${c.why}`;
-    $('cs-ex').innerHTML = '<h3>How you confirm it</h3>' + L.exam(c.ex) + `<div class="lab-row" style="margin-top:16px"><button class="dark" data-look="${c.im}">See this kind of larynx in Examine</button>${i < CASES.length - 1 ? '<button id="cs-next">Next patient</button>' : ''}</div>` + (c.rec ? `<p class="im-note">The recording is from a real speaker listed with ${c.rec[1]} in the Perceptual Voice Qualities Database (Walden, 2020, <a href="https://doi.org/10.17632/9dz247gnyb" target="_blank" rel="noopener">CC BY 4.0</a>). The story and the measurements are invented and do not describe that speaker.</p>` : '');
+    $('cs-ex').innerHTML = '<h3>How you confirm it</h3>' + L.exam(c.ex) + `<div class="lab-row" style="margin-top:16px"><button class="dark" data-look="${c.im}">See this kind of larynx in Endoscopy</button>${i < CASES.length - 1 ? '<button id="cs-next">Next patient</button>' : ''}</div>` + (c.rec ? `<p class="im-note">The recording is from a real speaker listed with ${c.rec[1]} in the Perceptual Voice Qualities Database (Walden, 2020, <a href="https://doi.org/10.17632/9dz247gnyb" target="_blank" rel="noopener">CC BY 4.0</a>). The story and the measurements are invented and do not describe that speaker.</p>` : '');
   }
 }
 return {

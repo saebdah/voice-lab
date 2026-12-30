@@ -24,16 +24,22 @@ for every PVQD recording, used by the chart "Your voice among the PVQD voices".
 ## Voice production lab (`#production`, instructors only for now)
 
 Opened from the instructor dashboard; the database must list the account as an instructor. Students see no link to it.
-The lab is built around power, source and filter. Each tab has its own address, such as `#production/source`.
+The lab has two halves. **How voice works** holds the 3D larynx, power, source and filter. **Assessment** holds one tab for each kind of test. Each tab has its own address, such as `#production/source`.
 
 | File | Part |
 |---|---|
 | `production.js` | Shell, tabs, shared voice and sound, Overview, Source, Filter |
 | `production-larynx.js`, `.css` | 3D larynx: move the muscles, cut a nerve, find the injury, guided tour. Uses `larynx/cartilages.json` and `vendor/three.module.min.js` (three.js r170, MIT), loaded only when the tab opens |
 | `production-power.js` | Power: one breath of speech, and lung pressure from /pi pi pi/ |
-| `production-strobe.js`, `.css` | The stroboscope part of Examine, opened by `production-imaging.js` |
-| `production-imaging.js`, `imaging-scope.js` | Examine, in six parts shown one at a time: ways to see the larynx, the exam step by step (mirror, 70°, 90°, flexible), comparison, stroboscope, what to judge, clinical examples; WebGL camera view of a real larynx picture |
+| `production-strobe.js`, `.css` | The stroboscope part of Endoscopy, opened by `production-imaging.js` |
+| `production-imaging.js`, `imaging-scope.js` | Endoscopy (address `#production/examine`), in six parts shown one at a time: ways to see the larynx, the exam step by step (mirror, 70°, 90°, flexible), comparison, stroboscope, what to judge, clinical examples; WebGL camera view of a real larynx picture |
 | `production-cases.js` | Find the problem: practice patients |
+| `production-assess.js` | Assessment, all tests together: one voice on five instruments. Also the drawing, quiz and microphone helpers used by the other test tabs |
+| `production-acoustics.js` | F0, jitter, shimmer, HNR and CPPS for real patients (PVQD), your own voice or a voice you build. F0, HNR and CPPS use the analysis code of the Measure page (`window.VLabMeasure`) |
+| `production-aero.js` | Aerodynamics: mask and tube, /pi/ recording with faults to find, measuring, pressure against airflow, MPT and s/z |
+| `production-electro.js` | EGG and EMG |
+| `production-signals.js` | The numbers behind the test tabs, without any drawing. Jitter and shimmer were checked against Praat on 125 PVQD vowels (r .98 or higher for voices with jitter under 5%) |
+| `production-assess.css` | Styles for the two-level menu and the test tabs |
 | `production-model.js` | The physics: two-mass vocal fold model (Steinecke & Herzel 1995), vocal tract in 43 sections with vowels fitted to Peterson & Barney (1952), and speaker scaling. Also the audio worklet |
 | `production.css` | Styles for the lab |
 
@@ -42,7 +48,7 @@ The lab is built around power, source and filter. Each tab has its own address, 
 Pictures: `imaging/README.md` and `stages/README.md` list authors and licences.
 When any of these files changes, raise `V` in the `Production` block of `app.js` (and in `production.js` when the model changes).
 To open it to students, change the check in `Production.enter()` in `app.js` and add a link to the menu.
-To move it to its own site, copy the files above with `imaging/`, `stages/` and the few recordings named in `production-cases.js`; it needs only an element with the id `v-production`, the base styles of `index.html`, and a call to `ProductionLab.enter()`.
+To move it to its own site, copy the files above with `imaging/`, `stages/` and the few recordings named in `production-cases.js` and `production-acoustics.js`, and the `Measure` block of `app.js`; it needs only an element with the id `v-production`, the base styles of `index.html`, and a call to `ProductionLab.enter()`.
 
 ## Database updates (run in order in the Supabase SQL editor)
 
