@@ -53,7 +53,7 @@ vec3 lesion(vec2 p,vec3 col,vec4 w,float t){
 }
 vec3 look(vec2 p,vec4 w,float ph){
   float yc=yE-cover-min(1.,cover/30.)*.0005*pow(p.x-670.,2.);
-  float ye=yE+(p.y-yc)*(646.-yE)/(646.-yc); if(p.y>yc+2.)return tex(vec2(p.x,ye));
+  float tq=(p.y-yc)/(646.-yc); float ye=yE+(646.-yE)*(tq<.5?tq:.95-.45*exp((.5-tq)/.45)); if(p.y>yc+2.)return tex(vec2(p.x,ye))*(1.-.3*smoothstep(1.,4.,tq)); // the picture ends here, so its front edge is stretched and never repeated
   float s=(p.y-P0.y)/(P1.y-P0.y), cx=axis(clamp(s,-.6,1.)), d=p.x-cx, sd=d<0.?-1.:1., ad=abs(d);
   float open=max(ab.x,ab.y)/170., uU=sd<0.?w.x:w.y, uL=sd<0.?w.z:w.w;
   vec2 E=edge(s,sd,uU); float eL=edge(s,sd,uL).x, e=E.x, eA=E.y;

@@ -8,13 +8,8 @@ Every picture is openly licensed. Keep the credit when you reuse one. CC BY-SA p
 | `sag-open.webp`, `sag-tongue.webp`, `sag-turb.webp`, `sag-palate.webp` | Patrick J. Lynch, medical illustrator, [head section](https://commons.wikimedia.org/wiki/File:Head_lateral_mouth_anatomy.jpg) | CC BY 2.5 | Background removed. In `sag-open` the mouth was opened. `sag-tongue` holds 15 steps of the tongue, and the epiglottis with it, coming forward. In `sag-turb` the septum was taken away and the turbinates were painted in. `sag-palate` holds 9 steps of the soft palate rising |
 | `sag-hand.webp` | Computer-rendered for this lab | Own work | none |
 | `nose.jpg` | Michael Hawke MD, [choanal polyp](https://commons.wikimedia.org/wiki/File:CHOANAL_POLYP_PerfectlyClear.jpg) | CC BY 4.0 | Cropped |
-| `pass-turbinates.jpg` | Bani-Ata et al. 2026, Fig. 3a, [doi 10.3389/fsurg.2026.1882855](https://doi.org/10.3389/fsurg.2026.1882855) | CC BY 4.0 | Cropped, arrow removed |
-| `pass-choana.jpg` | Bidkar et al. 2024, Fig. 3B, [doi 10.18787/jr.2024.00032](https://doi.org/10.18787/jr.2024.00032) | CC BY-NC 4.0, no commercial use | Cropped, letters removed, screen pattern smoothed, mirrored |
-| `pass-valve-open.jpg`, `pass-valve-closed.jpg` | El-Anwar et al. 2018, Fig. 2, [PMC5787652](https://pmc.ncbi.nlm.nih.gov/articles/PMC5787652/) | CC BY 3.0 | Cropped, enlarged |
-| `pass-valve-adult.jpg`, `pass-oropharynx.jpg`, `pass-tongue.jpg` | Viana, Estevão & Zhao 2022, Fig. 1, [doi 10.1080/07853890.2022.2134586](https://doi.org/10.1080/07853890.2022.2134586) | CC BY 4.0 | Cropped, words removed, enlarged |
+| `way/*.webp` | 3D model of the airway from the left nostril to the vocal folds, built and rendered for this lab in Blender. `f` = along the way, `s` = one for each step, `v` = the velopharyngeal valve closing | Own work | none |
 | `nose-front.webp` | Drawn for this lab | Own work | none |
-| `eustachian.jpg` | Teschner 2016, Fig. 4, [doi 10.3205/cto000132](https://doi.org/10.3205/cto000132) | CC BY 4.0 | Cropped, arrows removed |
-| `epiglottis.jpg` | Welleschik, [Larynx normal1a](https://commons.wikimedia.org/wiki/File:Larynx_normal1a.jpg) | CC BY-SA 3.0 | Cropped, turned 180 degrees |
 | `polyp-theatre.jpg` | Welleschik, [Stimmbandpolyp1](https://commons.wikimedia.org/wiki/File:Stimmbandpolyp1.jpg) | CC BY-SA 3.0 | Cropped |
 | `breathing.jpg`, `voicing.jpg` | melvil, [breathing](https://commons.wikimedia.org/wiki/File:Vocal_folds-201611.jpg), [speaking](https://commons.wikimedia.org/wiki/File:Vocal_folds-speaking_201611.jpg) | CC BY-SA 4.0 | Turned 180 degrees |
 | `granuloma.jpg` | James P. Thomas, [Vocal cord granuloma](https://commons.wikimedia.org/wiki/File:Vocal_cord_granuloma.jpg) | CC BY-SA 3.0 | Turned 180 degrees |
