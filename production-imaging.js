@@ -37,14 +37,6 @@ const rigid = a => [
 const STEPS = { mirror: MIRROR, flex: FLEX, r70: rigid(70), r90: rigid(90) };
 
 /* ---------- examples ---------- */
-const src = {
- thomas: ['James P. Thomas', 'CC BY 3.0', 'https://commons.wikimedia.org/wiki/File:Stroboscopy_Normal_Female_Vocal_Cords.webm'], chou: ['Chou, Chen & Chen 2024, Diagnostics 14:270', 'CC BY 4.0', 'https://doi.org/10.3390/diagnostics14030270'],
- cardoso: ['Cardoso López et al. 2026, J Pers Med 16:133', 'CC BY 4.0', 'https://doi.org/10.3390/jpm16030133'], klimza: ['Klimza et al. 2021, Front Oncol 11:772255', 'CC BY 4.0', 'https://doi.org/10.3389/fonc.2021.772255'],
- wang: ['Wang et al. 2011, PLoS ONE 6:e19128', 'CC BY 2.5', 'https://doi.org/10.1371/journal.pone.0019128'], kama: ['Kamarudin et al. 2022, Cureus 14:e27801', 'CC BY 4.0', 'https://doi.org/10.7759/cureus.27801'],
- gran: ['James P. Thomas', 'CC BY-SA 3.0', 'https://commons.wikimedia.org/wiki/File:Vocal_cord_granuloma.jpg'], wel: ['Welleschik', 'CC BY-SA 3.0', 'https://commons.wikimedia.org/wiki/File:Stimmbandpolyp1.jpg'],
- mel: ['melvil', 'CC BY-SA 4.0', 'https://commons.wikimedia.org/wiki/File:Vocal_folds-201611.jpg'], mel2: ['melvil', 'CC BY-SA 4.0', 'https://commons.wikimedia.org/wiki/File:Vocal_folds-speaking_201611.jpg'],
- hawke: ['Michael Hawke MD', 'CC BY 4.0', 'https://commons.wikimedia.org/wiki/File:CHOANAL_POLYP_PerfectlyClear.jpg'], lynch: ['Patrick J. Lynch, medical illustrator', 'CC BY 2.5', 'https://commons.wikimedia.org/wiki/File:Head_lateral_mouth_anatomy.jpg']
-};
 const W = 'https://upload.wikimedia.org/wikipedia/commons/transcoded/', PL = 'Laryngeal-Reinnervation-Using-Ansa-Cervicalis-for-Thyroid-Surgery-Related-Unilateral-Vocal-Fold-pone.0019128.';
 const VID = { normal: W + 'f/f0/Stroboscopy_Normal_Female_Vocal_Cords.webm/Stroboscopy_Normal_Female_Vocal_Cords.webm.480p.vp9.webm', pre: `${W}b/ba/${PL}s001.ogv/${PL}s001.ogv.240p.vp9.webm`, post: `${W}2/29/${PL}s002.ogv/${PL}s002.ogv.240p.vp9.webm` };
 const L = (side, s, off, type, rx, ry, h, stiff) => ({ side, s, off, type, rx, ry, h, stiff });
@@ -168,13 +160,11 @@ ${TABLE.map(([h, sm, ...c]) => `<tr><th>${h}${sm ? `<small>${sm}</small>` : ''}<
  <div class="pl-bar" id="im-strobe" hidden><span class="im-lb">Flash</span>${seg('flash', { slow: 'Slow motion', lock: 'Locked' }, 'slow')}<label class="im-sl" id="im-phl">Moment in the cycle<input type="range" id="im-ph" min="0" max="1" step=".01" value="0"></label></div>
 </div>
 
-<details class="pl-more"><summary>Sources, picture credits and limits</summary>
-<ul><li>The moving picture is a warped frame of one healthy larynx (J. P. Thomas). Lesions are drawn on it. The photographs and films under each example are real patients.</li>
-<li>The side view is P. J. Lynch’s medical illustration. For the mirror and the rigid telescopes, his picture was reshaped to open the mouth and bring the tongue and epiglottis forward. For the flexible scope, the septum was taken away and the turbinates and the moving soft palate were painted in, so that you can see the way. The camera pictures from the nose to the epiglottis come from a 3D model built from published anatomy. Shapes and sizes are approximate. The gloved hand, gauze, mirror and scopes were drawn for this lab. Sizes are approximate. The telescope is drawn in one position for both lenses so that you can compare them. In a real exam you adjust the position until the folds are in view.</li>
+<details class="pl-more"><summary>What is real, what is simulated, and limits</summary>
+<ul><li>The moving picture is a warped frame of one healthy larynx. Lesions are drawn on it. The photographs and films under each example are real patients.</li>
+<li>The side view is a medical illustration. For the mirror and the rigid telescopes, the picture was reshaped to open the mouth and bring the tongue and epiglottis forward. For the flexible scope, the septum was taken away and the turbinates and the moving soft palate were painted in, so that you can see the way. The camera pictures from the nose to the epiglottis come from a 3D model built from published anatomy. Shapes and sizes are approximate. The gloved hand, gauze, mirror and scopes were drawn for this lab. Sizes are approximate. The telescope is drawn in one position for both lenses so that you can compare them. In a real exam you adjust the position until the folds are in view.</li>
 <li>On a real scope the front of the larynx is at the bottom and the patient’s right is on the left, as here. A mirror, and the operating microscope, show the front at the top.</li>
-<li>This page teaches how to look. It does not replace supervised training or a medical diagnosis.</li></ul>
-<p class="small mut">Mirror: <a href="https://www.merckmanuals.com/professional/ear-nose-and-throat-disorders/how-to-do-throat-procedures/how-to-do-mirror-laryngoscopy">Merck Manual, How to do mirror laryngoscopy</a>; <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC3828097">Ponka &amp; Baddar 2013, Can Fam Physician</a>. Flexible scope: <a href="https://www.msdmanuals.com/en-gb/professional/ear,-nose,-and-throat-disorders/how-to-do-throat-procedures/how-to-do-flexible-laryngoscopy">MSD Manual, How to do flexible laryngoscopy</a>; <a href="https://www.olympusprofed.com/ent/laryngoscopy/809/">Olympus Professional Education</a>. The two ways through the nose: <a href="https://doi.org/10.18787/jr.2024.00032">Bidkar et al. 2024, J Rhinol</a>. Views by angle: <a href="https://jamanetwork.com/journals/jamaotolaryngology/fullarticle/482999">Clinical evaluation of 70° and 90° laryngeal telescopes</a>. A trial with 582 patients found the same direction: <a href="https://jmedsci.com/Jmedsci/article/view/1207">Junaid et al. 2021, J Med Sci</a>. Closure by scope: <a href="https://karger.com/fpl/article/75/5/324/836696/Differences-in-Glottal-Closure-and-Visibility-of">Folia Phoniatr Logop 2023</a>. Ratings: <a href="https://www.sciencedirect.com/science/article/abs/pii/S0892199716303605">Poburka, Patel &amp; Bless 2017, J Voice</a>. How strobe sampling works: Mehta, Deliyski &amp; Hillman 2010, JSLHR.</p>
-<ul class="small mut" id="im-cred"></ul></details>`;
+<li>This page teaches how to look. It does not replace supervised training or a medical diagnosis.</li></ul></details>`;
 
 /* ---------- state ---------- */
 let root, ready = false, live = false, gl = null, tool = 'mirror', ch = 'ways', out = 0, big = 'side', kept = null, meas = 0, light = 'white', flash = 'slow', task = 'rest', cs = 'normal', demo = null, labels = true, p = 0, goal = 0, step = 0;
@@ -447,12 +437,11 @@ function setTool(t) { const both = t[0] === 'r' && tool[0] === 'r', mouth = t !=
 function setTask(t) { task = t; press('task', t); }
 function setLight(l) { light = l; press('light', l); bars(); }
 function setFlash(f) { flash = f; press('flash', f); $('im-phl').hidden = f !== 'lock'; if (f === 'lock') $('im-ph').value = ph0; }
-const cite = k => { const c = src[k]; return `<a href="${c[2]}" target="_blank" rel="noopener">${c[0]}</a>, ${c[1]}`; };
 function setCase(k) {
   cs = k; demo = null; press('case', k); press('demo', ''); tune(); const c = CASES[k]; $('im-cn').textContent = c.n;
-  const m = c.ph.map(x => x[0] === 'v' ? `<figure><video controls muted loop playsinline preload="none" poster="${B + x[2]}.jpg" src="${VID[x[1]]}"></video><figcaption>${x[3]} <span>${cite(x[4])}</span></figcaption></figure>`
-    : x[0] === 'loop' ? `<figure><div class="im-loop${x[2] === 6 ? ' wide' : ''}" data-n="${x[2]}" role="img" aria-label="${x[3]}" style="background-image:url(${B + x[1]}.jpg);background-size:${x[2] * 100}% 100%"></div><figcaption>${x[3]} <span>${cite(x[4])}</span></figcaption></figure>`
-    : `<figure><img src="${B + x[1]}.jpg" alt="${x[2]}" loading="lazy"><figcaption>${x[2]} <span>${cite(x[3])}</span></figcaption></figure>`).join('');
+  const m = c.ph.map(x => x[0] === 'v' ? `<figure><video controls muted loop playsinline preload="none" poster="${B + x[2]}.jpg" src="${VID[x[1]]}"></video><figcaption>${x[3]}</figcaption></figure>`
+    : x[0] === 'loop' ? `<figure><div class="im-loop${x[2] === 6 ? ' wide' : ''}" data-n="${x[2]}" role="img" aria-label="${x[3]}" style="background-image:url(${B + x[1]}.jpg);background-size:${x[2] * 100}% 100%"></div><figcaption>${x[3]}</figcaption></figure>`
+    : `<figure><img src="${B + x[1]}.jpg" alt="${x[2]}" loading="lazy"><figcaption>${x[2]}</figcaption></figure>`).join('');
   $('im-facts').innerHTML = `<div class="im-facts"><div><b>In steady light</b><p>${c.see}</p></div><div><b>With the stroboscope</b><p>${c.st}</p></div><div><b>Choice of scope</b><p>${c.use}</p></div></div>`;
   $('im-case').innerHTML = `${m ? `<div class="im-pics">${m}</div>` : ''}${c.ph.length ? '' : `<p class="im-note">${c.more ? 'No picture that I may copy here was reachable, so see the open-access original: ' + `<a href="${c.more[1]}" target="_blank" rel="noopener">${c.more[0]}</a>.` : 'Only the simulated larynx above shows this one. No openly licensed photograph was found.'}</p>`}`;
   $('im-case').querySelectorAll('video').forEach(v => v.addEventListener('error', () => { const n = document.createElement('p'); n.className = 'im-note'; n.innerHTML = `The film could not play here. <a href="${v.src}" target="_blank" rel="noopener">Open the film</a>.`; v.after(n); }));
@@ -488,7 +477,6 @@ function build(el) {
   $('im-p').addEventListener('input', e => { goal = p = +e.target.value; const a = STEPS[tool]; let i = 0; a.forEach((s, k) => { if (p >= s.at - .06) i = k; }); if (i !== step) go(i, false); });
   $('im-pitch').addEventListener('input', e => { pitch = +e.target.value; tune(); }); $('im-loud').addEventListener('input', e => { loud = +e.target.value; tune(); });
   const F = $('im-form'); F.addEventListener('submit', compare); F.addEventListener('input', e => { if (e.target.type === 'range') e.target.parentElement.querySelector('output').textContent = e.target.value + '%'; });
-  $('im-cred').innerHTML = [['Side view of the head', 'lynch'], ['Moving larynx and normal stroboscopy', 'thomas'], ['Polyp in the nose', 'hawke'], ['Breathing', 'mel'], ['Voicing', 'mel2'], ['Nodule, cyst, polyp', 'chou'], ['Polyp in theatre', 'wel'], ['Reinke’s edema', 'cardoso'], ['Paralysis films', 'wang'], ['Bowed left fold', 'kama'], ['Granuloma', 'gran'], ['White patches and cancer', 'klimza']].map(([n, k]) => `<li>${n}: ${cite(k)}. ${/^(lynch|thomas)$/.test(k) ? 'Adapted.' : 'Cropped, some turned.'}</li>`).join('');
   setTool('mirror'); setLight('white'); setFlash('slow'); setCase('normal'); chapter('ways', false); new ResizeObserver(() => { mini = false; }).observe(root); for (const n of ['sag-turb', 'sag-palate', 'nose-front', 'sag-open', 'sag-tongue', 'sag-hand']) pic(n);
 }
 return {

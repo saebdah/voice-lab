@@ -99,7 +99,7 @@ const html = () => `<section class="pl-sec first"><h2>Acoustics: the voice as nu
   <canvas id="ac-wave" role="img" aria-label="Waveform of the recording, with the measured part marked"></canvas>
   <p id="ac-warn" class="at-warn" role="status" hidden></p>
   <div class="ac-main"><div class="ac-rows" role="group" aria-label="Measures">${ROWS.map(([k, n, d]) => `<button data-ar="${k}"><b>${n}</b><output id="ac-v-${k}">–</output><span>${d}</span></button>`).join('')}</div><div class="ac-pic"><canvas id="ac-pic" role="img" aria-label="What is behind the chosen measure"></canvas><p id="ac-say" aria-live="polite"></p></div></div></div>
- <p class="im-note">The patients are real recordings from the Perceptual Voice Qualities Database (Walden, 2020, <a href="https://doi.org/10.17632/9dz247gnyb" target="_blank" rel="noopener">CC BY 4.0</a>). Built voices and spoiled recordings are simulated. We compared this page’s jitter and shimmer with Praat on 125 recordings from that database. The two agreed closely (correlation .98 or higher). Your own voice is analysed on this device and never uploaded.</p></section>
+ <p class="im-note">The patients are real recordings from the Perceptual Voice Qualities Database. Built voices and spoiled recordings are simulated. We compared this page’s jitter and shimmer with Praat on 125 recordings from that database. The two agreed closely (correlation .98 or higher). Your own voice is analysed on this device and never uploaded.</p></section>
  <section class="pl-sec"><h2>How to read the numbers</h2>
   <div class="im-scroll"><table class="im-tab lab-exam"><thead><tr><th>Measure</th><th>Published guide</th><th>Rises or falls with</th><th>Do not use it when</th></tr></thead><tbody>
   <tr><th>F0</th><td>Typical speech: about 85 to 155 Hz in men and 165 to 255 Hz in women.</td><td>Fold length, tension and mass, and also loudness and mood.</td><td>The pitch track jumps by an octave. Check it by ear.</td></tr>
@@ -110,7 +110,7 @@ const html = () => `<section class="pl-sec first"><h2>Acoustics: the voice as nu
   <p class="im-note">No single cut-off proves a disorder. One large review of clinical recordings found no valid limits for jitter and shimmer unless pitch and loudness are controlled, and about one patient in five has a voice too irregular for them.</p></section>
  <section class="pl-sec"><h2>How you do the test</h2>
  <div id="ac-exam"></div>
- <p class="im-note">${'<span id="ac-link"></span>'}Sources: Patel, R. R., et al. (2018), <a href="https://doi.org/10.1044/2018_AJSLP-17-0009" target="_blank" rel="noopener">Recommended protocols for instrumental assessment of voice</a>, <i>Am J Speech Lang Pathol, 27</i>, 887–905. Murton, O., et al. (2020), Cepstral peak prominence values for clinical voice evaluation, <i>Am J Speech Lang Pathol, 29</i>, 1596–1607. <a href="https://doi.org/10.3390/app13020941" target="_blank" rel="noopener">Do we get what we need from clinical acoustic voice measurements?</a> (2023), <i>Appl Sci, 13</i>, 941. Titze, I. R. (1995), <i>Workshop on acoustic voice analysis: Summary statement</i>. <a href="https://www.fon.hum.uva.nl/praat/manual/Voice_2__Jitter.html" target="_blank" rel="noopener">Praat manual, jitter</a> and <a href="https://www.fon.hum.uva.nl/praat/manual/Voice_3__Shimmer.html" target="_blank" rel="noopener">shimmer</a>.</p></section>
+ <p class="im-note">${'<span id="ac-link"></span>'}</p></section>
  <section class="pl-sec"><h2>Check yourself</h2>${A.quiz(QUIZ, 'ac')}</section>`;
 return {
   build(el, lab) {

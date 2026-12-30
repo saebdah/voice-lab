@@ -172,8 +172,16 @@ function header(){
  a.onclick=async e=>{e.preventDefault();if(LS.get(obKey(),[]).length){setSync('Saving before sign-out…');await flush();if(LS.get(obKey(),[]).length){setSync('Some ratings could not be saved yet. Connect to the internet, then sign out.');return}}API.logout(SESSION.token);ME={trials:[],assign:[],recs:[],meas:[]};cur=null;ACTIVE=null;expire()};
  w.append(a);
 }
+/* the way back at the top and in the footer: one step up from the page that is open */
+function wayUp(h){
+ const lab=/^production(\/|$)/.test(h),sub=/^production\/(?!overview$)./.test(h),S0='/';
+ const[u,t]=sub?['#production/overview','Voice Production Lab']:lab?['#instructor','Instructor dashboard']:h==='home'||h==='instructor'||!SESSION&&h!=='guide'?[S0+'#projects','Projects']:['#home','Voice Listening Lab'];
+ const w=$('way-up');w.href=u;w.querySelector('span').textContent=t;$('foot-up').href=u;$('foot-up').textContent=t;
+ $('foot-cr').href=S0+'credits/#'+(lab?'voice-production-lab':'voice-listening-lab');
+}
+window.wayUp=wayUp;
 function route(){
- const h=location.hash.slice(1)||'home';
+ const h=location.hash.slice(1)||'home';wayUp(h);
  if(h==='instructor'){header();show('instructor');Admin.enter();return}
  if(/^production(\/|$)/.test(h)){header();Production.enter();return}
  if(h==='guide'){header();renderGuide();show('guide');return}
@@ -800,7 +808,7 @@ const Admin=(()=>{
 
 /* ================= voice production lab: instructors only, files load on demand ================= */
 const Production=(()=>{
- const V='6';let files=null;
+ const V='7';let files=null;
  const add=(tag,o)=>new Promise((ok,no)=>{const e=Object.assign(document.createElement(tag),o);e.onload=ok;e.onerror=no;document.head.append(e)});
  async function enter(){
   if(!(await Admin.isInstructor())){if(/^#production(\/|$)/.test(location.hash)){Admin.next='production';show('instructor');Admin.enter()}return}

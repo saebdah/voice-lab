@@ -46,6 +46,7 @@ The lab has two halves. **How voice works** holds the 3D larynx, power, source a
 3D cartilages: HuBMAP reference organs, larynx (https://doi.org/10.48539/HBM563.KGWS.679) and trachea (https://doi.org/10.48539/HBM969.WCCJ.636), Browne & Schlehlein 2023, CC BY 4.0, from the Visible Human Male; smoothed, reduced and adjusted. Muscles, folds, lining and nerves are modelled.
 
 Pictures: `imaging/README.md` and `stages/README.md` list authors and licences.
+Picture credits and references do not appear on the pages. They are all in `credits/` of the `saebdah.github.io` repository: `index.html` for open pages, `labs.html` for pages hidden from students. Add every new picture there. When the lab opens to students, move its section from `labs.html` to `index.html`.
 When any of these files changes, raise `V` in the `Production` block of `app.js` (and in `production.js` when the model changes).
 To open it to students, change the check in `Production.enter()` in `app.js` and add a link to the menu.
 Before that, confirm the source and licence of the four device pictures marked **Not confirmed** in `imaging/README.md`, or replace them.

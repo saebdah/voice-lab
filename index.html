@@ -36,6 +36,17 @@ label{font-size:14px;color:var(--mut);display:block;margin-bottom:4px}
 </style>
 </head>
 <body>
+<style>
+/* The way back, first on every page, and the short footer. Same block on every page of the site. */
+.way{background:#061b3a;color:#fff;font:600 14px/1.3 Inter,system-ui,sans-serif}
+.way .wrap{display:flex;align-items:center;gap:8px;min-height:52px}
+.way a{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border-radius:99px;color:#fff;text-decoration:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.way a:first-child{flex:none;margin-left:-14px}.way a:hover{background:rgba(255,255,255,.14)}.way a:focus-visible{outline:3px solid #fff;outline-offset:-3px}
+.way svg{flex:none;width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.site-foot{font:14px/1.6 Inter,system-ui,sans-serif}.site-foot p{margin:0}.site-foot b{font-weight:600}
+.site-foot .links{display:flex;flex-wrap:wrap;gap:0 22px;margin-top:8px}.site-foot .links a{display:inline-flex;align-items:center;min-height:44px;color:inherit}
+</style>
+<div class="way" role="navigation" aria-label="Way back"><div class="wrap"><a href="/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-8 9 8M5.5 9.5V20h13V9.5M10 20v-6h4v6"/></svg>Home</a><a href="/#projects" id="way-up"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg><span>Projects</span></a></div></div>
 
 <style>
 #top{background:var(--deep);color:#fff}
@@ -622,9 +633,9 @@ tr.mmed td{background:var(--soft)}
 <style>
 footer{border-top:1px solid var(--line);padding:22px 0;margin-top:30px;font-size:13px;color:var(--mut)}
 </style>
-<footer><div class="wrap"><p id="tourl" class="hide" style="margin:0 0 8px"><a href="#" data-tour="replay">▶ Take the tour of the lab</a></p><p style="margin:0 0 8px;color:var(--ink)"><b>Voice Listening Lab</b> was designed and developed by <b>Dr. Soud Ebdah, SLP</b>, Jordan University of Science and Technology, for teaching auditory-perceptual voice evaluation. © 2026 Soud Ebdah. Contact: <a href="mailto:saebdah@just.edu.jo">saebdah@just.edu.jo</a> · <a href="https://saebdah.github.io/">More about Dr. Ebdah ↗</a></p>Recordings and expert ratings: Walden PR, <i>Perceptual Voice Qualities Database (PVQD)</i>, 2020–2022, created with funding from The Voice Foundation. Recordings converted to 96 kbps mono MP3 for streaming; levels are unchanged. Adequate agreement on CAPE-V is taken as within 10 points of the expert mean (Nagle, 2016). For training only, not for clinical decisions.</div></footer>
+<footer class="site-foot"><div class="wrap"><p id="tourl" class="hide" style="margin:0 0 8px"><a href="#" data-tour="replay">▶ Take the tour of the lab</a></p><p><b>Developed by Dr. Soud Ebdah, SLP</b> · Jordan University of Science and Technology</p><p>Copyright © 2026 Soud Ebdah</p><div class="links"><a href="/">Home</a><a href="/#projects" id="foot-up">Projects</a><a href="/credits/#voice-listening-lab" id="foot-cr">Credits &amp; references</a><a href="mailto:saebdah@just.edu.jo">Contact</a></div></div></footer>
 
 <script src="config.js?v=202612280145"></script>
-<script src="app.js?v=202612300751"></script>
+<script src="app.js?v=202612301950"></script>
 </body>
 </html>

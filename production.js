@@ -5,7 +5,7 @@
    production-assess.js: all tests on one voice. production-acoustics.js, production-aero.js, production-electro.js (EGG and EMG): one test each. production-signals.js: the numbers behind them.
    production-strobe.js (optional): how the stroboscope makes slow motion. */
 window.ProductionLab = (() => {
-const M = window.VoiceModel, V = '6', $ = i => document.getElementById(i);
+const M = window.VoiceModel, V = '7', $ = i => document.getElementById(i);
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), lerp = (a, b, t) => a + (b - a) * t;
 /* one colour for each part of the voice, used on graphs, labels and controls */
@@ -57,8 +57,7 @@ const MUS = {
 /* a test, as rows: what the examiner does, sees and assesses */
 const exam = rows => `<div class="im-scroll"><table class="im-tab lab-exam"><thead><tr><th>Test</th><th>What you do</th><th>What you see</th><th>What you assess</th></tr></thead><tbody>${rows.map(r => `<tr><th>${r[0]}</th><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td></tr>`).join('')}</tbody></table></div>`;
 const speakers = () => `<span class="pl-seg" role="group" aria-label="Speaker">${Object.keys(SPK).map(k => `<button data-spk="${k}" aria-pressed="${k === 'man'}">${SPK[k].n}</button>`).join('')}</span>`;
-const OS = '<a href="https://openstax.org/details/books/anatomy-and-physiology-2e" target="_blank" rel="noopener">OpenStax, Anatomy and Physiology 2e</a>, CC BY-NC-SA 4.0';
-const plate = (f, alt, cap) => `<figure class="lab-plate"><img src="stages/${f}.jpg" alt="${alt}" loading="lazy"><figcaption>${cap} <span>${OS}</span></figcaption></figure>`;
+const plate = (f, alt, cap) => `<figure class="lab-plate"><img src="stages/${f}.jpg" alt="${alt}" loading="lazy"><figcaption>${cap}</figcaption></figure>`;
 
 const HTML = `
 <div class="lab-hero" data-panel="overview"><div class="lab-in">
@@ -75,7 +74,7 @@ const HTML = `
 </div></div>
 <nav class="lab-tabs" aria-label="Parts of the lab"><div class="wrap lab-top">${GROUPS.map(([k, n]) => `<button data-group="${k}">${n}</button>`).join('')}</div>${GROUPS.filter(g => g[2].length > 1).map(g => `<div class="wrap lab-sub" data-of="${g[0]}" role="group" aria-label="${g[1]}" hidden>${g[2].map(([k, n]) => `<button data-tab="${k}">${n}</button>`).join('')}</div>`).join('')}</nav>
 <div class="wrap">
- <p class="lab-lock">Hidden from students. Only instructor accounts can open this page. <a href="#instructor">Back to the dashboard</a></p>
+ <p class="lab-lock">Hidden from students. Only instructor accounts can open this page.</p>
 
  <div data-panel="overview">
   <section class="pl-sec"><h2>Two halves of the lab</h2>
@@ -141,7 +140,7 @@ const HTML = `
   <p>The brain does not move the folds hundreds of times each second. It sets their length, tension and position, and the air does the rest. Choose a muscle and watch the folds above change.</p>
   <div class="lab-mus"><div class="lab-muslist" role="group" aria-label="Muscles">${Object.keys(MUS).map(k => `<button data-mus="${k}" aria-pressed="false"><b>${MUS[k][0]}</b><span>${MUS[k][1]}</span></button>`).join('')}</div>
   <div><p class="pl-say" id="lab-mus" aria-live="polite">Pick a muscle to start.</p>
-   <div class="im-pics lab-real"><figure><img src="imaging/breathing.jpg" alt="Vocal folds apart during breathing" loading="lazy"><figcaption>Breathing: the PCA holds the folds apart. <span>melvil, CC BY-SA 4.0, <a href="https://commons.wikimedia.org/wiki/File:Vocal_folds-201611.jpg" target="_blank" rel="noopener">Wikimedia Commons</a></span></figcaption></figure><figure><img src="imaging/voicing.jpg" alt="Vocal folds together during voice" loading="lazy"><figcaption>Voice: the LCA and IA bring them together. <span>melvil, CC BY-SA 4.0, <a href="https://commons.wikimedia.org/wiki/File:Vocal_folds-speaking_201611.jpg" target="_blank" rel="noopener">Wikimedia Commons</a></span></figcaption></figure></div></div></div>
+   <div class="im-pics lab-real"><figure><img src="imaging/breathing.jpg" alt="Vocal folds apart during breathing" loading="lazy"><figcaption>Breathing: the PCA holds the folds apart.</figcaption></figure><figure><img src="imaging/voicing.jpg" alt="Vocal folds together during voice" loading="lazy"><figcaption>Voice: the LCA and IA bring them together.</figcaption></figure></div></div></div>
   <div class="lab-plates two">${plate('larynx-front', 'Labelled front view of the larynx', '<b>From the front.</b> You can feel the laryngeal prominence and the space below it, where the cricothyroid works.')}${plate('larynx-side', 'Labelled view of the inside of the larynx from the right', '<b>From the side, opened.</b> The vocal fold runs from the thyroid cartilage in front to the arytenoid at the back.')}</div>
  </section>
  <section class="pl-sec"><h2>Try it</h2>
@@ -207,12 +206,10 @@ const HTML = `
  ${['assess', 'acoustics', 'aero', 'egg', 'emg'].map(k => `<div data-panel="${k}" id="lab-${k}" hidden></div>`).join('')}
  <div data-panel="problem" id="lab-problem" hidden></div>
 
- <details class="pl-more" style="margin-top:56px"><summary>About these models, pictures and sources</summary>
+ <details class="pl-more" style="margin-top:56px"><summary>About these models</summary>
   <ul><li>Folds: the simplified two-mass model of Steinecke and Herzel (1995), with their standard values. Tension scales stiffness up and mass down.</li>
   <li>Man, woman and child: the same fold model runs faster and passes less air, and the tract is shorter. The starting values are estimates: F0 of 120, 200 and 280 Hz, tract of about 17, 14.5 and 11.5 cm, and vital capacity of 4.8, 3.5 and 1.4 L. The scaling follows Titze (1989). The child is about 5 to 7 years old.</li>
-  <li>Vocal tract: a tube in short sections whose width follows the tongue and lips you see. Vowel targets are the men’s averages of Peterson and Barney (1952), scaled by tract length for the others. The nose and the teeth are left out, so nasal voices cannot be simulated here.</li>
-  <li>The body figures come from OpenStax. In the moving figures the labels were removed and the parts were separated and recoloured. These changed versions keep the same licence, CC BY-NC-SA 4.0. The larynx picture is by James P. Thomas, CC BY 3.0, adapted.</li></ul>
-  <p class="small mut">Fant, G. (1960). <i>Acoustic theory of speech production</i>. Mouton. · van den Berg, J. (1958). Myoelastic-aerodynamic theory of voice production. <i>J Speech Hear Res, 1</i>, 227–244. · Titze, I. R. (1980). Comments on the myoelastic-aerodynamic theory of phonation. <i>J Speech Hear Res, 23</i>, 495–510. · Titze, I. R. (1989). Physiologic and acoustic differences between male and female voices. <i>J Acoust Soc Am, 85</i>, 1699–1707. · Titze, I. R. (2008). Nonlinear source–filter coupling in phonation: Theory. <i>J Acoust Soc Am, 123</i>, 2733–2749. · Zhang, Z. (2016). Mechanics of human voice production and control. <i>J Acoust Soc Am, 140</i>, 2614–2635. · Smith, B. L., et al. (2013). Nonlinear source-filter coupling due to the addition of a simplified vocal tract model for excised larynx experiments. <i>J Voice, 27</i>, 261–266. · Steinecke, I., &amp; Herzel, H. (1995). Bifurcations in an asymmetric vocal-fold model. <i>J Acoust Soc Am, 97</i>, 1874–1884. · Peterson, G. E., &amp; Barney, H. L. (1952). Control methods used in a study of the vowels. <i>J Acoust Soc Am, 24</i>, 175–184.</p></details>
+  <li>Vocal tract: a tube in short sections whose width follows the tongue and lips you see. Vowel targets are the men’s averages of Peterson and Barney (1952), scaled by tract length for the others. The nose and the teeth are left out, so nasal voices cannot be simulated here.</li></ul></details>
 </div>`;
 
 let host, ready = false, live = false, raf = 0, tab = 'overview', spk = 'man', off = '';
@@ -632,6 +629,7 @@ function go(k, top = true) {
   host.querySelectorAll('.lab-sub button').forEach(b => { if (b.dataset.tab === k) { b.setAttribute('aria-current', 'page'); const w = b.parentElement; w.scrollLeft = b.offsetLeft - w.offsetLeft - (w.clientWidth - b.offsetWidth) / 2; } else b.removeAttribute('aria-current'); });
   host.querySelectorAll('audio').forEach(a => a.pause());
   try { history.replaceState(null, '', hashBase() + k); } catch (e) {}
+  if (window.wayUp) window.wayUp(location.hash.slice(1));
   const I = window.ImagingLab, S = window.StrobeLab;
   if (k === 'examine') { if (I) I.enter($('pl-imaging')); } else { if (I) I.leave(); if (S) S.leave(); }
   for (const [t, m] of MODS) { const l = window[m], f = l && l[t === k ? 'enter' : 'leave']; if (f) f(); }
