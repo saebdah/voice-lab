@@ -29,7 +29,7 @@ const VOICES = {
  ok: { n: 'Healthy voice', f: { ps: 8, q: 1, gap: .05, asym: 1 }, e: { units: 60, drive: .5 },
   r: ['The folds meet in every cycle and open evenly.', 'A steady pattern that repeats itself.', 'Air comes in separate pulses and stops while the folds are closed.', 'A clear rise when the folds touch and a slower fall as they peel apart.', 'Many units fire together and fill the trace.'],
   sum: 'All five agree: the folds close, the air is cut into pulses, and the muscle has its nerve. This is your reference for the other voices.' },
- para: { n: 'One fold paralysed', f: { ps: 8, q: .95, gap: .125, asym: .8 }, e: { units: 3, drive: .6, spont: 5 },
+ para: { n: 'One fold paralysed', f: { ps: 8, q: .95, gap: .125, asym: .8 }, e: { units: 2, drive: .6, spont: 5 },
   r: ['One fold rests to the side, so the folds never meet.', 'Weak, with little energy in the high harmonics.', 'Air leaks through the whole cycle. The flow never returns to zero.', 'Almost no contact, so the curve is tiny. Do not calculate anything from it.', 'Only a few units answer on the affected side.'],
   sum: 'Endoscopy shows a fold that does not move. Airflow shows how much the gap costs. EMG helps the team tell a nerve injury from a stuck joint, and it helps them judge the chance of recovery.' },
  tight: { n: 'Muscle tension', f: { ps: 14, q: 1.1, gap: -.02, asym: 1 }, e: { units: 60, drive: .9 },
