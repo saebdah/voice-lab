@@ -44,6 +44,9 @@
 .at-figs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 32px;margin-top:24px;align-items:start}
 .at-figs figure{margin:0}.at-figs img{width:100%;display:block;border-radius:14px;background:#fff}.at-figs figcaption{font-size:15px;line-height:1.5;margin-top:10px}.at-figs figcaption span{display:block;color:var(--mut);font-size:13.5px;margin-top:4px}
 
+.eg-real{grid-template-columns:minmax(0,2.4fr) minmax(0,1fr)}.eg-real img{max-height:400px;object-fit:contain}.eg-real .wide{grid-column:1/-1}.eg-real .wide{max-width:860px}.eg-real .wide img{max-height:none}
+.at-real{grid-template-columns:minmax(0,420px) minmax(0,1fr)}.at-real p{margin:0 0 8px}
+
 /* acoustics */
 .ac-src{display:grid;gap:12px;padding:16px 18px;border-top:1px solid #ffffff1f}
 .ac-src .pl-chips{margin:0}.ac-src .pl-chips button{background:#ffffff1a;color:#fff;font-weight:500}.ac-src .pl-chips button[aria-pressed=true]{background:#fff;color:var(--deep);font-weight:600}
@@ -80,7 +83,7 @@
 .em-prog{display:grid;gap:14px;max-width:820px;margin-top:18px}.em-prog div{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr) 118px;gap:16px;align-items:center}.em-prog i{height:24px;border-radius:4px;background:light-dark(#2f7d4a,#a6e3a1)}.em-prog b{font:700 20px/1 "Familjen Grotesk",Inter,sans-serif;text-align:right}
 @media(max-width:1080px){.as-main{grid-template-columns:minmax(0,1fr)}.as-lanes{border-top:1px solid #ffffff1f}.ac-main{grid-template-columns:minmax(0,350px) minmax(0,1fr)}}
 @media(max-width:900px){
- .lab-halves,.at-2,.at-figs,.ac-main,.ae-mpt{grid-template-columns:minmax(0,1fr)}
+ .lab-halves,.at-2,.at-figs,.eg-real,.at-real,.ac-main,.ae-mpt{grid-template-columns:minmax(0,1fr)}
  .at-2>*+*,.ac-pic{border-left:0;border-top:1px solid #ffffff1f}
  .lab-tabs .lab-top{gap:4px}.lab-tabs .lab-top button{padding:12px 10px 9px;font-size:15px}
  .as-lane{grid-template-columns:minmax(0,1fr) auto;padding:12px 0}.as-what{grid-column:1/-1;padding:0 16px;grid-template-columns:minmax(0,1fr) auto}.as-what span{grid-column:1/-1;grid-row:2}.as-lane canvas{grid-column:1/-1;height:104px}.as-read{grid-column:1/-1;padding:4px 16px}

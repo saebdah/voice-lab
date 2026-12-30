@@ -1,6 +1,6 @@
 # Pictures in this folder
 
-Every picture is openly licensed. Keep the credit when you reuse one. CC BY-SA pictures, and versions made from them, stay under the same licence.
+Every picture is openly licensed, except the three device photos in the last row. Keep the credit when you reuse one. CC BY-SA pictures, and versions made from them, stay under the same licence.
 
 | File | Author and source | Licence | Change |
 |---|---|---|---|
@@ -22,3 +22,4 @@ Every picture is openly licensed. Keep the credit when you reuse one. CC BY-SA p
 | `strobe-neck.webp` | Computer-rendered for this lab | Own work | none |
 | `sag-lips.webp` | Patrick J. Lynch, the same head section | CC BY 2.5 | 6 steps of the lips opening, laid over `sag-turb` at (140, 490) |
 | `lemg-needle.webp`, `lemg-real.webp` | Smith et al. 2025, *Muscle & Nerve* 71:833, [doi 10.1002/mus.28207](https://doi.org/10.1002/mus.28207) | **CC BY-NC 4.0**: teaching use only, not in a paid product | none |
+| `aero-device.webp`, `egg-system.webp`, `egg-placement.webp`, `egg-worn.webp` | Given by the course instructor on 30 Dec 2026. Aerodynamic device: [source page](https://share.google/79sSVE88Z9SrMnCJr). EGG: [source page](https://share.google/hUECicnLUrYaccJ9U), Laryngograph EGG-D200 company picture. `egg-worn`: [page sent with it](https://share.google/jLBqsVeXjUMXLUVq0), match not checked | **Not confirmed**: check before any use outside the course | Converted, `egg-placement` and `egg-system` made smaller, `egg-worn` cropped to remove a whiteboard |
