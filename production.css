@@ -291,3 +291,6 @@ body:has(#v-production:not(.hide)) #top{background:#0b1a1f}
  .ex-row{flex-wrap:nowrap;overflow-x:auto;margin-inline:-20px;padding-inline:20px;scrollbar-width:none}.ex-row button{flex:none}
  #im-form{grid-template-columns:minmax(0,1fr)}
 }
+
+/* wide tables scroll inside their own box on a phone */
+.im-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}

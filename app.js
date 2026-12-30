@@ -800,11 +800,11 @@ const Admin=(()=>{
 
 /* ================= voice production lab: instructors only, files load on demand ================= */
 const Production=(()=>{
- const V='4';let files=null;
+ const V='5';let files=null;
  const add=(tag,o)=>new Promise((ok,no)=>{const e=Object.assign(document.createElement(tag),o);e.onload=ok;e.onerror=no;document.head.append(e)});
  async function enter(){
   if(!(await Admin.isInstructor())){if(/^#production(\/|$)/.test(location.hash)){Admin.next='production';show('instructor');Admin.enter()}return}
-  try{await(files=files||(async()=>{for(const f of['production.css','production-strobe.css'])await add('link',{rel:'stylesheet',href:f+'?v='+V});await add('script',{src:'production-model.js?v='+V});for(const f of['imaging-scope.js','production-imaging.js','production-strobe.js','production-power.js','production-cases.js','production.js'])await add('script',{src:f+'?v='+V})})())}
+  try{await(files=files||(async()=>{for(const f of['production.css','production-strobe.css','production-larynx.css'])await add('link',{rel:'stylesheet',href:f+'?v='+V});await add('script',{src:'production-model.js?v='+V});for(const f of['imaging-scope.js','production-imaging.js','production-strobe.js','production-power.js','production-larynx.js','production-cases.js','production.js'])await add('script',{src:f+'?v='+V})})())}
   catch(e){files=null;setSync('Could not load the page. Check the connection and try again.');return}
   if(!/^#production(\/|$)/.test(location.hash))return;
   show('production');window.ProductionLab.enter();

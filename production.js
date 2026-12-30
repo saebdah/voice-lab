@@ -1,9 +1,9 @@
 /* Voice production lab, built around power, source and filter. Opened only through the instructor sign-in (see route() in app.js).
    This file: the shell, the shared voice, the overview, the source and the filter.
-   production-power.js: breathing. production-cases.js: find the problem. production-imaging.js: looking at the larynx.
+   production-larynx.js: the larynx in 3D. production-power.js: breathing. production-cases.js: find the problem. production-imaging.js: looking at the larynx.
    production-strobe.js (optional): how the stroboscope makes slow motion. */
 window.ProductionLab = (() => {
-const M = window.VoiceModel, V = '4', $ = i => document.getElementById(i);
+const M = window.VoiceModel, V = '5', $ = i => document.getElementById(i);
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), lerp = (a, b, t) => a + (b - a) * t;
 /* one colour for each part of the voice, used on graphs, labels and controls */
@@ -13,7 +13,7 @@ const INK = { deep: C.bg, air: C.power, cover: '#ffc4b0', lig: '#f7e3d4', mus: '
 const SPK = {
  man: { n: 'Man', rate: .88, vol: 1, scale: 1, vc: 4.8 }, woman: { n: 'Woman', rate: 1.47, vol: .83, scale: .85, vc: 3.5 }, child: { n: 'Child', rate: 2.06, vol: .5, scale: .67, vc: 1.4 }
 };
-const TABS = [['overview', 'Overview'], ['power', 'Power'], ['source', 'Source'], ['filter', 'Filter'], ['examine', 'Examine'], ['problem', 'Find the problem']];
+const TABS = [['overview', 'Overview'], ['larynx', '3D larynx'], ['power', 'Power'], ['source', 'Source'], ['filter', 'Filter'], ['examine', 'Examine'], ['problem', 'Find the problem']];
 
 const PHASES = [
  ['Closed', 'Lung pressure builds under the closed folds.', 'The folds are pressed against each other. The squeezed tissue begins to spring back.'],
@@ -85,6 +85,7 @@ const HTML = `
    <li><b>Power on source.</b> More pressure makes the voice louder, and it also raises the pitch a little unless the speaker corrects it (Zhang, 2016).</li></ul></section>
  </div>
 
+ <div data-panel="larynx" id="lab-larynx" hidden></div>
  <div data-panel="power" id="lab-power" hidden></div>
 
  <div data-panel="source" hidden>
@@ -594,7 +595,7 @@ function go(k, top = true) {
   try { history.replaceState(null, '', hashBase() + k); } catch (e) {}
   const I = window.ImagingLab, S = window.StrobeLab;
   if (k === 'examine') { if (I) I.enter($('pl-imaging')); } else { if (I) I.leave(); if (S) S.leave(); }
-  if (window.PowerLab) PowerLab[k === 'power' ? 'enter' : 'leave']();
+  if (window.PowerLab) PowerLab[k === 'power' ? 'enter' : 'leave'](); if (window.LarynxLab) LarynxLab[k === 'larynx' ? 'enter' : 'leave']();
   if (top) scrollTo({ top: k === 'overview' ? 0 : host.querySelector('.lab-tabs').offsetTop, behavior: 'instant' });
 }
 
@@ -629,13 +630,13 @@ function build() {
   board('lab-hero', hero); board('pl-front', front); board('pl-area', area); board('lab-src', buzz); board('pl-tract', tract); board('pl-chart', chart); board('lab-sum', sum);
   try { gl = window.ImagingScope && ImagingScope.make($('lab-gl'), 'imaging/'); } catch (e) { console.error(e); }
   if (!gl) $('lab-gl').parentElement.innerHTML = '<img src="imaging/voicing.jpg" alt="Vocal folds during voice">';
-  if (window.PowerLab) PowerLab.build($('lab-power'), LAB); if (window.CasesLab) CasesLab.build($('lab-problem'), LAB);
+  if (window.PowerLab) PowerLab.build($('lab-power'), LAB); if (window.CasesLab) CasesLab.build($('lab-problem'), LAB); if (window.LarynxLab) LarynxLab.build($('lab-larynx'), LAB);
   renew(); tune(); folds(); vowel('ɑ'); labels(); inert();
   addEventListener('hashchange', () => { const k = fromHash(); if (live && k && k !== tab) go(k); });
 }
 const LAB = { M, C, SPK, VOW, P, T, PLAY, WORD, exam, plate, speakers, board, text, arrow, body, clamp, lerp, sound, send, go, still, track, LOW, speaker: () => spk, playing: () => playing };
 return {
   enter() { const first = !ready; if (first) build(); live = true; prev = performance.now(); if (!raf) raf = requestAnimationFrame(frame); go(fromHash() || (first ? 'overview' : tab), false); },
-  leave() { live = false; for (const l of [window.ImagingLab, window.StrobeLab, window.PowerLab]) if (l) l.leave(); if (playing) sound(playing); }
+  leave() { live = false; for (const l of [window.ImagingLab, window.StrobeLab, window.PowerLab, window.LarynxLab]) if (l) l.leave(); if (playing) sound(playing); }
 };
 })();

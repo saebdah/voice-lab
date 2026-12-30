@@ -29,12 +29,15 @@ The lab is built around power, source and filter. Each tab has its own address, 
 | File | Part |
 |---|---|
 | `production.js` | Shell, tabs, shared voice and sound, Overview, Source, Filter |
+| `production-larynx.js`, `.css` | 3D larynx: move the muscles, cut a nerve, find the injury, guided tour. Uses `larynx/cartilages.json` and `vendor/three.module.min.js` (three.js r170, MIT), loaded only when the tab opens |
 | `production-power.js` | Power: one breath of speech, and lung pressure from /pi pi pi/ |
 | `production-strobe.js`, `.css` | The stroboscope part of Examine, opened by `production-imaging.js` |
 | `production-imaging.js`, `imaging-scope.js` | Examine, in six parts shown one at a time: ways to see the larynx, the exam step by step (mirror, 70°, 90°, flexible), comparison, stroboscope, what to judge, clinical examples; WebGL camera view of a real larynx picture |
 | `production-cases.js` | Find the problem: practice patients |
 | `production-model.js` | The physics: two-mass vocal fold model (Steinecke & Herzel 1995), vocal tract in 43 sections with vowels fitted to Peterson & Barney (1952), and speaker scaling. Also the audio worklet |
 | `production.css` | Styles for the lab |
+
+3D cartilages: HuBMAP reference organs, larynx (https://doi.org/10.48539/HBM563.KGWS.679) and trachea (https://doi.org/10.48539/HBM969.WCCJ.636), Browne & Schlehlein 2023, CC BY 4.0, from the Visible Human Male; smoothed, reduced and adjusted. Muscles, folds, lining and nerves are modelled.
 
 Pictures: `imaging/README.md` and `stages/README.md` list authors and licences.
 When any of these files changes, raise `V` in the `Production` block of `app.js` (and in `production.js` when the model changes).
