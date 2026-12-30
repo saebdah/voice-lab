@@ -48,6 +48,7 @@ The lab has two halves. **How voice works** holds the 3D larynx, power, source a
 Pictures: `imaging/README.md` and `stages/README.md` list authors and licences.
 When any of these files changes, raise `V` in the `Production` block of `app.js` (and in `production.js` when the model changes).
 To open it to students, change the check in `Production.enter()` in `app.js` and add a link to the menu.
+Before that, confirm the source and licence of the four device pictures marked **Not confirmed** in `imaging/README.md`, or replace them.
 To move it to its own site, copy the files above with `imaging/`, `stages/` and the few recordings named in `production-cases.js` and `production-acoustics.js`, and the `Measure` block of `app.js`; it needs only an element with the id `v-production`, the base styles of `index.html`, and a call to `ProductionLab.enter()`.
 
 ## Database updates (run in order in the Supabase SQL editor)
