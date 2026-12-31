@@ -21,7 +21,7 @@
 .as-go{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}.as-go button{background:#ffffff22;color:#fff}
 .as-lane{display:grid;grid-template-columns:172px minmax(0,1fr) minmax(0,236px);align-items:center;border-top:1px solid #ffffff1f}.as-lane:first-child{border-top:0}
 .as-what{padding:12px 4px 12px 18px;display:grid;gap:3px;justify-items:start}.as-what b{font:700 19px/1.2 "Hanken Grotesk",sans-serif}.as-what span{font-size:14px;line-height:1.35;color:#d5e2e5}
-.as-what button{background:none;color:#fff;padding:0;min-height:30px;font-size:14px;font-weight:500;text-decoration:underline;text-underline-offset:3px}
+.as-what button{background:#ffffff29;color:#fff;padding:0 12px;border-radius:99px;min-height:30px;font-size:14px;font-weight:600}
 .as-lane canvas{height:126px}
 .as-read{padding:12px 18px 12px 8px;font-size:14px;line-height:1.4;color:#d5e2e5}.as-read b{display:block;color:#fff;font-size:15.5px;margin-bottom:3px}
 .as-key{margin:0;padding:12px 18px;border-top:1px solid #ffffff1f;font-size:14px;color:#b9cdd2}
