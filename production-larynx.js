@@ -89,7 +89,7 @@ const HTML = `<section class="pl-sec first" aria-labelledby="lx-h"><h2 id="lx-h"
   <li><b>Vibration and sound:</b> the same two-mass model as in Source, with the voice of the man. The muscles set its tension, closure and symmetry through simple rules made for teaching.</li></ul></details>
 </section>`;
 
-let T, root, L, ready = false, live = false, onscreen = true, raf = 0, R, S, cam, eyeCam, lights = {}, parts = {}, mats = {}, lining, throat, muscles = [], nerves = [], air, plane, prev = 0;
+let T, root, L, ready = false, live = false, onscreen = true, raf = 0, loading = false, R, S, cam, eyeCam, lights = {}, parts = {}, mats = {}, lining, throat, muscles = [], nerves = [], air, plane, prev = 0;
 let mode = 'move', lesion = 'none', act = '', big = false, view = 'front', tour = null, sel = null, glideT = 0, quiz = null, qn = 0, silent = false;
 const K = { solid: 0, mus: 1, ner: 1, lab: 1, cut: 0 }, A = { ghost: 0, mus: 1, ner: 1 };      // layers wanted and shown
 const m = { ...REST }, now = { ...REST };                                                      // muscles wanted and reached
@@ -442,7 +442,7 @@ function wire() {
 }
 return {
   build(el, lab) { root = el; L = lab; el.innerHTML = HTML; L.WORD.larynx = 'Sound on'; L.PLAY.larynx = () => ({ folds: { ...P, ps: Math.max(.3, P.ps) }, tract: { place: L.VOW['ɑ'][1], rise: L.VOW['ɑ'][2], lips: L.VOW['ɑ'][3], scale: 1 }, mouth: true, whisper: airy(), mute: P.ps < 1 || (!info.vib && !airy()) }); sliders(); wire(); },
-  enter() { live = true; prev = performance.now(); if (!raf) raf = requestAnimationFrame(frame); if (!T && !this.busy) { this.busy = true; load().then(() => { setLes('none'); words(); }).catch(e => { console.error(e); this.busy = false; T = null; $('lx-wait').textContent = 'The 3D view could not start. It needs a browser with WebGL. Refresh the page to try again.'; }); } },
+  enter() { live = true; prev = performance.now(); if (!raf) raf = requestAnimationFrame(frame); if (!T && !loading) { loading = true; load().then(() => { setLes('none'); words(); }).catch(e => { console.error(e); loading = false; T = null; $('lx-wait').textContent = 'The 3D view could not start. It needs a browser with WebGL. Refresh the page to try again.'; }); } },
   leave() { live = false; if (tour) endTour(); },
   test: { K, m, now, G, C, get info() { return info; }, get P() { return P; }, pose, solve, get ready() { return ready; }, get lesion() { return lesion; }, get quiz() { return quiz; }, aim, setLes, doAct, setView, shot, get tour() { return tour; } }
 };

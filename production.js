@@ -5,7 +5,7 @@
    production-assess.js: all tests on one voice. production-acoustics.js, production-aero.js, production-electro.js (EGG and EMG): one test each. production-signals.js: the numbers behind them.
    production-strobe.js (optional): how the stroboscope makes slow motion. */
 window.ProductionLab = (() => {
-const M = window.VoiceModel, V = '7', $ = i => document.getElementById(i);
+const M = window.VoiceModel, V = '8', $ = i => document.getElementById(i);
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), lerp = (a, b, t) => a + (b - a) * t;
 /* one colour for each part of the voice, used on graphs, labels and controls */
@@ -632,7 +632,7 @@ function go(k, top = true) {
   if (window.wayUp) window.wayUp(location.hash.slice(1));
   const I = window.ImagingLab, S = window.StrobeLab;
   if (k === 'examine') { if (I) I.enter($('pl-imaging')); } else { if (I) I.leave(); if (S) S.leave(); }
-  for (const [t, m] of MODS) { const l = window[m], f = l && l[t === k ? 'enter' : 'leave']; if (f) f(); }
+  for (const [t, m] of MODS) { const l = window[m], f = t === k ? 'enter' : 'leave'; if (l && l[f]) l[f](); }
   if (top) scrollTo({ top: k === 'overview' ? 0 : host.querySelector('.lab-tabs').offsetTop, behavior: 'instant' });
 }
 
