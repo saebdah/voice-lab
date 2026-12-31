@@ -23,7 +23,7 @@ const MUS = {
 };
 const INFO = {
  thy: ['Thyroid cartilage', 'The shield you feel at the front of the neck. The folds are fixed to its inner surface.'], cri: ['Cricoid cartilage', 'A complete ring shaped like a signet ring, low in front and tall at the back. The arytenoids sit on it.'],
- epi: ['Epiglottis', 'An elastic leaf that folds over the airway in swallowing. Here it is held a little forward, as in an examination.'], ary: ['Arytenoid cartilage', 'Every opening and closing movement of the folds is a movement of this small cartilage.'],
+ epi: ['Epiglottis', 'An elastic leaf. Its stem is fixed to the inside of the thyroid cartilage, just below the notch. At rest it stands up and leans back over the entrance of the larynx. In swallowing it folds down over the airway.'], ary: ['Arytenoid cartilage', 'Every opening and closing movement of the folds is a movement of this small cartilage.'],
  cor: ['Corniculate cartilage', 'The small tip on top of each arytenoid. You see it as a bump through the scope.'], tra: ['Trachea', 'Rings of cartilage, open at the back.'], fold: ['Vocal folds', 'Pale and thin at the edge. They run from the thyroid cartilage in front to the vocal processes at the back.'],
  rln: ['Recurrent laryngeal nerve', 'It climbs beside the trachea and enters behind the cricothyroid joint. It moves every laryngeal muscle except the cricothyroid. The left one is longer, because it loops under the aorta in the chest.'],
  sln: ['Superior laryngeal nerve, external branch', 'It runs down the outside of the larynx to a single muscle, the cricothyroid.'], vag: ['Vagus nerve', 'Both laryngeal nerves branch from it.']
@@ -84,7 +84,7 @@ const HTML = `<section class="pl-sec first" aria-labelledby="lx-h"><h2 id="lx-h"
  <div data-lxp="find" hidden><div class="lx-find"><div><h3 id="lx-qh">Patient 1</h3><p id="lx-qp">One nerve may be injured. You only have the scope and your ears. Use at least “Breathe in”, “Say ah” and “Glide up” above, then decide.</p><ul class="lx-did"><li data-did="breathe">Breathe in: do both sides open?</li><li data-did="say">Say “ah”: do they meet, and is the voice clear?</li><li data-did="glide">Glide up: does the pitch climb?</li></ul></div>
    <div><h3>Which nerve is injured?</h3><div class="pl-chips" role="group" aria-label="Your answer">${PUZ.map(([k, n]) => `<button data-lxq="${k}">${n}</button>`).join('')}</div><div id="lx-qr" aria-live="polite"></div></div></div></div>
  <details class="pl-more" style="margin-top:44px"><summary>What is real and what is modelled</summary><ul>
-  <li><b>From a scan:</b> the thyroid, cricoid, arytenoid, corniculate and epiglottic cartilages and the tracheal rings. They come from the scan of one real man. Changes: smoothed and reduced, vocal processes shortened, epiglottis tilted forward, colours added.</li>
+  <li><b>From a scan:</b> the thyroid, cricoid, arytenoid, corniculate and epiglottic cartilages and the tracheal rings. They come from the scan of one real man. Changes: smoothed and reduced, vocal processes shortened, epiglottis moved forward to its attachment on the thyroid cartilage, colours added.</li>
   <li><b>Modelled:</b> the muscles, folds, lining and nerves. They are attached to the scanned cartilages at their usual places. Their exact shape, the size of each movement and all numbers are estimates. The movement of the fold edges is enlarged.</li>
   <li><b>Vibration and sound:</b> the same two-mass model as in Source, with the voice of the man. The muscles set its tension, closure and symmetry through simple rules made for teaching.</li></ul></details>
 </section>`;
@@ -166,18 +166,20 @@ function rings(vibR, vibL) {
     row(u => side(u, .34, .5, vib[2])); row(u => side(u, .85, .5, vib[3] * .4)); row(u => side(u, 1.12, 2, 0)); row(u => { const p = side(u, .8, 3.4, 0); return p; });
     // false fold, vestibule and the rim (aryepiglottic fold)
     row(u => { const p = spline([[0, 6.4, 20], [sg * 1.6, 6.4, 19.4], [sg * 3, 6.2, 16], [sg * (3.9 - 1.2 * squeeze), 5.8, 11.5], [hi[0], hi[1] - 2, hi[2]], [lerp(hi[0], notch[0], .55), hi[1] - 3, notch[2] + 1.6], [notch[0], notch[1] - 4, notch[2] + 1.3]], u, []); return p; });
-    row(u => spline([[0, 10.4, 17.4], [sg * 2.2, 10.4, 17.2], [sg * 5, 10.8, 15], [sg * 7, 10.6, 10], [hi[0] + sg * 1.4, hi[1] + 1, hi[2] + 1], [lerp(hi[0], notch[0], .5), hi[1] + .6, notch[2] + 1.8], [notch[0], notch[1] - 1.6, notch[2] + .9]], u, []));
-    row(u => spline([E(0, 13.5, -1.5 - K.cut * 1.6), E(sg * 2.6, 13.7, -1.6 - K.cut * 1.4), E(sg * 6.4, 16.6, -1.4), [sg * 9.6, 16, 10.5], [rim[0] + sg * .4, rim[1] + 2.6, rim[2] + 3.4], [top[0] - sg * .6, top[1] + .4, top[2] + .9], [notch[0], notch[1], notch[2]]], u, []));
-    row(u => spline([E(0, 18, -.9 - K.cut * 1.6), E(sg * 3, 18.2, -1 - K.cut * 1.4), E(sg * 7.4, 20.4, -1), E(sg * 10.6, 21, -.4), [rim[0] + sg * 2.4, rim[1] + 3.4, rim[2] + 2.6], [top[0] + sg * .4, top[1] + 1.6, top[2]], [notch[0], notch[1] + .6, notch[2] - 1.4]], u, []));
+    row(u => spline([[0, 10, 19.6], [sg * 2.2, 10, 19.2], [sg * 5, 10.6, 16], [sg * 7, 10.6, 10], [hi[0] + sg * 1.4, hi[1] + 1, hi[2] + 1], [lerp(hi[0], notch[0], .5), hi[1] + .6, notch[2] + 1.8], [notch[0], notch[1] - 1.6, notch[2] + .9]], u, []));
+    row(u => spline([E(0, 13.5, -1.5 - K.cut * .6), E(sg * 2.6, 13.7, -1.6 - K.cut * .5), E(sg * 6.4, 16.6, -1.4), [sg * 9.6, 16, 10.5], [rim[0] + sg * .4, rim[1] + 2.6, rim[2] + 3.4], [top[0] - sg * .6, top[1] + .4, top[2] + .9], [notch[0], notch[1], notch[2]]], u, []));
+    row(u => spline([E(0, 18, .9 - K.cut * 1.5), E(sg * 3, 18.2, .9 - K.cut * 1.5), E(sg * 7.4, 20.4, .6), E(sg * 10.6, 21, .4), [rim[0] + sg * 2.4, rim[1] + 3.4, rim[2] + 2.6], [top[0] + sg * .4, top[1] + 1.6, top[2]], [notch[0], notch[1] + .6, notch[2] - 1.4]], u, []));
   }
   // the small cartilages under the rim show as bumps
   for (const s of ['L', 'R']) { const g = s === 'L' ? 1 : -1, B = [[at(pose[s], g * 4.9, 13.4, .2), 3.6, 1.9], [at(pose[s], g * 7.8, 13.4, 4.8), 2.6, 1.6]]; for (const k of [12, 13, 14]) for (const p of out[s][k]) for (const [c, h, w] of B) { const dx = p[0] - c[0], dz = p[2] - c[2], q = Math.exp(-(dx * dx + dz * dz) / (2 * w * w)) * h * (k - 11) / 3; p[1] += q; if (Math.abs(p[0]) > .01) p[0] += dx * q * .12; p[2] += dz * q * .12; } }
   return out;
 }
 let squeeze = 0;
-/* a point on the back surface of the tilted epiglottis: x, height, extra forward */
-const EP = { a: .52, p: [0, 12, 14] }, EZ = [[10, 13], [15, 8.9], [20, 7.4], [25, 5], [30, 2.3], [35, -1.4], [40, -2], [46, -1.6]];
-function E(x, y, f = 0) { let i = 0; while (i < EZ.length - 2 && y > EZ[i + 1][0]) i++; const z = lerp(EZ[i][1], EZ[i + 1][1], clamp((y - EZ[i][0]) / (EZ[i + 1][0] - EZ[i][0]))) + Math.abs(x) * .16 + f, dy = y - EP.p[1], dz = z - EP.p[2], c = Math.cos(EP.a), s = Math.sin(EP.a); return [x - 1.6 * clamp((y - 14) / 20), EP.p[1] + dy * c - dz * s, EP.p[2] + dy * s + dz * c]; }
+/* The epiglottis keeps the angle it has in the scan: it leans back about 20 degrees. In the scan data its stem stands about 1 cm behind the
+   thyroid cartilage, so the whole leaf is moved (d) until the stem meets the inner angle of the thyroid, just below the notch.
+   a: extra tilt around p, positive is forward. E: a point on its back surface, from x, height in the scan and extra forward */
+const EP = { a: 0, p: [0, 12, 14], d: [0, -2, 9] }, EZ = [[10, 13], [15, 8.9], [20, 7.4], [25, 5], [30, 2.3], [35, -1.4], [40, -2], [46, -1.6]];
+function E(x, y, f = 0) { let i = 0; while (i < EZ.length - 2 && y > EZ[i + 1][0]) i++; const z = lerp(EZ[i][1], EZ[i + 1][1], clamp((y - EZ[i][0]) / (EZ[i + 1][0] - EZ[i][0]))) + Math.abs(x) * .16 + f, dy = y - EP.p[1], dz = z - EP.p[2], c = Math.cos(EP.a), s = Math.sin(EP.a); return [x - 1.6 * clamp((y - 14) / 20), EP.p[1] + EP.d[1] + dy * c - dz * s, EP.p[2] + EP.d[2] + dy * s + dz * c]; }
 
 function grid(rows, cols, closed) { const f = []; for (let j = 0; j < rows - 1; j++) for (let i = 0; i < (closed ? cols : cols - 1); i++) { const a = j * cols + i, b = j * cols + (i + 1) % cols, c = a + cols, d = b + cols; f.push(a, c, b, b, c, d); } return f; }
 function makeLining() {
@@ -298,7 +300,7 @@ async function load() {
   mats.mus = new T.MeshPhysicalMaterial({ vertexColors: true, map: fibre(), roughness: .5, clearcoat: .35, clearcoatRoughness: .4 }); mats.ner = new T.MeshPhysicalMaterial({ color: '#f3cf52', roughness: .4, clearcoat: .4 });
   for (const [k, mt] of [['thy', 'thy'], ['cri', 'cri'], ['epi', 'epi'], ['aL', 'ary'], ['aR', 'ary'], ['cL', 'ary'], ['cR', 'ary'], ['tra', 'tra']]) { const g = geometry(data[k]), me = new T.Mesh(g, mats[mt]); me.castShadow = me.receiveShadow = true; me.matrixAutoUpdate = false; me.userData = { id: { aL: 'ary', aR: 'ary', cL: 'cor', cR: 'cor' }[k] || k, kind: 'car' }; parts[k] = me; S.add(me); }
   { const g = parts.epi.geometry, p = g.attributes.position, uv = new Float32Array(p.count * 2); for (let i = 0; i < p.count; i++) uv.set([p.getX(i) / 22, p.getY(i) / 22], i * 2); g.setAttribute('uv', new T.BufferAttribute(uv, 2)); }
-  parts.epi.matrix.makeTranslation(...EP.p).multiply(mA.makeRotationX(EP.a)).multiply(mB.makeTranslation(...EP.p.map(v => -v)));
+  parts.epi.matrix.makeTranslation(...EP.p.map((v, i) => v + EP.d[i])).multiply(mA.makeRotationX(EP.a)).multiply(mB.makeTranslation(...EP.p.map(v => -v)));
   parts.trabase = parts.tra.geometry.attributes.position.array.slice();
   lining = new T.Mesh(makeLining(), mats.wet); lining.frustumCulled = false; lining.receiveShadow = true; lining.userData = { id: 'fold', kind: 'car' }; S.add(lining);
   { const n = 53, r = 21, g = new T.BufferGeometry(), uv = new Float32Array(n * r * 2), col = new Float32Array(n * r * 3), c = new T.Color(); for (let j = 0; j < r; j++) for (let i = 0; i < n; i++) { uv.set([i / n * 5, j / 7], (j * n + i) * 2); const t = j / (r - 1), k = t < .25 ? 1 : t < .55 ? .62 : .8; c.setRGB(.86 * k, .47 * k, .43 * k, T.SRGBColorSpace); col.set([c.r, c.g, c.b], (j * n + i) * 3); } g.setAttribute('position', new T.BufferAttribute(new Float32Array(n * r * 3), 3)); g.setAttribute('normal', new T.BufferAttribute(new Float32Array(n * r * 3), 3)); g.setAttribute('uv', new T.BufferAttribute(uv, 2)); g.setAttribute('color', new T.BufferAttribute(col, 3)); g.setIndex(grid(r, n, false)); throat = new T.Mesh(g, mats.wet); throat.frustumCulled = false; throat.visible = false; S.add(throat); }
@@ -369,7 +371,7 @@ function scope(out) {
 
 /* ---------- names beside the model, joined by thin lines ---------- */
 /* text, owner, point, direction it faces, layer it belongs to */
-const LAB = [['Thyroid cartilage', '', [-17.5, 15, 19.5], [-.6, 0, .9]], ['Thyroid cartilage', '', [7.8, 11, 26], [.75, 0, .66]], ['Cricoid cartilage', 'cri', [10, -20, 15], [.6, 0, .8]], ['Cricoid cartilage', 'cri', [0, -15, -5.6], [0, 0, -1]], ['Epiglottis', '', E(-5, 34), 0], ['Arytenoid cartilage', 'R', [-6.5, 5, -1.4], [-.2, .3, -1]], ['Arytenoid cartilage', 'L', [8, 3, 2], [1, .3, 0]], ['Trachea', '', [-5, -46, 6.5], [-.3, 0, 1]], ['Trachea', '', [12, -50, -8], [1, 0, -.2]],
+const LAB = [['Thyroid cartilage', '', [-17.5, 15, 19.5], [-.6, 0, .9]], ['Thyroid cartilage', '', [5, 3, 26.5], [.75, 0, .66]], ['Cricoid cartilage', 'cri', [10, -20, 15], [.6, 0, .8]], ['Cricoid cartilage', 'cri', [0, -15, -5.6], [0, 0, -1]], ['Epiglottis', '', E(-5, 34), 0], ['Arytenoid cartilage', 'R', [-6.5, 5, -1.4], [-.2, .3, -1]], ['Arytenoid cartilage', 'L', [8, 3, 2], [1, .3, 0]], ['Trachea', '', [-5, -46, 6.5], [-.3, 0, 1]], ['Trachea', '', [12, -50, -8], [1, 0, -.2]],
  ['Cricothyroid', '', [-9, -12, 19], [-.35, 0, 1], 'ct'], ['Cricothyroid', '', [14.5, -12, 12], [1, 0, 0], 'ct'], ['Posterior cricoarytenoid', '', [-6, -8.5, -8], [0, 0, -1], 'pca'], ['Interarytenoids', '', [0, 4, -4.4], [0, .2, -1], 'ia'], ['Lateral cricoarytenoid', '', [13.2, -7, 4.6], [1, 0, .1], 'lca'], ['Thyroarytenoid', '', [6.6, -.6, 13], [1, 0, .2], 'ta'],
  ['Recurrent nerve', '', [12.6, -36, -11], [.5, 0, -.8], 'rln'], ['Superior nerve, external branch', '', [26.4, 7, 1.4], [1, 0, .1], 'sln'], ['Vocal fold', 'fold', [0, 0, 14], 0, 'fold']];
 let pool = [];
