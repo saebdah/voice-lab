@@ -8,11 +8,20 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="theme-color" content="#0b2a55">
+<meta property="og:title" content="Voice Listening Lab · Dr. Soud Ebdah, SLP">
+<meta property="og:description" content="Train your ear to judge voice quality. Rate real voices, then compare your ratings with those of expert clinicians.">
+<meta property="og:url" content="https://saebdah.github.io/voice-lab/">
+<meta property="og:image" content="https://saebdah.github.io/share/voice-lab.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Voice Listening Lab. Train your ear to judge voice quality.">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="apple-mobile-web-app-title" content="Voice Lab">
 <meta name="author" content="Dr. Soud Ebdah, SLP, Jordan University of Science and Technology">
 <meta name="claude:search" content="A training web app by Dr. Soud Ebdah, SLP (Jordan University of Science and Technology) for auditory-perceptual voice evaluation. Students sign in with a student number, section code and PIN, listen to recordings from the Perceptual Voice Qualities Database, rate them on CAPE-V and GRBAS, and compare their ratings with expert clinicians. Instructors set assignments with deadlines and follow each student's progress on a dashboard.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400..700&display=swap" rel="stylesheet">
+<script src="/theme.js?v=1"></script>
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#ffffff,#071a36);--ink:light-dark(#0b2a55,#f1f6fc);--mut:light-dark(#4d5f7a,#adc0da);--line:light-dark(#d3deea,#24406a);--soft:light-dark(#eef5fb,#0f294f);--deep:#0b2a55;--voice:#f4725f;--you:#d03f2b;--exp:light-dark(#1769a8,#79bdea);--ok:light-dark(#127a52,#4fd39c)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -39,6 +48,15 @@ label{font-size:14px;color:var(--mut);display:block;margin-bottom:4px}
 #v-login.view{background:var(--voice);color:#0b2a55}#v-login h1{font-size:clamp(40px,5vw,64px);font-weight:600;letter-spacing:-.022em}#v-login>.wrap>div:first-child p,#v-login .byline,#v-login .byline *{color:#0b2a55!important}#v-login .byline img{border-color:#fff}#v-login .card{border-radius:26px}
 .way{background:#0b2a55}#top{border-top:1px solid #ffffff2e}h1,h2,h3{font-weight:600;letter-spacing:-.018em}
 :where(a){color:var(--exp);font-weight:600;text-decoration:none}
+/* page to page, as in /theme.css */
+@media(prefers-reduced-motion:no-preference){@view-transition{navigation:auto}
+.way{view-transition-name:bar}#v-login{view-transition-name:hero}
+@keyframes vt-out{to{opacity:0}}@keyframes vt-in{from{opacity:0;transform:translateY(14px)}}@keyframes vt-fade{from{opacity:0}}
+::view-transition-old(root){animation:vt-out .16s ease-in both}::view-transition-new(root){animation:vt-in .38s .08s cubic-bezier(.2,.8,.2,1) both}
+.flip::view-transition-old(root){animation:none}.flip::view-transition-new(root){animation:vt-fade .35s both}
+::view-transition-group(hero){animation-duration:.45s;animation-timing-function:cubic-bezier(.3,.7,.1,1);overflow:clip}
+::view-transition-old(hero),::view-transition-new(hero){height:100%;object-fit:cover;object-position:top}
+::view-transition-old(hero){animation:vt-out .16s both}::view-transition-new(hero){animation:vt-fade .22s both}}
 </style>
 </head>
 <body>
@@ -643,6 +661,6 @@ footer{border-top:1px solid var(--line);padding:22px 0;margin-top:30px;font-size
 <footer class="site-foot"><div class="wrap"><p><b>Developed by Dr. Soud Ebdah, SLP</b> · Jordan University of Science and Technology</p><p>Copyright © 2026 Soud Ebdah</p><div class="links"><a href="/credits/#voice-listening-lab" id="foot-cr">Credits &amp; references</a></div></div></footer>
 
 <script src="config.js?v=202612280145"></script>
-<script src="app.js?v=202612312245"></script>
+<script src="app.js?v=202612312330"></script>
 </body>
 </html>

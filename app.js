@@ -561,6 +561,7 @@ function renderProfile(){
  const H=[...ME.trials].filter(t=>BY[t.sid]).reverse().slice(0,60);
  $('phist').innerHTML='<thead><tr><th>When</th><th>Sample</th><th>Type</th><th>Severity: you / experts</th><th>G: you / experts</th></tr></thead><tbody>'+H.map(t=>{const s=BY[t.sid];if(hiddenSid(t.sid))return `<tr><td>${esc(new Date(t.t).toLocaleString('en-GB'))}${t.pending?' · saving':''}</td><td>Test sample</td><td>Assigned (test)</td><td colspan="2" class="mut">Expert answers open after ${esc(hiddenUntil(t.sid))}</td></tr>`;return `<tr><td>${esc(new Date(t.t).toLocaleString('en-GB'))}${t.pending?' · saving':''}</td><td>${esc(t.sid)}</td><td>${t.retest?'Re-rating':t.mode==='guided'?'Guided':t.mode==='list'?'Assigned':'Library'}</td><td>${t.cv&&t.cv.sev!=null?t.cv.sev+' / '+Math.round(s.m.sev):'–'}</td><td>${t.gr&&t.gr.G!=null?t.gr.G+' / '+r1(s.m.G):'–'}</td></tr>`}).join('')+'</tbody>';
 }
+addEventListener('themechange',()=>{if($('trend').clientWidth)renderProfile()});
 function drawTrend(d){
  const c=$('trend'),w=c.clientWidth,h=c.clientHeight;if(!w)return;c.width=w*devicePixelRatio;c.height=h*devicePixelRatio;const g=c.getContext('2d');g.scale(devicePixelRatio,devicePixelRatio);
  g.font='12px "Hanken Grotesk"';g.fillStyle=getComputedStyle(document.body).color;
