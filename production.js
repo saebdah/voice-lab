@@ -5,7 +5,7 @@
    production-assess.js: all tests on one voice. production-acoustics.js, production-aero.js, production-electro.js (EGG and EMG): one test each. production-signals.js: the numbers behind them.
    production-strobe.js (optional): how the stroboscope makes slow motion. */
 window.ProductionLab = (() => {
-const M = window.VoiceModel, V = '8', $ = i => document.getElementById(i);
+const M = window.VoiceModel, V = '9', $ = i => document.getElementById(i);
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), lerp = (a, b, t) => a + (b - a) * t;
 /* one colour for each part of the voice, used on graphs, labels and controls */

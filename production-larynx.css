@@ -20,7 +20,7 @@
 #lx-cap i{position:absolute;left:0;bottom:0;height:4px;background:var(--c-source);width:0}
 #lx-wait{position:absolute;inset:0;display:grid;place-items:center;text-align:center;margin:0;color:#dbe7ea;font-size:17px;padding:30px}
 .lx-tog,.lx-acts{display:flex;flex-wrap:wrap;gap:8px}
-#v-production .lx-tog button{background:none;box-shadow:inset 0 0 0 1px #ffffff4d;font-size:14.5px;font-weight:500;padding:8px 13px}#v-production .lx-tog button[aria-pressed=true]{background:#ffffff26;box-shadow:inset 0 0 0 1px #fff}
+#v-production .lx-tog button{background:none;box-shadow:inset 0 0 0 1px #ffffff4d;font-size:14.5px;font-weight:500;padding:8px 13px}#v-production .lx-tog button[aria-pressed=true]{color:#fff;background:#ffffff26;box-shadow:inset 0 0 0 1px #fff}
 #v-production .lx-acts button[aria-pressed=true]{background:#fff;color:var(--deep)}#v-production .lx-go{background:var(--c-source);color:#1d0903}#v-production #lx-hear{min-width:150px}
 .lx-tabs{display:flex;gap:6px;margin:26px 0 24px;border-bottom:1px solid var(--line);overflow-x:auto;scrollbar-width:none}
 .lx-tabs button{flex:none;background:none;border-radius:0;padding:12px 4px;margin-right:22px;font:700 21px/1.2 "Familjen Grotesk",Inter,sans-serif;color:var(--mut);border-bottom:3px solid transparent}.lx-tabs button[aria-pressed=true]{color:var(--ink);border-color:var(--t-source)}
