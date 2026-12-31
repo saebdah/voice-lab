@@ -176,7 +176,7 @@ function header(){
 function wayUp(h){
  const lab=/^production(\/|$)/.test(h),sub=/^production\/(?!overview$)./.test(h),S0='/';
  const[u,t]=sub?['#production/overview','Voice Production Lab']:lab?['#instructor','Instructor dashboard']:h==='home'||h==='instructor'||!SESSION&&h!=='guide'?[S0+'#projects','Projects']:['#home','Voice Listening Lab'];
- const w=$('way-up');w.href=u;w.querySelector('span').textContent=t;$('foot-up').href=u;$('foot-up').textContent=t;
+ const w=$('way-up');w.href=u;w.querySelector('span').textContent=t;
  $('foot-cr').href=S0+'credits/#'+(lab?'voice-production-lab':'voice-listening-lab');
 }
 window.wayUp=wayUp;

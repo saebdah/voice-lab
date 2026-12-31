@@ -142,7 +142,7 @@ ${TABLE.map(([h, sm, ...c]) => `<tr><th>${h}${sm ? `<small>${sm}</small>` : ''}<
 <div class="pl-chips ex-row">${Object.entries(CASES).map(([k, c]) => `<button data-case="${k}" aria-pressed="${k === 'normal'}">${c.n}</button>`).join('')}</div>
 <div class="ex-work"><div data-slot="cases"></div><div><h4 class="ex-cn" id="im-cn"></h4>${seg('part', { find: 'What you find', real: 'Real pictures', rate: 'Rate it' }, 'find')}
 <div data-pt="find" id="im-facts"></div><div data-pt="real" id="im-case" hidden></div>
-<div data-pt="rate" hidden><p class="im-note">Watch a few cycles of /i/ under the stroboscope, then rate. The items follow the VALI form (Poburka and colleagues, 2017). The answers are typical teaching values for this simulated larynx, not a scoring key for real patients.</p>
+<div data-pt="rate" hidden><p class="im-note">Watch a few cycles of /i/ under the stroboscope, then rate. The items follow the VALI form. The answers are typical teaching values for this simulated larynx, not a scoring key for real patients.</p>
 <form id="im-form"></form><p id="im-res" role="status"></p></div></div></div></section>
 
 <div class="ex-end"><button id="ex-prev"></button><button id="ex-next" class="dark"></button></div>
