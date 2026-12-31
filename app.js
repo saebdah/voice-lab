@@ -367,7 +367,7 @@ let PEAKS=null;
 function drawPlayer(){
  const c=$('pcan'),w=c.clientWidth,h=c.clientHeight;if(!w)return;c.width=w*devicePixelRatio;c.height=h*devicePixelRatio;const g=c.getContext('2d');g.scale(devicePixelRatio,devicePixelRatio);
  const p=aud.duration?aud.currentTime/aud.duration:0,n=Math.floor(w/4);
- for(let i=0;i<n;i++){const v=PEAKS&&cur&&PEAKS.id===cur.sid?PEAKS.v[Math.floor(i/n*PEAKS.v.length)]:.25+.2*Math.abs(Math.sin(i*.7));const bh=Math.max(2,v*h*.92);g.fillStyle=i/n<p?'#e5462a':'rgba(255,255,255,.35)';g.fillRect(i*4,(h-bh)/2,2.4,bh)}
+ for(let i=0;i<n;i++){const v=PEAKS&&cur&&PEAKS.id===cur.sid?PEAKS.v[Math.floor(i/n*PEAKS.v.length)]:.25+.2*Math.abs(Math.sin(i*.7));const bh=Math.max(2,v*h*.92);g.fillStyle=i/n<p?'#d03f2b':'rgba(255,255,255,.35)';g.fillRect(i*4,(h-bh)/2,2.4,bh)}
  $('ptime').textContent=fmt(aud.currentTime)+' / '+fmt(aud.duration);
 }
 new ResizeObserver(drawPlayer).observe($('pcan'));
@@ -439,7 +439,7 @@ function paintSpec(c,d,sr,off=0){
  const mags=[];let mx=-1e9;
  for(let x=0;x<cols;x++){const re=new Float32Array(N),im=new Float32Array(N),o=x*hop;for(let i=0;i<N;i++)re[i]=(d[o+i]||0)*win[i];fft(re,im);const col=new Float32Array(bins);for(let k=0;k<bins;k++){col[k]=10*Math.log10(re[k]*re[k]+im[k]*im[k]+1e-12);if(col[k]>mx)mx=col[k]}mags.push(col)}
  for(let x=0;x<cols;x++)for(let y=0;y<h;y++){const k=Math.floor((h-1-y)/h*bins),v=Math.max(0,Math.min(1,(mags[x][k]-mx+70)/70)),p=(y*cols+x)*4;img.data[p]=Math.round(255*Math.min(1,v*1.5));img.data[p+1]=Math.round(255*Math.max(0,v*1.6-.6));img.data[p+2]=Math.round(255*(v<.35?v*1.4:Math.max(0,.49-(v-.35)*1.2)));img.data[p+3]=255}
- g.putImageData(img,0,0);g.fillStyle='rgba(255,255,255,.75)';g.font='12px Inter';for(const f of[2000,4000,6000])g.fillText(f/1000+' kHz',6,h-f/8000*h+4);const stp=dur>30?10:dur>12?5:dur>4?1:dur>2?.5:dur>.8?.2:.1;g.fillStyle='rgba(0,0,0,.6)';g.fillRect(0,0,w,18);g.fillStyle='rgba(255,255,255,.85)';g.textAlign='center';for(let T=Math.ceil((off+1e-6)/stp)*stp;T<off+dur-stp/3;T+=stp){const x=(T-off)/dur*w;if(x<14)continue;g.fillRect(x,0,1,4);g.fillText((Math.round(T*100)/100)+' s',x,13)}g.textAlign='start';
+ g.putImageData(img,0,0);g.fillStyle='rgba(255,255,255,.75)';g.font='12px "Hanken Grotesk"';for(const f of[2000,4000,6000])g.fillText(f/1000+' kHz',6,h-f/8000*h+4);const stp=dur>30?10:dur>12?5:dur>4?1:dur>2?.5:dur>.8?.2:.1;g.fillStyle='rgba(0,0,0,.6)';g.fillRect(0,0,w,18);g.fillStyle='rgba(255,255,255,.85)';g.textAlign='center';for(let T=Math.ceil((off+1e-6)/stp)*stp;T<off+dur-stp/3;T+=stp){const x=(T-off)/dur*w;if(x<14)continue;g.fillRect(x,0,1,4);g.fillText((Math.round(T*100)/100)+' s',x,13)}g.textAlign='start';
 }
 
 /* ================= my voice: record on this device, analyse, save measurements ================= */
@@ -563,12 +563,12 @@ function renderProfile(){
 }
 function drawTrend(d){
  const c=$('trend'),w=c.clientWidth,h=c.clientHeight;if(!w)return;c.width=w*devicePixelRatio;c.height=h*devicePixelRatio;const g=c.getContext('2d');g.scale(devicePixelRatio,devicePixelRatio);
- g.font='12px Inter';g.fillStyle=getComputedStyle(document.body).color;
+ g.font='12px "Hanken Grotesk"';g.fillStyle=getComputedStyle(document.body).color;
  if(d.length<5){g.globalAlpha=.6;g.fillText('Rate at least 5 samples to see a trend.',8,h/2);return}
  const ma=d.map((_,i)=>i<4?null:mean(d.slice(i-4,i+1))).filter(x=>x!=null);const top=Math.max(30,...ma);
  const X=i=>34+i/(Math.max(1,ma.length-1))*(w-44),Y=v=>10+(1-v/top)*(h-30);
  g.strokeStyle='rgba(127,127,127,.35)';g.beginPath();g.moveTo(34,Y(10));g.lineTo(w-10,Y(10));g.stroke();g.globalAlpha=.7;g.fillText('10',8,Y(10)+4);g.fillText(Math.round(top),8,Y(top)+8);g.globalAlpha=1;
- g.strokeStyle='#e5462a';g.lineWidth=2.5;g.beginPath();ma.forEach((v,i)=>i?g.lineTo(X(i),Y(v)):g.moveTo(X(i),Y(v)));g.stroke();
+ g.strokeStyle='#d03f2b';g.lineWidth=2.5;g.beginPath();ma.forEach((v,i)=>i?g.lineTo(X(i),Y(v)):g.moveTo(X(i),Y(v)));g.stroke();
  g.globalAlpha=.7;g.fillText('samples →',w-80,h-4);
 }
 
@@ -808,7 +808,7 @@ const Admin=(()=>{
 
 /* ================= voice production lab: instructors only, files load on demand ================= */
 const Production=(()=>{
- const V='9';let files=null;
+ const V='10';let files=null;
  const add=(tag,o)=>new Promise((ok,no)=>{const e=Object.assign(document.createElement(tag),o);e.onload=ok;e.onerror=no;document.head.append(e)});
  async function enter(){
   if(!(await Admin.isInstructor())){if(/^#production(\/|$)/.test(location.hash)){Admin.next='production';show('instructor');Admin.enter()}return}
@@ -821,7 +821,7 @@ const Production=(()=>{
 })();
 
 /* ================= art + boot ================= */
-{const H=170;let p='';for(let i=0;i<120;i++){const x=i*5+2,a=Math.abs(Math.sin(i*.21)*Math.sin(i*.053+1))*70+Math.abs(Math.sin(i*1.7))*12+4;p+=`<rect x="${x}" y="${H/2-a/2}" width="2.6" height="${a}" rx="1.3" fill="${i>40&&i<78?'#e5462a':'rgba(255,255,255,.35)'}"/>`}const dots=[[260,.3],[300,.45],[330,.38],[355,.6]].map(([x,o])=>`<circle cx="${x}" cy="18" r="6" fill="#9b93ff" opacity="${o+.4}"/>`).join('');$('wave').innerHTML=p+dots+'<path d="M315 30 l-9 -14 h18z" fill="#e5462a"/>'}
+{const H=170;let p='';for(let i=0;i<120;i++){const x=i*5+2,a=Math.abs(Math.sin(i*.21)*Math.sin(i*.053+1))*70+Math.abs(Math.sin(i*1.7))*12+4;p+=`<rect x="${x}" y="${H/2-a/2}" width="2.6" height="${a}" rx="1.3" fill="${i>40&&i<78?'#0b2a55':'rgba(255,255,255,.35)'}"/>`}const dots=[[260,.3],[300,.45],[330,.38],[355,.6]].map(([x,o])=>`<circle cx="${x}" cy="18" r="6" fill="#fff" opacity="${o+.4}"/>`).join('');$('wave').innerHTML=p+dots+'<path d="M315 30 l-9 -14 h18z" fill="#d03f2b"/>'}
 if(!REMOTE)$('lnote').textContent='Preview mode: use section code demo2026. Ratings stay in this browser.';
 scale=LS.get('vlab:scale','both');
 /* =====================================================================
@@ -1164,13 +1164,13 @@ const Measure=(()=>{
  function overlay(c,task,x){
   const g=c.getContext('2d'),w=c.width,h=c.height,r=x.res,A=arguments[3]||0,B=arguments[4]||x.d.length/x.sr,dur=B-A,X=t=>(t-A)/dur*w;
   g.save();
-  if(r.seg&&r.seg.e>=r.seg.s){const a=Math.max(0,X(r.seg.s*HOP)),b=Math.min(w,X((r.seg.e+1)*HOP));if(b>a){g.fillStyle='rgba(79,211,156,.22)';g.fillRect(a,18,b-a,h-18);g.fillStyle='#4fd39c';g.fillRect(a,h-5,b-a,5);g.font='600 12px Inter';g.fillText(fmtS(r.val),Math.min(w-50,a+6),34)}}
+  if(r.seg&&r.seg.e>=r.seg.s){const a=Math.max(0,X(r.seg.s*HOP)),b=Math.min(w,X((r.seg.e+1)*HOP));if(b>a){g.fillStyle='rgba(79,211,156,.22)';g.fillRect(a,18,b-a,h-18);g.fillStyle='#4fd39c';g.fillRect(a,h-5,b-a,5);g.font='600 12px "Hanken Grotesk"';g.fillText(fmtS(r.val),Math.min(w-50,a+6),34)}}
   if(r.track){g.strokeStyle='#ffd166';g.lineWidth=2;g.beginPath();let pen=false;const top=task==='glide'?1300:task==='mpt'?700:500,bot=50,ly=f=>h-(Math.log(f/bot)/Math.log(top/bot))*(h-24)-4;
    r.track.forEach((f,i)=>{const px=X(i*HOP+.02);if(f&&px>=-2&&px<=w+2){const Y=ly(f);pen?g.lineTo(px,Y):g.moveTo(px,Y);pen=true}else pen=false});g.stroke();
-   g.fillStyle='#ffd166';g.font='11px Inter';g.fillText('pitch (yellow)',w-92,32)}
+   g.fillStyle='#ffd166';g.font='11px "Hanken Grotesk"';g.fillText('pitch (yellow)',w-92,32)}
   if(r.base){const a=Math.max(0,Math.min(w,X(r.t0))),b=Math.max(0,Math.min(w,X(r.t1))),U=new Set(r.used);g.fillStyle='rgba(0,0,0,.45)';g.fillRect(0,18,a,h-18);g.fillRect(b,18,w-b,h-18);
    for(const t of r.base.on){const px=X(t);if(px<0||px>w)continue;g.fillStyle=U.has(t)?'#4fd39c':'rgba(255,255,255,.35)';g.fillRect(px-1,18,2,h-18)}
-   g.font='600 12px Inter';const lb=r.mode==='time20'?(r.few?'only '+r.base.on.length+' of '+r.target+' syllables':r.target+' syllables in '+(Math.round(r.time*100)/100).toFixed(2)+' s'):r.n+' syllables in the middle 5 s',tw=g.measureText(lb).width;const lx=Math.min(Math.max(a,0),w-tw-14);g.fillStyle='rgba(0,0,0,.75)';g.fillRect(lx+3,22,tw+10,18);g.fillStyle='#4fd39c';g.fillText(lb,lx+8,35)}
+   g.font='600 12px "Hanken Grotesk"';const lb=r.mode==='time20'?(r.few?'only '+r.base.on.length+' of '+r.target+' syllables':r.target+' syllables in '+(Math.round(r.time*100)/100).toFixed(2)+' s'):r.n+' syllables in the middle 5 s',tw=g.measureText(lb).width;const lx=Math.min(Math.max(a,0),w-tw-14);g.fillStyle='rgba(0,0,0,.75)';g.fillRect(lx+3,22,tw+10,18);g.fillStyle='#4fd39c';g.fillText(lb,lx+8,35)}
   g.restore();
  }
  function renderSaved(task){
@@ -1311,7 +1311,7 @@ const MeasureAdmin=(()=>{
 
 route();
 (async()=>{
- try{S=(await(await fetch('samples.json')).json()).map(prep);for(const s of S)BY[s.id]=s;expertRetest()}catch(e){document.body.insertAdjacentHTML('afterbegin','<p style="padding:12px;background:#e5462a;color:#fff;margin:0">Could not load the sample data. Reload the page.</p>')}
+ try{S=(await(await fetch('samples.json')).json()).map(prep);for(const s of S)BY[s.id]=s;expertRetest()}catch(e){document.body.insertAdjacentHTML('afterbegin','<p style="padding:12px;background:#d03f2b;color:#fff;margin:0">Could not load the sample data. Reload the page.</p>')}
  if(SESSION){try{await loadState();flush()}catch(e){if(e.status===401||/invalid_session/.test(e.message)){expire();return}setSync('Offline · showing work saved on this device')}}
  const hot=window.claude?.hot;
  hot?.snapshot(()=>cur&&!cur.done&&SESSION?{u:SESSION.student_no,sid:cur.sid,cv:cur.cv,gr:cur.gr,mode:cur.mode,retest:cur.retest,tier:cur.tier}:{});

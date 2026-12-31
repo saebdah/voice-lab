@@ -53,7 +53,7 @@ function chest(g, w, h) {
   const X = p => [x + p[0] * s, y + p[1] * s], t = performance.now() / 1000;
   if (r && (voiced || inn)) for (let i = 0; i < 34; i++) { const u = ((i / 34 + t * (inn ? -.55 : .16)) % 1 + 1) % 1, p = X(L.track(L.LOW, u)); g.fillStyle = '#fff'; g.strokeStyle = '#1c6f8c'; g.lineWidth = 1.2; g.beginPath(); g.arc(p[0] + Math.sin(i * 9) * 10 * s, p[1], Math.max(1.8, 5 * s), 0, 7); g.fill(); g.stroke(); }
   const st = !r ? 'At rest' : inn ? 'Breathing in' : voiced ? (r.ps - r.rec < -1 ? 'Inspiratory muscles hold back' : r.ps - r.rec > 1 ? 'Expiratory muscles push' : 'Recoil does the work') : 'Back to rest';
-  g.font = '600 16px Inter, sans-serif'; g.textAlign = 'left'; g.textBaseline = 'alphabetic'; g.lineJoin = 'round'; g.lineWidth = 6; g.strokeStyle = '#17333b'; g.strokeText(st, 20, 30);
+  g.font = '600 16px sans-serif'; g.textAlign = 'left'; g.textBaseline = 'alphabetic'; g.lineJoin = 'round'; g.lineWidth = 6; g.strokeStyle = '#17333b'; g.strokeText(st, 20, 30);
   L.text(g, st, 20, 30, { w: 600, s: 16 }); L.text(g, `${Math.round(v)}% of vital capacity`, 20, 52, { c: C.quiet });
   if (voiced) { const m = r.ps - r.rec, len = clamp(Math.abs(m) / 25, 0, 1) * 90 * s + 16; if (Math.abs(m) > 1) for (const [px, dir] of [[185, 1], [855, -1]]) { const p = X([px, 1120]); L.arrow(g, p[0] - (m < 0 ? 0 : dir * len), p[1], (m > 0 ? 1 : -1) * dir * len, '#fff', 8 * s + 2); } }
 }

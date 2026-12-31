@@ -74,7 +74,7 @@ const HTML = `
 </div></div>
 <nav class="lab-tabs" aria-label="Parts of the lab"><div class="wrap lab-top">${GROUPS.map(([k, n]) => `<button data-group="${k}">${n}</button>`).join('')}</div>${GROUPS.filter(g => g[2].length > 1).map(g => `<div class="wrap lab-sub" data-of="${g[0]}" role="group" aria-label="${g[1]}" hidden>${g[2].map(([k, n]) => `<button data-tab="${k}">${n}</button>`).join('')}</div>`).join('')}</nav>
 <div class="wrap">
- <p class="lab-lock">Hidden from students. Only instructor accounts can open this page.</p>
+ <p class="lab-lock">Hidden from visitors. Only instructor accounts can open this page.</p>
 
  <div data-panel="overview">
   <section class="pl-sec"><h2>Two halves of the lab</h2>
@@ -323,8 +323,8 @@ function board(id, draw) {
 }
 const paint = (b, dt) => { if (b.w && b.h) { b.g.clearRect(0, 0, b.w, b.h); b.g.save(); b.draw(b.g, b.w, b.h, dt); b.g.restore(); } };
 /* the long wording where it fits, the short unit where it does not */
-const fit = (g, s, w) => { g.font = '500 15px Inter, sans-serif'; return g.measureText(s).width > w ? s.replace(' pulses a second', ' Hz').replace('noise, no pulses', 'noise') : s; };
-const text = (g, s, x, y, o = {}) => { g.font = `${o.w || 500} ${o.s || 14}px Inter, sans-serif`; g.fillStyle = o.c || '#fff'; g.textAlign = o.a || 'left'; g.textBaseline = o.b || 'alphabetic'; g.fillText(s, x, y); };
+const fit = (g, s, w) => { g.font = '500 15px sans-serif'; return g.measureText(s).width > w ? s.replace(' pulses a second', ' Hz').replace('noise, no pulses', 'noise') : s; };
+const text = (g, s, x, y, o = {}) => { g.font = `${o.w || 500} ${o.s || 14}px sans-serif`; g.fillStyle = o.c || '#fff'; g.textAlign = o.a || 'left'; g.textBaseline = o.b || 'alphabetic'; g.fillText(s, x, y); };
 function curve(g, p, move = true) {
   if (move) g.moveTo(...p[0]);
   for (let i = 0; i < p.length - 1; i++) { const a = p[i - 1] || p[i], b = p[i], d = p[i + 1], e = p[i + 2] || d; g.bezierCurveTo(b[0] + (d[0] - a[0]) / 6, b[1] + (d[1] - a[1]) / 6, d[0] - (e[0] - b[0]) / 6, d[1] - (e[1] - b[1]) / 6, ...d); }
@@ -388,7 +388,7 @@ function hero(g, w, h, dt) {
   for (const [k, n, v, cy, o] of T3) {
     const Y = cy - gh / 2, p = X(o), out = off === k; g.globalAlpha = out ? .45 : 1; zones.push([k, gx - 10, Y - 50, gw + 20, gh + 60]);
     g.strokeStyle = C[k]; g.lineWidth = 1.5; g.beginPath(); g.moveTo(...p); g.lineTo(gx - (small ? 8 : 26), cy); g.lineTo(gx - (small ? 3 : 10), cy); g.stroke(); g.fillStyle = C[k]; g.beginPath(); g.arc(...p, small ? 3.5 : 5, 0, 7); g.fill();
-    g.font = `700 ${small ? 18 : 25}px "Familjen Grotesk", Inter, sans-serif`; g.textAlign = 'left'; g.textBaseline = 'alphabetic'; g.fillStyle = C[k]; g.fillText(n, gx, Y - (small ? 26 : 14)); const tw = g.measureText(n).width; small ? text(g, v, gx, Y - 8, { s: 13, c: '#fff' }) : text(g, fit(g, v, gw - tw - 12), gx + tw + 12, Y - 15, { s: 15, c: '#fff' });
+    g.font = `700 ${small ? 18 : 25}px "Hanken Grotesk", sans-serif`; g.textAlign = 'left'; g.textBaseline = 'alphabetic'; g.fillStyle = C[k]; g.fillText(n, gx, Y - (small ? 26 : 14)); const tw = g.measureText(n).width; small ? text(g, v, gx, Y - 8, { s: 13, c: '#fff' }) : text(g, fit(g, v, gw - tw - 12), gx + tw + 12, Y - 15, { s: 15, c: '#fff' });
     if (k === 'power') { const H = gh * (off === 'power' ? .025 : clamp(P.ps / 16)), q = g.createLinearGradient(0, Y, 0, Y + gh); q.addColorStop(0, 'rgba(143,211,232,.55)'); q.addColorStop(1, 'rgba(143,211,232,.08)'); g.fillStyle = q; g.fillRect(gx, Y + gh - H, gw, H); g.strokeStyle = C.power; g.lineWidth = 3; g.beginPath(); for (let i = 0; i <= gw; i += 2) { const r = vib ? Math.sin((i / gw * 3 - 0 + ph) * 2 * Math.PI) * 1.4 : 0; i ? g.lineTo(gx + i, Y + gh - H + r) : g.moveTo(gx, Y + gh - H + r); } g.stroke();
       if (ptpNow) { const yy = Y + gh - gh * clamp(ptpNow / 16); g.setLineDash([5, 5]); g.strokeStyle = '#fff'; g.lineWidth = 1.4; g.beginPath(); g.moveTo(gx, yy); g.lineTo(gx + gw, yy); g.stroke(); g.setLineDash([]); text(g, small ? 'needed' : 'needed to start the folds', gx + gw - 4, yy - 6, { a: 'right', s: 13 }); } }
     else if (HERO) { const buf = k === 'source' ? HERO.flow : off === 'filter' ? HERO.flow : HERO.out; if (off === 'power') { g.strokeStyle = C[k]; g.lineWidth = 2.6; g.beginPath(); g.moveTo(gx, Y + gh * (k === 'source' ? 1 : .5)); g.lineTo(gx + gw, Y + gh * (k === 'source' ? 1 : .5)); g.stroke(); } else scroll(g, buf, HERO.sr, gx, Y, gw, gh, tt * .006, small ? 16 : 24, C[k]); }
@@ -461,7 +461,7 @@ function front(g, w, h, dt) {
   const f = F.forces(), y = yL + 2 * S, ref = 150 * S / .0046;
   for (const k of [1, 0]) { const s = k ? -1 : 1, x = cx + s * (edge(0, k) + 34 * S); arrow(g, x, y - 13 * S, s * clamp(f.air * ref, 0, 150 * S), INK.air, 7 * S); arrow(g, cx + s * (edge(0, k) + 34 * S + (f.spring < 0 ? clamp(-f.spring * ref, 0, 150 * S) : 0)), y + 15 * S, s * clamp(f.spring * ref, -150 * S, 150 * S), INK.recoil, 7 * S); }
   text(g, 'Right fold', 18, h - 18, { w: 600 }); text(g, 'Left fold', w - 18, h - 18, { w: 600, a: 'right' });
-  g.font = '600 14px Inter, sans-serif'; g.textAlign = 'center'; g.lineJoin = 'round'; g.lineWidth = 6; g.strokeStyle = '#1b3a43'; g.strokeText('Air from the lungs', cx, h - 14); text(g, 'Air from the lungs', cx, h - 14, { a: 'center', w: 600 });
+  g.font = '600 14px sans-serif'; g.textAlign = 'center'; g.lineJoin = 'round'; g.lineWidth = 6; g.strokeStyle = '#1b3a43'; g.strokeText('Air from the lungs', cx, h - 14); text(g, 'Air from the lungs', cx, h - 14, { a: 'center', w: 600 });
 }
 const M_L = 1.4;
 
@@ -497,7 +497,7 @@ function sum(g, w, h) {
   if (!curveG.length) return; const f0 = SIG && SIG.f0;
   const out = HS.map((v, i) => { const f = (i + 1) * f0; return f > max ? -200 : v + at(f) + 20 * Math.log10(f / 500); }), best = Math.max(...out, -40), A = [['Source', 'the buzz', C.source], ['Filter', 'the vocal tract', C.filter], ['Voice', 'what you hear', '#fff']];
   for (let k = 0; k < 3; k++) {
-    const x = 20 + (tall ? 0 : k * (W + gap)), y = tall ? 46 + k * (H + 58) : 58, base = y + H; g.font = '700 20px "Familjen Grotesk", Inter, sans-serif'; g.textAlign = 'left'; g.textBaseline = 'alphabetic'; g.fillStyle = A[k][2]; g.fillText(A[k][0], x, y - 18); text(g, A[k][1], x + g.measureText(A[k][0]).width + 9, y - 18, { c: C.quiet });
+    const x = 20 + (tall ? 0 : k * (W + gap)), y = tall ? 46 + k * (H + 58) : 58, base = y + H; g.font = '700 20px "Hanken Grotesk", sans-serif'; g.textAlign = 'left'; g.textBaseline = 'alphabetic'; g.fillStyle = A[k][2]; g.fillText(A[k][0], x, y - 18); text(g, A[k][1], x + g.measureText(A[k][0]).width + 9, y - 18, { c: C.quiet });
     g.strokeStyle = '#ffffff33'; g.lineWidth = 1; g.beginPath(); g.moveTo(x, base + .5); g.lineTo(x + W, base + .5); g.stroke();
     const Y = v => base - clamp((v + 34) / 78) * H, path = () => { g.beginPath(); for (let f = 0; f <= max; f += 20) { const q = [x + f / max * W, Y(at(f))]; f ? g.lineTo(...q) : g.moveTo(...q); } };
     if (k === 0 && f0) lines(g, x, y, W, H, -8, max, HS, C.source, f0);
@@ -505,7 +505,7 @@ function sum(g, w, h) {
     if (k === 2 && f0) lines(g, x, y, W, H, best, max, out, '#fff', f0);
     if (!f0 && k !== 1) text(g, 'silent', x + W / 2, y + H / 2, { a: 'center', c: C.quiet });
     text(g, '0', x, base + 18, { s: 13, c: C.quiet }); text(g, '5000 Hz', x + W, base + 18, { s: 13, c: C.quiet, a: 'right' });
-    if (!tall && k < 2) { g.font = '700 28px "Familjen Grotesk", Inter, sans-serif'; g.fillStyle = '#fff'; g.textAlign = 'center'; g.fillText(k ? '=' : '×', x + W + gap / 2, y + H / 2 + 8); }
+    if (!tall && k < 2) { g.font = '700 28px "Hanken Grotesk", sans-serif'; g.fillStyle = '#fff'; g.textAlign = 'center'; g.fillText(k ? '=' : '×', x + W + gap / 2, y + H / 2 + 8); }
   }
 }
 

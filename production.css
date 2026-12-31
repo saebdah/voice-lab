@@ -42,7 +42,7 @@ body:has(#v-production:not(.hide)) #top{background:#0b1a1f}
 .pl-sec.first{margin-top:28px}
 #v-production .pl-sec>h2{text-wrap:balance}
 .lab-link{background:none;padding:0;min-height:0;font-weight:500;color:var(--exp);text-decoration:underline;text-underline-offset:3px;border-radius:3px;text-align:left}
-.lab-three thead button{background:none;padding:0;min-height:44px;font:700 25px/1 "Familjen Grotesk",Inter,sans-serif}
+.lab-three thead button{background:none;padding:0;min-height:44px;font:700 25px/1 "Hanken Grotesk",sans-serif}
 .lab-three thead button:hover{text-decoration:underline}
 .b-power{color:var(--t-power)}.b-source{color:var(--t-source)}.b-filter{color:var(--t-filter)}
 .lab-three td{width:27%}.lab-three tbody th{width:19%!important}
@@ -74,7 +74,7 @@ body:has(#v-production:not(.hide)) #top{background:#0b1a1f}
 #lab-sum{height:330px;border-top:1px solid #ffffff1f}
 .lab-bars+.im-note{margin-top:22px}.lab-bars{display:grid;gap:14px;max-width:900px}
 .lab-bars div{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr) 62px;gap:16px;align-items:center}
-.lab-bars i{height:26px;border-radius:4px;background:var(--c-filter)}.lab-bars b{font:700 21px/1 "Familjen Grotesk",Inter,sans-serif;text-align:right}
+.lab-bars i{height:26px;border-radius:4px;background:var(--c-filter)}.lab-bars b{font:700 21px/1 "Hanken Grotesk",sans-serif;text-align:right}
 
 /* power */
 .lab-breath{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.45fr);border-top:1px solid #ffffff1f}
@@ -132,7 +132,7 @@ body:has(#v-production:not(.hide)) #top{background:#0b1a1f}
 .pl-key i{display:inline-block;width:18px;height:4px;border-radius:3px;margin-right:7px;vertical-align:middle}
 .pl-phases{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin:14px 0 0;padding:0;list-style:none;counter-reset:p}
 .pl-phases button{width:100%;height:100%;text-align:left;display:block;padding:14px;border-radius:14px;background:var(--soft);font-weight:400;font-size:14.5px;line-height:1.42}
-.pl-phases b{display:block;font:700 17px/1.2 "Familjen Grotesk",Inter,sans-serif;margin-bottom:8px}
+.pl-phases b{display:block;font:700 17px/1.2 "Hanken Grotesk",sans-serif;margin-bottom:8px}
 .pl-phases b::before{counter-increment:p;content:counter(p) ". "}
 .pl-phases span{display:block}.pl-phases span+span{margin-top:7px}
 .pl-phases em{font-style:normal;font-weight:600}
@@ -152,7 +152,7 @@ body:has(#v-production:not(.hide)) #top{background:#0b1a1f}
 .pl-num{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px 24px;margin:0}
 .pl-num div{border-top:1px solid var(--line);padding:11px 0}
 .pl-num dt{font-size:14px;color:var(--mut)}
-.pl-num dd{margin:0;font:700 27px/1.15 "Familjen Grotesk",Inter,sans-serif;font-variant-numeric:tabular-nums}
+.pl-num dd{margin:0;font:700 27px/1.15 "Hanken Grotesk",sans-serif;font-variant-numeric:tabular-nums}
 .pl-try{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
 .pl-try li{border:1px solid var(--line);border-radius:14px;padding:16px;display:grid;gap:6px;align-content:start;font-size:15px}
 .pl-try b{font-size:16px}
@@ -205,14 +205,14 @@ body:has(#v-production:not(.hide)) #top{background:#0b1a1f}
 /* examine: one part at a time */
 .ex-nav{list-style:none;margin:18px 0 0;padding:0 0 4px;display:flex;gap:8px;overflow-x:auto;scrollbar-width:none}
 .ex-nav li{flex:none}.ex-nav button{display:flex;align-items:center;gap:9px;padding:8px 16px 8px 8px;border-radius:99px;font-weight:500;font-size:15.5px;background:var(--soft)}
-.ex-nav i{font:700 15px/28px "Familjen Grotesk",Inter,sans-serif;width:28px;height:28px;border-radius:50%;background:var(--bg);text-align:center}
+.ex-nav i{font:700 15px/28px "Hanken Grotesk",sans-serif;width:28px;height:28px;border-radius:50%;background:var(--bg);text-align:center}
 .ex-nav button[aria-current]{background:#10242a;color:#fff;font-weight:600}.ex-nav button[aria-current] i{background:var(--c-source);color:#1d0903}
 .ex-t{font-size:clamp(25px,3vw,33px);margin:34px 0 8px}.ex-p{max-width:720px;margin:0 0 22px;color:var(--mut);font-size:17px}
 .ex-ways{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px}
 #v-production .ex-ways button{background:none;padding:0;text-align:left;display:flex;flex-direction:column;gap:6px;font-weight:400;line-height:1.45;border-radius:16px;justify-content:flex-start}
 .ex-ways canvas{width:100%;aspect-ratio:1560/1690;background:#10242a;border-radius:16px;display:block;margin-bottom:6px}
 .ex-ways button:hover canvas{box-shadow:0 0 0 3px var(--c-source)}
-.ex-ways b{font:700 21px/1.2 "Familjen Grotesk",Inter,sans-serif}.ex-ways span{color:var(--mut);font-size:15.5px}.ex-ways .ex-best{color:var(--ink);font-weight:500}
+.ex-ways b{font:700 21px/1.2 "Hanken Grotesk",sans-serif}.ex-ways span{color:var(--mut);font-size:15.5px}.ex-ways .ex-best{color:var(--ink);font-weight:500}
 .ex-pick{display:none;margin:18px 0}.ex-pick .pl-seg,.ex-work .pl-seg{background:var(--soft)}.ex-work .pl-stage .pl-seg{background:#ffffff1c}.ex-pick .pl-seg button[aria-pressed=true],.ex-work>div>.pl-seg button[aria-pressed=true]{background:#10242a;color:#fff}.ex-row{margin:4px 0 20px}
 .ex-work{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px 40px;align-items:start}
 .ex-end{display:flex;justify-content:space-between;gap:12px;margin:36px 0 8px}.ex-end #ex-next{margin-left:auto}
@@ -242,7 +242,7 @@ body:has(#v-production:not(.hide)) #top{background:#0b1a1f}
 #im-card h3{margin-bottom:12px}
 .ex-route{display:grid;grid-template-columns:minmax(0,460px) minmax(0,1fr);gap:32px;align-items:center;margin:30px 0 0;padding-top:26px;border-top:1px solid var(--line)}
 .ex-route svg,.ex-route img{display:block;width:100%;height:auto;border-radius:14px}.ex-route.one{grid-template-columns:minmax(0,300px) minmax(0,1fr)}
-.ex-route svg text{font:600 24px Inter,sans-serif;text-anchor:middle}.ex-route .lb text{fill:#fff;stroke:#10151f;stroke-width:5;paint-order:stroke;stroke-linejoin:round}.ex-route .ln path{fill:none;stroke:#fff;stroke-width:3}.ex-route .rt circle{fill:#ffd166;stroke:#10252b;stroke-width:3}.ex-route .rn text{fill:#10252b;font-size:21px}
+.ex-route svg text{font:600 24px "Hanken Grotesk",sans-serif;text-anchor:middle}.ex-route .lb text{fill:#fff;stroke:#10151f;stroke-width:5;paint-order:stroke;stroke-linejoin:round}.ex-route .ln path{fill:none;stroke:#fff;stroke-width:3}.ex-route .rt circle{fill:#ffd166;stroke:#10252b;stroke-width:3}.ex-route .rn text{fill:#10252b;font-size:21px}
 .ex-route figcaption>b{display:block;font-size:17px;margin-bottom:8px}.ex-route ol{margin:0 0 12px;padding-left:20px}.ex-route li{margin-bottom:6px}.ex-route p{margin:0 0 10px}
 .im-3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
 .im-3 b{display:block;margin-bottom:6px}

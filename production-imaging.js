@@ -190,7 +190,7 @@ function camera() {
 
 /* ---------- drawing ---------- */
 const img = {}; const pic = n => img[n] || (img[n] = Object.assign(new Image(), { src: B + n + (/^sag|front$|^way/.test(n) ? '.webp' : '.jpg') }));
-const text = (g, s, x, y, o = {}) => { g.font = `${o.w || 600} ${o.s || 13.5}px Inter, sans-serif`; g.textAlign = o.a || 'left'; g.textBaseline = 'middle'; g.lineJoin = 'round'; g.lineWidth = 4; g.strokeStyle = o.k || 'rgba(20,8,34,.82)'; g.strokeText(s, x, y); g.fillStyle = o.c || '#fff'; g.fillText(s, x, y); };
+const text = (g, s, x, y, o = {}) => { g.font = `${o.w || 600} ${o.s || 13.5}px sans-serif`; g.textAlign = o.a || 'left'; g.textBaseline = 'middle'; g.lineJoin = 'round'; g.lineWidth = 4; g.strokeStyle = o.k || 'rgba(20,8,34,.82)'; g.strokeText(s, x, y); g.fillStyle = o.c || '#fff'; g.fillText(s, x, y); };
 const SAG = { w: 1428, h: 1834 };
 const PATH = [[-90, 905], [40, 790], [170, 700], [330, 648], [600, 630], [850, 624], [1010, 618], [1125, 672], [1196, 790], [1212, 950], [1192, 1160], [1150, 1330], [1112, 1452]];
 /* One shaft in one place for both telescopes. Only `look`, the angle at which the light leaves the lens, is different */
@@ -289,7 +289,7 @@ function sagittal(g, w, h) {
   if (labels && !mini) {
     const M = r ? [['Soft palate', 1370, 640, 1130, 830], ['Epiglottis', 1370, 1370, 1090, 1260], ['Vocal folds', 1370, 1690, 1165, 1630], [out > .8 && w > 420 ? 'Tongue, pulled forward' : 'Tongue', 760, 1330, 760, 1330], ...(out > .95 ? [['Gauze', 130, 1410, 160, 1290]] : [])]
       : [['Middle turbinate', 640, 415, 640, 415], ['Inferior turbinate', 610, 570, 610, 570], ...(inNose() ? [] : [['Eustachian tube', 1370, 470, 1104, 604], ['Adenoid', 1370, 330, 1225, 560]]), ['Soft palate', 780, 860, 1080, lerp(760, 690, vel)], ['Epiglottis', 1370, 1130, 1130, 1200], ['Vocal folds', 1370, 1690, 1165, 1630]];
-    g.font = '600 13.5px Inter, sans-serif';
+    g.font = '600 13.5px sans-serif';
     for (const [n, x, y, tx, ty] of M) { const X = Math.min(w - 8, ox + x * s), Y = oy + y * s, right = x > 1200; if (x !== tx || y !== ty) { g.strokeStyle = '#ffffffcc'; g.lineWidth = 1.6; g.beginPath(); g.moveTo(X - (right ? g.measureText(n).width * .5 : 0), Y); g.lineTo(ox + tx * s, oy + ty * s); g.stroke(); } text(g, n, X, Y, { a: right ? 'right' : 'center' }); }
   }
   return true;
@@ -326,7 +326,7 @@ function way(g, R, lab) {
   g.globalAlpha = 1; if (!lab || p > .792) return; const m = Math.round(f), A = WPOS[m], B2 = WPOS[Math.min(WN - 1, i + 1)], A0 = WPOS[i];
   for (const [j, x, y] of A) {
     const [n, lo, hi] = WLAB[j], q0 = A0.find(q => q[0] === j), q1 = B2.find(q => q[0] === j), u = f - i, X = (q0 && q1 ? lerp(q0[1], q1[1], u) : x) * R, Y = (q0 && q1 ? lerp(q0[2], q1[2], u) : y) * R, a = clamp((p - lo + .006) / .006) * clamp((hi + .006 - p) / .006) * clamp((.93 - Math.hypot(X, Y) / R) / .05) * all; if (a <= 0) continue;
-    g.font = '600 13.5px Inter, sans-serif'; const tw = g.measureText(n).width / 2 + 8, lim = Math.sqrt(Math.max(0, R * R - (Math.abs(Y) + 9) ** 2)) - tw; if (lim < 0) continue; g.globalAlpha = a; text(g, n, clamp(X, -lim, lim), Y, { a: 'center' });
+    g.font = '600 13.5px sans-serif'; const tw = g.measureText(n).width / 2 + 8, lim = Math.sqrt(Math.max(0, R * R - (Math.abs(Y) + 9) ** 2)) - tw; if (lim < 0) continue; g.globalAlpha = a; text(g, n, clamp(X, -lim, lim), Y, { a: 'center' });
   }
   if (k === 3) { g.globalAlpha = near; text(g, vel < .5 ? 'Open' : 'Closed', 0, lerp(R * .20, -R * .22, ease(vel)), { a: 'center', c: '#ffd166', s: 15 }); } g.globalAlpha = 1;
 }
@@ -348,7 +348,7 @@ function over(g, w, h, cam) {
     else { const t = (p - cur[0]) / (cur[1] - cur[0]); g.fillStyle = '#0a0305'; g.fillRect(-R, -R, 2 * R, 2 * R); g.globalAlpha = Math.min(1, t * 8) * (1 - clamp((t - .75) * 4) * .85); mouth(g, R, labels); g.globalAlpha = 1; }
   } else if (labels && cam.vis > .5) {
     const T = S.TEX[cam.tex], M = T.marks, f = ([x, y]) => [(x - cam.C[0]) / cam.Z * R, (y - cam.C[1]) / cam.Z * R * (mir ? -1 : 1)], c = sim(), o = ab * 105; g.globalAlpha = (cam.vis - .5) * 2;
-    const put = (n, q, o2) => { const [x, y] = f(q); if (Math.hypot(x, y) < R * .9) { g.font = '600 13.5px Inter, sans-serif'; const tw = g.measureText(n).width / 2 + 6, lim = Math.sqrt(Math.max(0, R * R - y * y)) - tw; text(g, n, clamp(x, -lim, lim), y, { a: 'center', ...o2 }); } };
+    const put = (n, q, o2) => { const [x, y] = f(q); if (Math.hypot(x, y) < R * .9) { g.font = '600 13.5px sans-serif'; const tw = g.measureText(n).width / 2 + 6, lim = Math.sqrt(Math.max(0, R * R - y * y)) - tw; text(g, n, clamp(x, -lim, lim), y, { a: 'center', ...o2 }); } };
     put('Right arytenoid', [M.ary[0][0] - o * .5, M.ary[0][1]]); put('Left arytenoid', [M.ary[1][0] + o * .5, M.ary[1][1]]); if (c.fv < .1) { put('False fold', [M.ff[0][0] - 14, M.ff[0][1] - 34], { w: 500 }); put('False fold', [M.ff[1][0] + 14, M.ff[1][1] - 34], { w: 500 }); }
     const r = T.P0[1] + (T.P1[1] - T.P0[1]) * .56, x = T.P0[0]; put('Right vocal fold', [x - 78 - o * .5, r + 14]); put('Left vocal fold', [x + 88 + o * .5, r + 40]);
     if (!mir && (tool === 'r90' ? cov < 20 : true) && (M.ac && tool !== 'flex' || cam.near > .8 && M.ac)) put('Anterior commissure', [M.ac[0], M.ac[1] - 26], { c: '#ffd166' }); 

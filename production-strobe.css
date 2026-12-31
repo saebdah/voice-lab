@@ -29,14 +29,14 @@
 .st-scale b{position:absolute;top:0;transform:translateX(-50%);white-space:nowrap;color:var(--you);font-size:15px}
 .st-scale b::after{content:"";position:absolute;left:50%;top:26px;width:3px;height:30px;margin-left:-1.5px;background:var(--you);border-radius:2px}
 .st-stage .pl-seg button[aria-pressed=true],.st-toys button[aria-pressed=true]{color:#10242a}
-.pl-num dd small{font:500 15px Inter,sans-serif;color:var(--mut)}
+.pl-num dd small{font:500 15px "Hanken Grotesk",sans-serif;color:var(--mut)}
 .st-try{margin-top:28px;max-width:860px}.st-try ol{margin:0;padding-left:22px}.st-try li{padding:5px 0}.st-try b{font-weight:600}
 .st-try span{color:var(--mut)}.st-try li:not(.ok) span{display:none}.st-try li.ok b::after{content:" Done.";color:var(--ok)}
 .st-toys{grid-template-columns:repeat(2,minmax(0,1fr))}.st-toys figure{margin:0;display:flex;flex-direction:column}.st-toys figure+figure{border-left:1px solid #ffffff1f}
-.st-toys figcaption{padding:16px 20px 0;font:700 20px/1.2 "Familjen Grotesk",Inter,sans-serif}.st-toys canvas{height:270px}.st-toys p{margin:0;padding:4px 20px 20px;color:#d6e3e6;font-size:15.5px}
+.st-toys figcaption{padding:16px 20px 0;font:700 20px/1.2 "Hanken Grotesk",sans-serif}.st-toys canvas{height:270px}.st-toys p{margin:0;padding:4px 20px 20px;color:#d6e3e6;font-size:15.5px}
 .st-toys .pl-bar{border:0}
 .st-real{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:10px 56px;align-items:center;padding:18px 0;border-top:1px solid var(--line)}
-.st-real h4{font:700 20px/1.2 "Familjen Grotesk",Inter,sans-serif;margin:0 0 6px}.st-real p{margin:0;color:var(--mut)}
+.st-real h4{font:700 20px/1.2 "Hanken Grotesk",sans-serif;margin:0 0 6px}.st-real p{margin:0;color:var(--mut)}
 .st-pick{display:none!important}
 @media(max-width:900px){
  /* below the camera, one panel at a time */
